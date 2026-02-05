@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:c="http://xmlns.jcp.org/jsp/jstl/core">
+
+    <body>
+
+        <ui:composition template="./../../template3.xhtml">
+
+            <ui:define name="content">
+                <h:form style="position: relative; top:30px;">
+                    <p:panelGrid columns="2" id="datosNuevo" style="width: 590px; font-size: 11px; border: none; border-width: 0px; display: block">
+                        <h:outputText value="Observación:" />
+                        <p:inputTextarea cols="50" rows="2" value="#{seguimiento.observacionVariable}" maxlength="100" />
+                        <h:outputText value="Fecha" />
+                        <p:calendar locale="es" size="12" navigator="true" immediate="true" mindate="#{seguimiento.fechaMinima}" rendered="#{!seguimiento.solofechaActual}"
+                                        pattern="yyyy-MM-dd" value="#{seguimiento.fechainicio}" >
+                                <p:ajax event="dateSelect" process="@form" update="datosNuevo" listener="#{seguimiento.cambioFechaIniVar}" />
+                            </p:calendar>
+                            <h:outputText value="#{seguimiento.fechainicioS}" rendered="#{seguimiento.solofechaActual}" style="width: 100px;display: block" />
+                        <h:outputText value="Descripción:" />
+                        <p:inputTextarea cols="50" rows="4" value="#{seguimiento.descripicon}" maxlength="1000" />
+                        <h:outputText value="Valor #{produccion.getDescripcionUnidad(seguimiento.variableProdActual.idunidad.idunidadmedida)}:" />
+                        <p:inputText value="#{seguimiento.cantidad}"  >
+                        </p:inputText>
+                        <f:facet name="footer">
+                            <p:commandButton value="Agregar" icon="ui-icon-plus" actionListener="#{seguimiento.asignar()}" update=":growl tablavariables datosNuevo" >
+                            </p:commandButton>
+                        </f:facet>
+                    </p:panelGrid>
+                    <p:dataTable value="#{seguimiento.obtenerControlVariables()}" var="detalle" id="tablavariables" 
+                                 style="position: relative; top:30px;font-size: 10px; width: 590px" >
+                        <p:column headerText="Descripcion">
+                            #{detalle.descripcion}
+                        </p:column>
+                        <p:column headerText="Observación">
+                            #{detalle.observacion}
+                        </p:column>
+                        <p:column headerText="Cantidad">
+                            <h:outputText value="#{detalle.cantidad}" style="text-align: right" />
+                        </p:column>
+                        <p:column headerText="Fecha Inicio">
+                            <h:outputText value="#{detalle.fechainicio}">
+                                <f:convertDateTime pattern="yyyy-MM-dd" />
+                            </h:outputText>
+                        </p:column>
+                        <p:column headerText="Fecha Cumplimiento">
+                            <h:outputText value="#{detalle.fechacumplimiento}">
+                                <f:convertDateTime pattern="yyyy-MM-dd" />
+                            </h:outputText>
+                        </p:column>
+                        <p:column headerText="Total" style="text-align: right">
+                            #{detalle.totalvariable}
+                        </p:column>
+                        <p:column headerText="Eliminar">
+                            <p:commandLink styleClass="ui-icon ui-icon-trash"  actionListener="#{seguimiento.eliminar(detalle)}" update="tablavariables" />
+                        </p:column>
+                        <p:columnGroup type="footer">
+                            <p:row>
+                                <p:column colspan="5" footerText="Total:" />
+                                <p:column footerText="#{seguimiento.obtenerTotalControlVariables()}" style="text-align: right" />
+                            </p:row>
+                        </p:columnGroup>
+                    </p:dataTable>
+                </h:form>
+
+            </ui:define>
+
+        </ui:composition>
+
+    </body>
+</html>

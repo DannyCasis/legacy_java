@@ -1,0 +1,285 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:c="http://xmlns.jcp.org/jsp/jstl/core">
+<body>
+<ui:composition template="./../../template.xhtml">
+    <ui:define name="content">
+        <h1><h:outputText value="Cierre de Libros de Campo"/></h1><br/>
+        <p:dialog modal="true"   widgetVar="dialogoM" resizable="false" closable="false" draggable="false">
+            <p:graphicImage url="#{seguridad.URLPrincipal}/resources/imagenes/load.gif" />                            
+        </p:dialog>
+        <p:dialog   id="dl1"  header="Subir a Stock" widgetVar="dialogoConfirmaSubeStock" modal="true" >
+            <h:form id="f1">
+                <p:panelGrid columns="1" style="width: 100%; display: block" id="pnlt1" 
+                             rendered="#{seguimiento.puedeCerrar}" styleClass="noBordersTd noBordersTr" >
+                    <h:panelGrid columns="2" style="width: 100%; display: block"  
+                                   >
+                        <h:outputLabel value="Libro de Campo:" />
+                        <h:outputText value="#{seguimiento.libroActualCierre.codigolibrocampo}" />
+                    </h:panelGrid>
+                    <h:panelGrid columns="2" style="width: 100%; display: block" id="semillas" 
+                                 rendered="#{seguimiento.semillas}" >
+                        <h:outputLabel value="Especie:" />
+                        <h:outputText value="#{seguimiento.libroActualCierre.idpoa.idvariedad.idespecie.nombrevulgarespece}" />
+                        <h:outputLabel value="Variedad:" />
+                        <h:outputText value="#{seguimiento.libroActualCierre.idpoa.idvariedad.descripcionvariedad}" />
+                        <h:outputLabel value="Categoría:" />
+                        <h:outputText value="#{seguimiento.libroActualCierre.idpoa.idcategoria.descripcioncategoria}" />
+                    </h:panelGrid>
+                    <p:dataTable id="tabla" value="#{seguimiento.controlesSubirStock}" rowKey="#{item}" var="item" 
+                                    style="font-size: smaller;width: 100%;" rendered="#{seguimiento.semillas}" >
+                        <p:column>
+                              <f:facet name="header">
+                                  <h:outputText value="Tipo Stock"/>
+                              </f:facet>
+                              <h:outputText value="#{item.nombreTipo}"/>
+                        </p:column>
+                        <p:column   >
+                            <f:facet name="header">
+                                <h:outputText value="Cantidad"/>
+                            </f:facet>
+                            <h:outputText value="#{item.cantidad}Kg"/>
+                        </p:column>
+                    </p:dataTable>
+                    
+                    <p:dataTable id="tabla1" value="#{seguimiento.controlesSubirStock}" rowKey="#{item}" var="item" 
+                                 style="font-size: smaller;width: 100%;" rendered="#{seguimiento.plantas}" >
+                        <p:column>
+                              <f:facet name="header">
+                                  <h:outputText value="Especie"/>
+                              </f:facet>
+                            <h:outputText value="#{item.especie}"/>
+                        </p:column>
+                        <p:column>
+                              <f:facet name="header">
+                                  <h:outputText value="Variedad"/>
+                              </f:facet>
+                            <h:outputText value="#{item.variedad}"/>
+                        </p:column>
+                        <p:column>
+                              <f:facet name="header">
+                                  <h:outputText value="Tipo Stock"/>
+                              </f:facet>
+                              <h:outputText value="#{item.nombreTipo}"/>
+                        </p:column>
+                        <p:column   >
+                            <f:facet name="header">
+                                <h:outputText value="Cantidad"/>
+                            </f:facet>
+                            <h:outputText value="#{item.cantidad}"/>
+                        </p:column>
+                        <p:column   >
+                            <f:facet name="header">
+                                <h:outputText value="Unidad"/>
+                            </f:facet>
+                            <h:outputText value="#{item.unidad}"/>
+                        </p:column>
+                    </p:dataTable>
+                    
+                    <p:dataTable id="tabla2" value="#{seguimiento.controlesSubirStock}" rowKey="#{item}" var="item" 
+                                 style="font-size: smaller;width: 100%;" rendered="#{seguimiento.perennes}" >
+                        <p:column>
+                              <f:facet name="header">
+                                  <h:outputText value="Especie"/>
+                              </f:facet>
+                            <h:outputText value="#{item.especie}"/>
+                        </p:column>
+                        <p:column>
+                              <f:facet name="header">
+                                  <h:outputText value="Variedad"/>
+                              </f:facet>
+                            <h:outputText value="#{item.variedad}"/>
+                        </p:column>
+                        <p:column>
+                              <f:facet name="header">
+                                  <h:outputText value="Tipo de Cosecha"/>
+                              </f:facet>
+                            <h:outputText value="#{item.tipocosecha}"/>
+                        </p:column>
+                        <p:column>
+                              <f:facet name="header">
+                                  <h:outputText value="Tipo Stock"/>
+                              </f:facet>
+                              <h:outputText value="#{item.nombreTipo}"/>
+                        </p:column>
+                        <p:column   >
+                            <f:facet name="header">
+                                <h:outputText value="Cantidad"/>
+                            </f:facet>
+                            <h:outputText value="#{item.cantidad}"/>
+                        </p:column>
+                        <p:column   >
+                            <f:facet name="header">
+                                <h:outputText value="Unidad"/>
+                            </f:facet>
+                            <h:outputText value="#{item.unidad}"/>
+                        </p:column>
+                    </p:dataTable>
+                    <f:facet name="footer" >
+                        <h:panelGroup style="display:block; text-align:center">
+                            <p:commandButton value="Subir Stock" actionListener="#{seguimiento.subeStockLibroCampo()}" 
+                                             icon="ui-icon-check"
+                                             oncomplete="dialogoConfirmaSubeStock.hide()" update=":forma:tabla :growl" />
+                            <p:commandButton value="Cancelar" onclick="dialogoConfirmaSubeStock.hide();" 
+                                             type="button" icon="ui-icon-cancel" />
+                        </h:panelGroup>
+                    </f:facet>
+                </p:panelGrid>
+                <p:panelGrid columns="1" style="width: 100%; display: block" id="pnlt2" 
+                             rendered="#{!seguimiento.puedeCerrar}" styleClass="noBordersTd noBordersTr" >
+                    <h:panelGrid columns="2" style="width: 100%; " >
+                        <h:outputLabel value="Libro de Campo:" />
+                        <h:outputText value="#{seguimiento.libroActualCierre.codigolibrocampo}" />
+                    </h:panelGrid>
+                    <h:outputLabel value="NO EXISTEN REGISTROS PARA SUBIR AL STOCK!"
+                                   style="font-size: 15px; font-weight: bold" />
+                </p:panelGrid>
+            </h:form>
+        </p:dialog>
+        
+        <p:confirmDialog message="Esta Seguro??" header="Confirmacion" widgetVar="dialogoConfirmaSubeStock1" >
+            <h:form>
+                <p:commandButton value="Si" actionListener="#{seguimiento.subeStockLibroCampo()}" oncomplete="dialogoConfirmaSubeStock1.hide()" update=":forma:tabla :growl" />
+                <p:commandButton value="No" onclick="dialogoConfirmaSubeStock1.hide();" type="button" />
+            </h:form>
+        </p:confirmDialog>
+        
+        
+        <p:confirmDialog   message="Esta Seguro??" header="Confirmacion" widgetVar="dialogoConfirmaCierre" >
+            <h:form>
+                <p:commandButton value="Si" actionListener="#{seguimiento.cerrarLibroCampo()}" oncomplete="dialogoConfirmaCierre.hide()" update=":forma:tabla :growl" />
+                <p:commandButton value="No" onclick="dialogoConfirmaCierre.hide();" type="button" />
+            </h:form>
+        </p:confirmDialog>
+        <p:confirmDialog   message="Esta Seguro??" header="Confirmacion" widgetVar="dialogoConfirmaBaja" >
+            <h:form>
+                <p:commandButton value="Si" actionListener="#{seguimiento.dardebajaLibro()}" oncomplete="dialogoConfirmaBaja.hide()" update=":forma:tabla :growl" />
+                <p:commandButton value="No" onclick="dialogoConfirmaBaja.hide();" type="button" />
+            </h:form>
+        </p:confirmDialog>
+        <p:dialog modal="true" id="empleados"   widgetVar="selEmp" resizable="false" header="Asignación de Empleados" 
+                closable="false" draggable="true" width="640px" height="420px" style="overflow-y: hidden; display: block" >
+            <h:form id="form1" style="overflow-y: hidden; display: block" >
+                <p:panelGrid columns="1" id="datosNuevo" styleClass="noBordersTd" 
+                           style="width: 600px; font-size: 11px; border: none; border-width: 0px; display: block"> 
+                    <h:outputText value="Libro de Campo: #{seguimiento.libroActualCierre.codigolibrocampo}" style="text-align: center" /> 
+                    <h:panelGrid columns="4" style="width: 100%; display: block">
+                        <p:commandButton value="Asignar a todas" icon="ui-icon-check" actionListener="#{seguimiento.asignarTodas()}" 
+                                     id="btnAs"    update=":growl :forma:tabla " disabled="#{seguimiento.idEmpAsignacion eq 0}" >
+                         </p:commandButton>
+                        <p:commandButton value="Guardar" icon="ui-icon-disk" 
+                                         update=":growl :forma:tabla" actionListener="#{seguimiento.guardarAsignacion()}" oncomplete="if(#{seguimiento.empAsignado}){selEmp.hide()}"  >
+                      </p:commandButton>
+                        <p:commandButton value="Cancelar" icon="ui-icon-cancel" onclick="selEmp.hide()"  >
+                            </p:commandButton>
+                    </h:panelGrid>
+                </p:panelGrid>
+            </h:form>
+        </p:dialog>  
+        <p:ajaxStatus onstart="dialogoM.show()" oncomplete="dialogoM.hide()" />
+        <h:form id="forma" style="width: 110%" >  
+            <p:remoteCommand name="actualizatabla1" update="tabla" autoRun="true" actionListener="#{seguimiento.inicializarLibroCierre()}" />
+            <h:panelGrid style="font-size: 11px" columns="13" id="pnl1" >
+                <h:outputText value="" style="display:block; width: 125px"/>
+                <h:outputLabel value="Estación:" />
+                <p:selectOneMenu id="idestacion" value="#{seguimiento.idEstacion}" style="width: 150px; font-size: 11px;"  >
+                    <p:ajax update="tabla cl btn" listener="#{seguimiento.cargarEstacion()}" onerror="PF('msjerror').show()"  />
+                    <f:selectItem itemLabel="--SELECCIONE--" itemValue="0" />
+                    <f:selectItems value="#{servicios.comboEstacion}"/>
+                </p:selectOneMenu>  
+                <h:outputLabel value="" style="width: 10px;display: block" />
+                
+                <h:outputLabel value="" style="width: 30px;display: block" />
+
+                <h:outputText value="" style="display:block; width: 5px"/>
+                <h:outputText value="" style="display:block; width: 125px"/>
+                <h:outputLabel value="Código Libro:" />
+                <p:inputText value="#{seguimiento.codigoLibroB}" style="text-transform: uppercase" size="18"
+                             disabled="#{seguimiento.idEstacion eq 0}" id="cl" >
+                    <p:ajax update="tabla" />
+                </p:inputText>
+                <p:commandButton title="Buscar" icon="ui-icon-search" actionListener="#{seguimiento.buscarLibros()}" 
+                                 update="forma:tabla"
+                                 id="btn"   style="width: 14px; height: 16px"  >
+                </p:commandButton>   
+
+            </h:panelGrid>
+            <p:dataTable id="tabla" value="#{seguimiento.librosXCerrar}" rowKey="#{item.idlibrocampo}" var="item" editable="true" style="font-size: smaller;"
+                         paginatorPosition="bottom" paginator="true" rows="10">
+                <p:column width="15%" >
+                    <f:facet name="header">
+                        <h:outputText value="Estación"/>
+                    </f:facet>
+                    <h:outputText value="#{item.idestacion.nombreestacion}"/>
+                </p:column>
+                <p:column  width="20%" >
+                    <f:facet name="header">
+                        <h:outputText value="Código Libro"/>
+                    </f:facet>
+                    <h:outputText value="#{item.codigolibrocampo}"/>
+                </p:column>
+                <p:column width="10%"  rendered="true"  >
+                        <f:facet name="header">
+                            <h:outputText value="Proceso"/>
+                        </f:facet>
+                        <h:outputText value="#{item.subProceso.idproceso.nombreproceso}"/>
+                    </p:column>
+                <p:column rendered="false">
+                    <f:facet name="header">
+                        <h:outputText value="Cat."/>
+                    </f:facet>
+                    <h:outputText value="#{item.idcategoria.descripcioncategoria}"/>
+                </p:column>
+                <p:column style="width: 135px" >
+                    <f:facet name="header">
+                        <h:outputText value="Ciclo"/>
+                    </f:facet>
+                    <h:outputText value="#{item.fechainicicloS} / #{item.fechafincicloS}" />    
+                </p:column>
+                <p:column style="width: 20%" width="20%" >
+                    <f:facet name="header">
+                        <h:outputText value="Empleado"/>
+                    </f:facet>
+                    <h:outputText value="#{item.idempleado.apellidoempleado} #{item.idempleado.nombreempleado}" />
+                </p:column>
+                <p:column style="width:55px; text-align: center">  
+                    <f:facet name="header">
+                        <h:outputText value="Subir a Stock"/>
+                    </f:facet>
+                    <p:commandButton title="SUBIR STOCK" icon="ui-icon ui-icon-circle-arrow-n" 
+                                     actionListener="#{seguimiento.verificaStock(item)}"
+                                     oncomplete="dialogoConfirmaSubeStock.show();" update=":dl1"
+                            rendered="#{item.subProceso.idproceso.nombreproceso ne 'PERENNES'}" 
+                            style="width: 14px; height: 16px; text-align: center" >
+                        <f:setPropertyActionListener value="#{item}" target="#{seguimiento.libroActualCierre}" />
+                    </p:commandButton> 
+                </p:column>  
+                <p:column style="width:15px; text-align: center">  
+                    <f:facet name="header">
+                        <h:outputText value="Cerrar"/>
+                    </f:facet>
+                    <p:commandButton title="CERRAR LIBRO" icon="ui-icon ui-icon-folder-collapsed" onclick="dialogoConfirmaCierre.show();" 
+                            rendered="true" style="width: 14px; height: 16px" >
+                        <f:setPropertyActionListener value="#{item}" target="#{seguimiento.libroActualCierre}" />
+                    </p:commandButton> 
+                </p:column>  
+                <p:column style="width:15px; text-align: center">  
+                    <f:facet name="header">
+                        <h:outputText value="Dar de baja"/>
+                    </f:facet>
+                    <p:commandButton title="DAR DE BAJA" icon="ui-icon ui-icon-circle-triangle-s" onclick="dialogoConfirmaBaja.show();" 
+                            rendered="true" style="width: 14px; height: 16px" >
+                        <f:setPropertyActionListener value="#{item}" target="#{seguimiento.libroActualCierre}" />
+                    </p:commandButton> 
+                </p:column> 
+            </p:dataTable>
+        </h:form>
+    </ui:define>
+</ui:composition>
+</body>
+</html>

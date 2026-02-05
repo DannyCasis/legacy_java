@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+<body>
+    <ui:composition template="./../../../template.xhtml">
+        <ui:define name="content">
+            <f:view>
+                <h1><h:outputText value="Establecimientos"/></h1><br/>
+                <h:form>
+                    <p:panelGrid columns="4" style="font-size: 12px" styleClass="noBordersTd" >
+                        <f:facet name="header">
+                            <h:outputText value="Crear/Editar"/>        
+                        </f:facet>     
+                        <h:outputLabel value="Estación: *" for="idestacion" />
+                        <p:selectOneMenu id="idestacion" value="#{servicios.idEstacion}" 
+                                         disabled="#{servicios.establecimientoActual.idestablecimiento ne 0}"  >
+                            <p:ajax listener="#{servicios.cambiaEstacion()}" />
+                                <f:selectItems value="#{servicios.comboEstacion}"/>
+                        </p:selectOneMenu> 
+                        <h:outputLabel value="RUC estación: *" for="ruc" />
+                        <p:inputText id="ruc" value="#{servicios.establecimientoActual.ruc}" title="RUC" maxlength="13" 
+                                     size="30" onkeypress="return isNumberKey(this);" />
+                        <h:outputLabel value="Código Establecimiento: *" for="codigoestablecimiento" />
+                        <p:inputText id="codigoestablecimiento" value="#{servicios.establecimientoActual.codigoestablecimiento}" 
+                                     title="Codigoestablecimiento"  maxlength="3" onkeypress="return isNumberKey(this);" readonly="#{servicios.establecimientoActual.idestablecimiento ne 0}" />
+                        <h:outputLabel value="Dirección: *" for="direccionestablecimiento" />
+                        <p:inputTextarea id="direccionestablecimiento" value="#{servicios.establecimientoActual.direccionestablecimiento}" 
+                                         onblur="this.value=this.value.toUpperCase();  "
+                                         title="Direccionestablecimiento" maxlength="200" cols="30" rows="4"  style="text-transform: uppercase" />
+                        <h:outputLabel value="Teléfono: *" for="telefonoestablecimiento" />
+                        <p:inputText id="telefonoestablecimiento" value="#{servicios.establecimientoActual.telefonoestablecimiento}" 
+                                     title="Telefonoestablecimiento" maxlength="12" onkeypress="return isNumberKey(this);" />
+                        <h:outputLabel value="Teléfono Celular:" for="celularestablecimiento" />
+                        <p:inputText id="celularestablecimiento" value="#{servicios.establecimientoActual.celularestablecimiento}" 
+                                     title="Celularestablecimiento" onkeypress="return isNumberKey(this);" maxlength="12" />
+                        <h:outputLabel value="Tipo Establecimiento: " for="tipoestablecimiento" />
+                        <p:selectOneMenu id="tipoestablecimiento" value="#{servicios.establecimientoActual.tipoestablecimiento}" required="false" requiredMessage="Ingrese Tipo" >
+                        <f:selectItem itemLabel="Matriz" itemValue="MA" /> 
+                            <f:selectItem itemLabel="Sucursal" itemValue="SU" />
+                        </p:selectOneMenu > 
+                       <h:outputLabel value="Estado: " for="estadoestablecimiento" />
+                        <p:selectOneMenu id="estadoestablecimiento" value="#{servicios.establecimientoActual.estadoestablecimiento}" required="false" requiredMessage="Ingrese Estado" >
+                        <f:selectItem itemLabel="Activo" itemValue="AC" /> 
+                            <f:selectItem itemLabel="Inactivo" itemValue="IN" /> 
+                        </p:selectOneMenu >
+                        <f:facet name="footer">
+                            <h:panelGroup style="display:block; text-align:center">
+                                <p:commandButton value="Guardar" icon="ui-icon-disk" action="#{servicios.guardarEstablecimiento()}" ajax="false" />
+                                <p:commandButton value="Cancelar" icon="ui-icon-cancel" action="listadoEstablecimiento.xhtml?faces-redirect=true" ajax="false" />
+                            </h:panelGroup>
+                        </f:facet>
+                    </p:panelGrid>
+                </h:form>
+            </f:view>
+        </ui:define>
+    </ui:composition>
+</body>
+</html>

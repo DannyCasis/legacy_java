@@ -1,0 +1,830 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+<body>
+<ui:composition template="./../../template.xhtml">
+    <ui:define name="content">
+        <f:view>
+        <h1><h:outputText value="Libro de Campo"/></h1><br/>
+<p:dialog modal="true"   widgetVar="dialogoM" resizable="false" closable="false" draggable="false">
+    <p:graphicImage url="#{seguridad.URLPrincipal}/resources/imagenes/load.gif" />                            
+</p:dialog>
+<p:confirmDialog   message="Esta Seguro que desea Clonar el Libro de Campo??" header="Confirmacion" widgetVar="dialogoConfirma" >
+    <h:form>
+        <p:commandButton value="Si" actionListener="#{tramite.clonarLibroCampo()}"  oncomplete="dialogoConfirma.hide()" update=" :growl :varSel1 :forma:pnlTodo" />
+        <p:commandButton value="No" onclick="dialogoConfirma.hide();" type="button" />
+    </h:form>
+</p:confirmDialog>       
+<p:dialog modal="true" id="dlLote2"   widgetVar="lotesD2" resizable="false" header="Selección de Lotes" 
+          closable="true" draggable="true" width="720px" height="380px" style="overflow-y: hidden; display: block" >
+    <h:form id="form2" style="overflow-y: hidden; display: block" >
+        
+        <p:panelGrid columns="2" id="datosNuevo" styleClass="noBordersTd"
+                     style="width: 650px; font-size: 12px; border: none; border-width: 0px; display: block"> 
+            <h:outputText value="Lote:" style="width: 65px; display: block" />
+            <h:panelGrid columns="6">
+                <p:selectOneMenu value="#{tramite.idLote}" id="lotesCb" filter="true" filterMatchMode="contains" style="width: 325px"  >
+                    <p:ajax update="datosNuevo :growl" listener="#{tramite.cargarLote}" onerror="PF('msjerror').show()"  />
+                    <f:selectItem itemLabel="--Seleccionar--" itemValue="0" />                                                                                                                                                                                  
+                    <f:selectItems value="#{tramite.comboLoteCompletoLCEstacionProcesoTipo}" />
+                </p:selectOneMenu>
+                <p:selectOneRadio id="tipoLote" value="#{tramite.tipoLote}" style="font-size: 12px; width: 40px;  " rendered="#{!tramite.perennes}"  >
+                    <p:ajax update="lotesCb" onerror="PF('msjerror').show()"  />
+                    <f:selectItem itemLabel="Internos" itemValue="IN" />
+                    <f:selectItem itemLabel="Externos" itemValue="EX" />
+                </p:selectOneRadio>
+            </h:panelGrid>
+            <h:outputText value="ha Totales:" style="width: 65px; display: block" />
+            
+            <h:panelGrid columns="6">
+                <h:outputText value="#{tramite.loteActual.hectareaslote}" style="width: 80px; display: block" >
+                    <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+                </h:outputText>
+                <h:outputText value="ha Disponibles:" style="width: 90px; display: block" />
+                <h:outputText value="#{tramite.loteActual.hadisponible}" style="width: 80px; display: block" >
+                    <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+                </h:outputText>
+                <h:outputText value="ha Para Libro:" style="width: 90px; display: block" />
+                <p:inputText onfocus="limpia(this);" id="cantDes" value="#{tramite.loteActual.haSel}"  onkeypress="return validateFloatKeyPress(this, event, 7, 2);" size="10" >
+                    <f:convertNumber maxFractionDigits="7" minFractionDigits="4" />
+                    <p:ajax update="@this :growl" listener="#{tramite.verificarSuperf()}" />
+                </p:inputText>
+            </h:panelGrid>
+            <f:facet name="footer">
+                <h:panelGroup style="display:block; text-align:center">
+                    <p:commandButton value="Agregar" icon="ui-icon-plus" actionListener="#{tramite.agregarLote()}" 
+                                     update=":growl tablavariables datosNuevo datosNuevo2 :forma:pnlTodo cantDes"
+                                     rendered="#{!tramite.hayLotesLibro}"    >
+                    </p:commandButton>
+                </h:panelGroup>
+            </f:facet>
+        </p:panelGrid>
+        <p:dataTable value="#{tramite.listadoLotesLibro}" var="lote" id="tablavariables" rowIndexVar="rowIndex"
+                     style="position: relative; top:30px;font-size: 12px; width: 640px; height: 200px" editable="true">
+            <p:column headerText="Tipo">
+                #{lote.tipoloteS}
+            </p:column>
+            <p:column headerText="Nombre Lote">
+                #{lote.nombrelote}
+            </p:column>
+            <p:column headerText="Ubicación">
+                #{lote.ubicacion} #{lote.latitudgeo}° #{lote.longitudgeo}°
+            </p:column>
+            <p:column headerText="ha Totales" style="text-align: right">
+                <h:outputText value="#{lote.hectareaslote}" style="text-align: right" >
+                    <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+                </h:outputText>
+            </p:column>
+            <p:column headerText="ha Disponibles" style="text-align: right">
+                <h:outputText value="#{lote.hadisponible}" style="text-align: right" >
+                    <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+                </h:outputText>
+            </p:column>
+            <p:column headerText="ha Para Libro" style="text-align: right">
+                <h:outputText value="#{lote.haSel}"  >
+                    <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+                </h:outputText>
+            </p:column>
+            <p:column  >
+                <p:commandLink title="Eliminar Lote" styleClass="ui-icon ui-icon-trash" actionListener="#{tramite.eliminarLote(rowIndex)}"  update="tablavariables :forma:pnlTodo :form2:datosNuevo" />
+            </p:column>
+            <p:columnGroup type="footer">
+                <p:row>
+                    <p:column colspan="5" footerText="Total Has:" style="text-align: right" />
+                    <p:column footerText="#{tramite.obtenerSuperficieTotal()}" style="text-align: right" />
+                </p:row>
+            </p:columnGroup>
+        </p:dataTable>
+        <p:panelGrid columns="3" id="datosNuevo2" styleClass="noBordersTd"
+                     style="width: 690px; font-size: 12px; border: none; border-width: 0px; display: block"> 
+            <h:outputText value="" style="width: 620px; display: block" />
+            <f:facet name="footer">
+                <h:panelGroup style="display:block; text-align:center">
+                    <p:commandButton value="ACEPTAR" onclick="lotesD2.hide()" />
+                </h:panelGroup>
+            </f:facet>
+            
+        </p:panelGrid>
+    </h:form>
+</p:dialog>       
+<p:dialog modal="true" id="dlLote3"   widgetVar="lotesD3" resizable="false" header="Selección de Invernaderos" 
+          closable="true" draggable="true" width="720px" height="380px" style="overflow-y: hidden; display: block" >
+    <h:form id="formInv" style="overflow-y: hidden; display: block" >
+        <p:panelGrid columns="2" id="datosNuevo" styleClass="noBordersTd"
+                     style="width: 650px; font-size: 12px; border: none; border-width: 0px; display: block"> 
+            <h:outputText value="Invernadero:" style="width: 65px; display: block" />
+            <h:panelGrid columns="6">
+                <p:selectOneMenu value="#{tramite.idLote}" id="lotesCb" filter="true" filterMatchMode="contains" style="width: 325px"  >
+                    <p:ajax update="datosNuevo :growl" listener="#{tramite.cargarLote}" onerror="PF('msjerror').show()"  />
+                    <f:selectItem itemLabel="--Seleccionar--" itemValue="0" />                                                                                                                                                                                  
+                    <f:selectItems value="#{tramite.comboLoteCompletoLCEstacionProcesoTipo}" />
+                </p:selectOneMenu>
+            </h:panelGrid>
+            <h:outputText value="m² totales:" style="width: 65px; display: block" />
+            
+            <h:panelGrid columns="6">
+                <h:outputText value="#{tramite.loteActual.hectareaslote}" style="width: 80px; display: block" >
+                    <f:convertNumber maxFractionDigits="7" minFractionDigits="4" />
+                </h:outputText>
+                <h:outputText value="m² disponibles:" style="width: 90px; display: block" />
+                <h:outputText value="#{tramite.loteActual.hadisponible}" style="width: 80px; display: block" >
+                    <f:convertNumber maxFractionDigits="7" minFractionDigits="4" />
+                </h:outputText>
+                <h:outputText value="m² requeridos:" style="width: 90px; display: block" />
+                <p:inputText onfocus="limpia(this);" id="cantDes" value="#{tramite.loteActual.haSel}"  onkeypress="return validateFloatKeyPress(this, event, 7, 2);" size="10" >
+                    <f:convertNumber maxFractionDigits="7" minFractionDigits="4" />
+                    <p:ajax update="@this :growl" listener="#{tramite.verificarSuperf()}" />
+                </p:inputText>
+            </h:panelGrid>
+            <f:facet name="footer">
+                <h:panelGroup style="display:block; text-align:center">
+                    <p:commandButton value="Agregar" icon="ui-icon-plus" actionListener="#{tramite.agregarLote()}" 
+                                     update=":growl tablavariables datosNuevo datosNuevo2 :forma:pnlTodo"
+                                     >
+                    </p:commandButton>
+                </h:panelGroup>
+            </f:facet>
+        </p:panelGrid>
+        <p:dataTable value="#{tramite.listadoLotesLibro}" var="lote" id="tablavariables" rowIndexVar="rowIndex"
+                     style="position: relative; top:30px;font-size: 12px; width: 640px; height: 200px" editable="true">
+            <p:column headerText="Tipo">
+                #{lote.tipoloteS}
+            </p:column>
+            <p:column headerText="Nombre Invernadero">
+                #{lote.nombrelote}
+            </p:column>
+            <p:column headerText="Ubicación">
+                #{lote.ubicacion} #{lote.latitudgeo}° #{lote.longitudgeo}°
+            </p:column>
+            <p:column headerText="m² totales" style="text-align: right">
+                <h:outputText value="#{lote.hectareaslote}" style="text-align: right" >
+                    <f:convertNumber maxFractionDigits="7" minFractionDigits="4" />
+                </h:outputText>
+            </p:column>
+            <p:column headerText="m² disponibles" style="text-align: right">
+                <h:outputText value="#{lote.hadisponible}" style="text-align: right" >
+                    <f:convertNumber maxFractionDigits="7" minFractionDigits="4" />
+                </h:outputText>
+            </p:column>
+            <p:column headerText="m² para Libro" style="text-align: right">
+                <h:outputText value="#{lote.haSel}"  >
+                    <f:convertNumber maxFractionDigits="7" minFractionDigits="4" />
+                </h:outputText>
+            </p:column>
+            <p:column  >
+                <p:commandLink title="Eliminar Invernadero" styleClass="ui-icon ui-icon-trash" actionListener="#{tramite.eliminarLote(rowIndex)}"  update="tablavariables :forma:pnlTodo" />
+            </p:column>
+            <p:columnGroup type="footer">
+                <p:row>
+                    <p:column colspan="3" footerText="Total m²:" style="text-align: right" />
+                    <p:column footerText="#{tramite.obtenerSuperficieTotal()}" style="text-align: right" />
+                </p:row>
+            </p:columnGroup>
+        </p:dataTable>
+        <p:panelGrid columns="3" id="datosNuevo2" styleClass="noBordersTd"
+                     style="width: 690px; font-size: 12px; border: none; border-width: 0px; display: block"> 
+            <h:outputText value="" style="width: 620px; display: block" />
+            <f:facet name="footer">
+                <h:panelGroup style="display:block; text-align:center">
+                    <p:commandButton value="ACEPTAR" onclick="lotesD3.hide()" />
+                </h:panelGroup>
+            </f:facet>
+            
+        </p:panelGrid>
+    </h:form>
+</p:dialog>                   
+<p:dialog modal="true" id="varSel"   widgetVar="variedades" resizable="false" header="Selección de Variedades" 
+          closable="true" draggable="true" width="930px" height="400px" style="overflow-y: hidden; display: block" >
+    <h:form id="form3" style="overflow-y: hidden; display: block" >
+        <p:panelGrid columns="4" id="datosN" styleClass="noBordersTd" 
+                     rendered="#{!tramite.libroActual.asignado and tramite.libroActual.estadolibrocampo ne 'IN'}"
+                     style="width: 730px; font-size: 12px; border: none; border-width: 0px; display: block"> 
+            <h:outputText value="Variedad:" style="width: 65px; display: block" />
+            <p:selectOneMenu value="#{tramite.idVariedad}" id="var" style="width: 210px"  >
+                <p:ajax update="datosN :growl"  onerror="PF('msjerror').show()"  />
+                <f:selectItem itemLabel="--Seleccionar--" itemValue="0" />                                                                                                                                                                                  
+                <f:selectItems value="#{tramite.comboVariedadXEspecie}" />
+            </p:selectOneMenu>
+            <h:outputText value="Tipo de Cosecha:" style="width: 110px; display: block" />
+            <p:selectOneMenu value="#{tramite.idTipocosecha}" id="tipo" style="width: 150px"  >                                                                                                                                               
+                <p:ajax update="datosN :growl" listener="#{tramite.cargaVariedad}"  onerror="PF('msjerror').show()" />
+                <f:selectItem itemLabel="--Seleccionar--" itemValue="0" />  
+                <f:selectItems value="#{tramite.comboTiposCosechaVar}" />
+            </p:selectOneMenu>
+            <h:outputLabel value="Rendimiento Estimado:" for="productividadpoa" style="font-size: 12px; width: 100px; display: block" />
+            <h:panelGrid columns="2">
+                <p:inputText onfocus="limpia(this);" id="rendimiento" onkeypress="return isNumberKey(this);" value="#{tramite.rendimiento}" size="10" maxlength="10"  >
+                    
+                </p:inputText>
+                <p:selectOneMenu value="#{tramite.idunidad}" id="unidad" style="width: 80px"  >  
+                    <f:selectItems value="#{tramite.comboUnidadPerennes}" /> 
+                </p:selectOneMenu>
+            </h:panelGrid>
+            <h:outputText value="Porcentajes trimestrales:" style="width: 110px; display: block" />
+            <h:panelGrid columns="6">
+                
+                        <p:spinner id="primerTrimestre" value="#{tramite.primerTrimestre}" min="0" max="100" prefix="%" title="PRIMER TRIMESTRE" 
+                            style="font-size: 9px;" size="4" maxlength="4" />
+                        <p:spinner id="segundoTrimestre" value="#{tramite.segundoTrimestre}" min="0" max="100" prefix="%" title="SEGUNDO TRIMESTRE"
+                            style="font-size: 9px;" size="4" maxlength="4" />
+                        <p:spinner id="tercerTrimestre" value="#{tramite.tercerTrimestre}" min="0" max="100" prefix="%" title="TERCER TRIMESTRE"
+                            style="font-size: 9px;" size="4" maxlength="4" />
+                        <p:spinner id="cuartoTrimestre" value="#{tramite.cuartoTrimestre}" min="0" max="100" prefix="%" title="CUARTO TRIMESTRE"
+                            style="font-size: 9px;" size="4" maxlength="4" />
+                    
+            </h:panelGrid>
+            <f:facet name="footer">
+                <h:panelGroup style="display:block; text-align:center">
+                    <p:commandButton value="Agregar" icon="ui-icon-plus" actionListener="#{tramite.agregarVariedad()}" 
+                                     update=":growl tablavariedades datosN datosN2 :forma:pnlTodo :forma:idespecie"
+                                     disabled="#{tramite.idVariedad eq 0 or tramite.idTipocosecha eq 0}"        >
+                    </p:commandButton>
+                </h:panelGroup>
+            </f:facet>
+        </p:panelGrid>
+        <p:dataTable value="#{tramite.listadoVariedades}" var="variedad" id="tablavariedades" rowIndexVar="rowIndex" 
+                     style="position: relative; top:30px;font-size: 11px; width: 845px; height: 250px; display: block;overflow-y: auto" editable="true">
+            <p:ajax event="rowEdit" listener="#{tramite.onRowEdit}" update="tablavariedades :growl" onerror="PF('msjerror').show()"  />
+            <p:ajax event="rowEditCancel" listener="#{tramite.onRowCancel}"  />
+            <p:column headerText="Variedad">
+                #{variedad.descripcionvariedad}
+            </p:column>
+            <p:column headerText="Tipo de Cosecha">
+                #{variedad.tipocosecha.descripcion}
+            </p:column>
+            <p:column headerText="Rendimiento">
+                <p:cellEditor>
+                    <f:facet name="output"><h:outputText value="#{variedad.rendimientoestimado}" /></f:facet>
+                    <f:facet name="input">
+                        <p:inputText onfocus="limpia(this);" value="#{variedad.rendimientoestimado}" style="width:100%"
+                                     onkeypress="return isNumberKey(this);" >
+                        </p:inputText>
+                    </f:facet>
+                </p:cellEditor>
+            </p:column>
+            <p:column headerText="Unidad">
+                <p:cellEditor>
+                    <f:facet name="output"><h:outputText value="#{tramite.obtenerUnidadPerennes(variedad.idunidad)}"  /></f:facet>
+                    <f:facet name="input">
+                        <p:selectOneMenu value="#{variedad.idunidad}" id="unidad" style="width: 80px"  >  
+                            <f:selectItems value="#{tramite.comboUnidadPerennes}" />
+                        </p:selectOneMenu>
+                    </f:facet>
+                </p:cellEditor>
+            </p:column>
+            <p:column headerText="Porcentajes">
+                <p:cellEditor>
+                    <f:facet name="output">
+                        <h:panelGrid columns="7" styleClass="noBordersTd"  >
+                            <h:outputText value="#{variedad.primertrimestre}%" />
+                            <h:outputText value="#{variedad.segundotrimestre}%" />
+                            <h:outputText value="#{variedad.tercertrimestre}%" />
+                            <h:outputText value="#{variedad.cuartotrimestre}%" />
+                        </h:panelGrid>
+                    </f:facet>
+                    <f:facet name="input">
+                        <h:panelGrid columns="15" styleClass="noBordersTd"  >
+                            <p:spinner id="primerTrimestrev" value="#{variedad.primertrimestre}" min="0" max="100" prefix="%" title="PRIMER TRIMESTRE" 
+                                style="font-size: 9px;" size="4" maxlength="4" />
+                            <p:spinner id="segundoTrimestrev" value="#{variedad.segundotrimestre}" min="0" max="100" prefix="%" title="SEGUNDO TRIMESTRE"
+                                style="font-size: 9px;" size="4" maxlength="4" />
+                            <p:spinner id="tercerTrimestrev" value="#{variedad.tercertrimestre}" min="0" max="100" prefix="%" title="TERCER TRIMESTRE"
+                                style="font-size: 9px;" size="4" maxlength="4" />
+                            <p:spinner id="cuartoTrimestrev" value="#{variedad.cuartotrimestre}" min="0" max="100" prefix="%" title="CUARTO TRIMESTRE"
+                                style="font-size: 9px;" size="4" maxlength="4" />
+                        </h:panelGrid>
+                    </f:facet>
+                </p:cellEditor>
+            </p:column>
+            <p:column rendered="#{tramite.libroActual.estadolibrocampo ne 'CU'}" headerText="Editar" >
+                <p:rowEditor />
+            </p:column>
+            <p:column rendered="#{!tramite.libroActual.asignado}" headerText="Eliminar" >
+                <p:commandLink title="Eliminar Variedad" styleClass="ui-icon ui-icon-trash" 
+                               actionListener="#{tramite.eliminarVariedad(rowIndex)}"  update="tablavariedades :forma:pnlTodo :forma:idespecie" />
+            </p:column>
+        </p:dataTable>
+        <p:panelGrid columns="3" id="datosN2" styleClass="noBordersTd"
+                     style="width: 590px; font-size: 12px; border: none; border-width: 0px; display: block"> 
+        </p:panelGrid>
+    </h:form>
+</p:dialog>           
+<p:dialog modal="true" id="varSel1"   widgetVar="variedades1" resizable="false" header="Selección de Especies - Variedades" 
+          closable="true" draggable="true" width="850px" height="600px" style="overflow-y: hidden; display: block" >
+    <h:form id="formEsp" style="overflow-y: hidden; display: block" >
+        <p:panelGrid columns="2" id="especies" styleClass="noBordersTd noBordersTr" rendered="false"
+                     style="width: 730px; font-size: 12px; border: none; border-width: 0px; display: block">
+            <h:outputLabel value="Seleccionar Especies: *" />
+            <p:selectCheckboxMenu id="menu" value="#{tramite.selectedEsp}" label="Seleccione..."
+                  filter="true" filterMatchMode="contains" panelStyle="width:250px">
+                <p:ajax update="idespecie1" onerror="PF('msjerror').show()"  />
+                <f:selectItems value="#{tramite.especies}" />
+            </p:selectCheckboxMenu>
+        </p:panelGrid>
+        <p:panelGrid columns="4" id="datosN" styleClass="noBordersTd" rendered="#{tramite.plantas and !tramite.libroActual.asignado and tramite.libroActual.estadolibrocampo ne 'IN'}"
+                     style="width: 730px; font-size: 12px; border: none; border-width: 0px; display: block"> 
+            <h:outputText value="Especie:" style="width: 100px; display: block" />
+            <p:selectOneMenu id="idespecie1" value="#{tramite.idEspecie}" required="true" style="width: 215px; font-size: 12px;"
+                             requiredMessage="Especie requerida" disabled="#{tramite.deshabilitado}" >
+                <p:ajax update="datosN,tablavariedades,pres,botonvar" listener="#{tramite.cambiaEspecieParaVar()}"
+                         onerror="PF('msjerror').show()" />
+                <f:selectItem itemLabel="--Seleccionar--" itemValue="0"  />
+                <f:selectItems value="#{tramite.comboEspecieXProyecto}"/>
+            </p:selectOneMenu>
+            
+            <h:outputLabel value="Presupuesto $/planta:" for="pres" style="font-size: 12px; width: 150px; display: block" />
+            <p:inputText onfocus="limpia(this);" id="pres" onkeypress="return validateFloatKeyPress(this, event, 7, 2);" value="#{tramite.presupuesto}" 
+                         size="15" maxlength="15" readonly="false"   >
+                <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+            </p:inputText>
+            
+            <h:outputText value="Variedad:" style="width: 65px; display: block" />
+            <p:selectOneMenu value="#{tramite.idVariedad}" id="var" style="width: 210px"  >
+                <p:ajax update=":growl botonvar rendimiento" listener="#{tramite.cambiaVar()}" onerror="PF('msjerror').show()"   />
+                <f:selectItem itemLabel="--Seleccionar--" itemValue="0" />                                                                                                                                                                                  
+                <f:selectItems value="#{tramite.comboVariedadXEspecie}" />
+            </p:selectOneMenu>
+            <h:outputLabel value="Producción Estimada Ciclo:" for="productividadpoa" 
+                           style="font-size: 12px; width: 150px; display: block" />
+            
+            <p:inputText onfocus="limpia(this);" id="rendimiento" onkeypress="return isNumberKey(this);" value="#{tramite.rendimiento}" 
+                         size="15" maxlength="15" >
+            </p:inputText>
+            
+            <f:facet name="footer">
+                <h:panelGroup style="display:block; text-align:center">
+                    <p:commandButton value="Agregar" icon="ui-icon-plus" actionListener="#{tramite.agregarEspecieVariedad()}" 
+                                     update=":growl tablavariedades datosN datosN2 :forma:pnlTodo"
+                                     disabled="false"  id="botonvar"      >
+                    </p:commandButton>
+                </h:panelGroup>
+            </f:facet>
+        </p:panelGrid>
+        <h:panelGrid columns="1" id="pnlvar" style="height: 460px; display: block;" >
+            <p:dataTable value="#{tramite.listadoVariedades}" var="variedad" id="tablavariedades" rowIndexVar="rowIndex" rendered="#{tramite.plantas}"
+                            style="position: relative; top:30px;font-size: 11px; width: 100%; height: 390px; display: block; overflow: auto; "
+                            editable="true" scrollHeight="350" >
+                <p:ajax event="rowEdit" listener="#{tramite.onRowEdit}" 
+                        update=":formEsp:tablavariedades :growl tablavariedades  :forma:pnlTodo" onerror="PF('msjerror').show()"  />
+                <p:ajax event="rowEditCancel" listener="#{tramite.onRowCancel}"  />
+                <f:facet name="header">
+                    <h:outputText value="Detalles de Variedades por Especie" style="font-size: 12px; color:white" />
+                </f:facet>
+                <p:column headerText="Especie" style="width: 15%; text-align: left" >
+                    #{variedad.idespecie.nombrevulgarespece}
+                </p:column>
+                <p:column headerText="Presupuesto/planta $" style="width: 11%; text-align: right" >
+                    <h:outputText value="#{variedad.idespecie.presupuesto}" >
+                        <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+                    </h:outputText>
+                </p:column>
+                <p:column headerText="Variedad" style="width: 20%; text-align: left" >
+                    #{variedad.descripcionvariedad}
+                </p:column>
+                <p:column headerText="Producción Ciclo" style="width: 10%; text-align: right" >
+                    <p:cellEditor>
+                        <f:facet name="output"><h:outputText value="#{variedad.rendimientoestimado}" /></f:facet>
+                        <f:facet name="input">
+                            <p:inputText onfocus="limpia(this);" value="#{variedad.rendimientoestimado}" style="width:100%"
+                                         onkeypress="return isNumberKey(this);" >
+                            </p:inputText>
+                        </f:facet>
+                    </p:cellEditor>
+                </p:column>
+                <p:column headerText="Presupuesto / Variedad" style="width: 15%; text-align: right" >
+                    <h:outputText value="#{tramite.obtenerPresupuestotal(variedad)}" >
+                        <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+                    </h:outputText> 
+                </p:column>
+                <p:column style="width: 5%; text-align: center" rendered="#{tramite.libroActual.estadolibrocampo ne 'CU'}"
+                          headerText="Editar" >
+                    <p:rowEditor  />
+                </p:column>
+                <p:column  style="width: 5%; text-align: center" rendered="#{!tramite.libroActual.asignado}" 
+                           headerText="Eliminar" >
+                    <p:commandLink title="Eliminar Variedad" styleClass="ui-icon ui-icon-trash" 
+                                 actionListener="#{tramite.eliminarEspecieVariedad(rowIndex)}"  update="tablavariedades :forma:pnlTodo" />
+                </p:column>
+                <p:columnGroup type="footer" rendered="false">
+                    <p:row>
+                        <p:column colspan="3" footerText="TOTALES:" style="text-align: right" />
+                        <p:column footerText="#{tramite.obtenerRendimientoTotal()}" style="text-align: right" />
+                        <p:column footerText="#{tramite.obtenerPresupuestotalVariedades()}" style="text-align: right" />
+                    </p:row>
+                </p:columnGroup>
+            </p:dataTable>
+            <p:panelGrid columns="1" id="datosN2" styleClass="noBordersTd"
+                        style="width: 690px; font-size: 12px; border: none; border-width: 0px; display: block; height: 100%"> 
+               <h:outputText value="" style="width: 750px; display: block" />
+               <f:facet name="footer">
+                   <h:panelGroup style="display:block; text-align:center">
+                       <p:commandButton value="ACEPTAR" onclick="variedades1.hide()" />
+                   </h:panelGroup>
+               </f:facet>
+
+           </p:panelGrid>
+        </h:panelGrid>
+        
+    </h:form>
+</p:dialog>                 
+<p:dialog modal="true"    widgetVar="dialogoH" resizable="false" header="Historico de Siembra" closable="true" draggable="false">
+    <h:form id="formaH">
+        <p:dataTable id="hLC" value="#{tramite.historicoLC}" var="item">
+            <p:column headerText="Fecha">
+                <h:outputText value="#{item.fechasiembralote}">
+                    <f:convertDateTime dateStyle="short" />
+                </h:outputText>
+            </p:column>
+            <p:column headerText="Categoría">
+                #{item.idcategoria.descripcioncategoria}
+            </p:column>
+            <p:column headerText="Especie">
+                #{item.idvariedad.idespecie.nombrevulgarespece}
+            </p:column>
+            <p:column headerText="Variedad">
+                #{item.idvariedad.descripcionvariedad}
+            </p:column>                            
+        </p:dataTable>
+    </h:form>
+</p:dialog>                    
+<h:form id="forma" style="width: 110%">
+    <p:ajaxStatus onstart="dialogoM.show()" oncomplete="dialogoM.hide()" />
+    <p:remoteCommand actionListener="#{tramite.verLote()}" autoRun="true" update=":growl :dlLote2, :dlLote3" />
+    <p:panelGrid columns="1" id="pnlTodo" style="font-size: 12px">
+        <f:facet name="header">
+            <h:outputText value="Información de Libro" style="font-size: 12px; color:white" />
+        </f:facet> 
+        <p:panelGrid columns="4" style="width: 100%" styleClass="noBordersTd" id="pnllib">
+            <h:outputLabel value="Estación:*" for="idestacion" rendered="#{tramite.libroActual.idlibrocampo eq 0}" />
+            <p:selectOneMenu id="idestacion" value="#{tramite.idEstacion}" rendered="#{tramite.libroActual.idlibrocampo eq 0}"  >
+                <p:ajax listener="#{tramite.cambiaEstacion()}" update="pnlTodo, :dlLote2, :dlLote3, :varSel1"
+                         onerror="PF('msjerror').show()" />
+                <f:selectItems value="#{servicios.comboEstacion}"/>
+            </p:selectOneMenu>
+            <h:outputLabel value="Estación:" rendered="#{tramite.libroActual.idlibrocampo ne 0}" />
+            <h:outputText rendered="#{tramite.libroActual.idlibrocampo ne 0}" value="#{tramite.estacionActual.nombreestacion}" style="font-size: 12px;" />
+            <h:outputText value="" style="width: 50px; display: block" rendered="#{tramite.codigoLibro eq null or tramite.codigoLibro eq ''}" />
+            <h:outputLabel value="Código Libro: " for="codigo" style="font-size: 12px" rendered="#{tramite.codigoLibro ne null and tramite.codigoLibro ne ''}"  />
+            <h:outputLabel value="#{tramite.codigoLibro}" id="codigo" style="font-size: 12px; font-weight: bold"  />
+            <h:outputLabel value="Proceso:*" for="idsubproceso" rendered="#{tramite.libroActual.idlibrocampo eq 0}" />
+            <p:selectOneMenu id="idsubproceso" value="#{tramite.idproceso}" required="true" requiredMessage="Proceso requerido"
+                             disabled="#{tramite.deshabilitado}" rendered="#{tramite.libroActual.idlibrocampo eq 0}"  >
+                <p:ajax listener="#{tramite.cambiaProceso()}" update="pnlTodo,idespecie idvariedad, :dlLote2, :dlLote3, :varSel1"
+                         onerror="PF('msjerror').show()" />
+                <f:selectItem itemLabel="--Seleccionar--" itemValue="0" />
+                <f:selectItems value="#{bpmn.getComboProcesoXTipo('PR')}"/>
+            </p:selectOneMenu>
+            <h:outputLabel value="Proceso:" rendered="#{tramite.libroActual.idlibrocampo ne 0}" />
+            <h:outputText rendered="#{tramite.libroActual.idlibrocampo ne 0}" value="#{tramite.procesoActual.nombreproceso}" style="font-size: 12px;" />
+            <h:outputLabel value="Subproceso:*" for="idproyecto" style="font-size: 12px" rendered="#{tramite.libroActual.idlibrocampo eq 0}" />
+            <h:outputLabel value="Subproceso:" rendered="#{tramite.libroActual.idlibrocampo ne 0}" />
+            <h:panelGrid columns="4" style="width: 100%" >    
+                <p:selectOneMenu id="idproyecto" value="#{tramite.idproyecto}" required="true" style="width: 215px; font-size: 12px;"
+                                 requiredMessage="Proyecto requerido" disabled="#{tramite.deshabilitado}" rendered="#{tramite.libroActual.idlibrocampo eq 0}" >
+                    <p:ajax update="idespecie idvariedad, :dlLote2, :dlLote3, :varSel1 pnlTodo" 
+                            listener="#{tramite.cambiaProyecto()}" onerror="PF('msjerror').show()"  />
+                    <f:selectItem itemLabel="--Seleccionar--" itemValue="0"  />
+                    <f:selectItems value="#{tramite.comboProyectosXProceso}"/>
+                </p:selectOneMenu>                                    
+                <h:outputText rendered="#{tramite.libroActual.idlibrocampo ne 0}" value="#{tramite.proyectoActual.descripcion}" style="font-size: 12px;" />
+                <h:outputText value="" style="width: 50px; display: block" rendered="#{tramite.deshabilitado}" />
+                <h:outputText value="(* CAMPOS REQUERIDOS)" rendered="#{tramite.libroActual.idlibrocampo eq 0}" ></h:outputText>
+            </h:panelGrid>  
+        </p:panelGrid>
+        <p:panelGrid columns="4" style="width: 100%" styleClass="noBordersTd" >  
+            <h:outputLabel value="Lote:*" style="font-size: 12px" rendered="#{tramite.libroActual.idlibrocampo eq 0 and !tramite.plantas}" />
+            <h:outputLabel value="Lote:" rendered="#{tramite.libroActual.idlibrocampo ne 0 and !tramite.plantas}" />
+            <h:outputText value="#{tramite.lotesS}" style="width: 250px; display: block; font-size: 12px" 
+                          rendered="#{tramite.libroActual.idlibrocampo ne 0 and !tramite.plantas and !tramite.noTieneLote and tramite.libroActual.asignado}" />
+            <h:panelGrid columns="2" style="width: 100%" styleClass="noBordersTd" 
+                         rendered="#{!tramite.plantas and (tramite.libroActual.idlibrocampo eq 0 or tramite.noTieneLote or !tramite.libroActual.asignado)}" >  
+                <p:commandButton title="Seleccionar Lote" icon="ui-icon-plus" onclick="lotesD2.show()" id="btnLote"
+                                 rendered="#{!tramite.plantas and (tramite.libroActual.idlibrocampo eq 0 or tramite.noTieneLote or !tramite.libroActual.asignado)}"
+                                 disabled="#{tramite.idproceso eq 0}" />
+                <h:outputText value="#{tramite.lotesS}" style="width: 250px; display: block; font-size: 12px" 
+                              rendered="#{!tramite.plantas and (tramite.libroActual.idlibrocampo eq 0 or tramite.noTieneLote or !tramite.libroActual.asignado)}" />
+            </h:panelGrid>  
+            <h:outputLabel value="Invernadero:*" style="font-size: 12px" rendered="#{tramite.libroActual.idlibrocampo eq 0 and tramite.plantas}" />
+            <h:outputLabel value="Invernadero:" rendered="#{tramite.libroActual.idlibrocampo ne 0 and tramite.plantas}" />
+            <h:outputText value="#{tramite.lotesS}" style="width: 250px; display: block; font-size: 12px" 
+                          rendered="#{tramite.libroActual.idlibrocampo ne 0 and tramite.plantas and !tramite.noTieneLote and tramite.libroActual.asignado}" />
+            <h:panelGrid columns="2" style="width: 100%" styleClass="noBordersTd" 
+                         rendered="#{tramite.plantas and (tramite.libroActual.idlibrocampo eq 0 or tramite.noTieneLote or !tramite.libroActual.asignado)}" >  
+                <p:commandButton title="Seleccionar Invernadero" icon="ui-icon-plus" onclick="lotesD3.show()" id="btnInv"
+                                 rendered="#{tramite.plantas and (tramite.libroActual.idlibrocampo eq 0 or tramite.noTieneLote or !tramite.libroActual.asignado)}"
+                                 disabled="#{tramite.idproceso eq 0}" />
+                <h:outputText value="#{tramite.lotesS}" style="width: 250px; display: block; font-size: 12px" 
+                              rendered="#{tramite.plantas and (tramite.libroActual.idlibrocampo eq 0 or tramite.noTieneLote or !tramite.libroActual.asignado)}" />
+            </h:panelGrid>  
+            <h:outputLabel value="Ubicación geográfica: " style="font-size: 12px"  />
+            <h:outputText value="#{tramite.coordenadasLoteS}" style="font-weight: normal" />
+            <h:outputLabel value="Superficie Lote Requerida (ha): " style="font-size: 12px" rendered="#{!tramite.plantas}" />
+            <h:outputText value="#{tramite.obtenerSuperficieTotal()}" style="font-weight: normal" rendered="#{!tramite.plantas}" >
+                <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+            </h:outputText>
+            <h:outputLabel value="Área Invernadero Requerida (m²): " style="font-size: 12px" rendered="#{tramite.plantas}"  />
+            <h:outputText value="#{tramite.obtenerSuperficieInvernaderos()}" style="font-weight: normal" rendered="#{tramite.plantas}"  >
+                <f:convertNumber maxFractionDigits="7" minFractionDigits="4" />
+            </h:outputText>
+            <h:outputLabel value="Área útil del Invernadero (m²):*"  style="font-size: 12px" rendered="#{!tramite.deshabilitado and tramite.plantas}" />
+            <p:inputText onfocus="limpia(this);" id="areautil" onkeypress="return validateFloatKeyPress(this, event, 7, 2);" 
+                    value="#{tramite.areaUtilVivero}" style="width: 140px;"
+                    title="Productividadpoa" disabled="#{tramite.deshabilitado}" 
+                    rendered="#{!tramite.deshabilitado and tramite.plantas}" >
+                <p:ajax event="blur" listener="#{tramite.onChangeValorAreaUtil}" update="produccionAnual,areautil,:growl"
+                         onerror="PF('msjerror').show()" />
+                <f:convertNumber maxFractionDigits="7" minFractionDigits="4" />
+            </p:inputText>
+            <h:outputLabel value="Área útil del Invernadero (m²):" rendered="#{tramite.deshabilitado and tramite.plantas}" />
+            <h:outputText rendered="#{tramite.deshabilitado and tramite.plantas}" value="#{tramite.areaUtilVivero}" style="font-size: 12px;" />
+            <h:outputLabel value="Bodega:" for="bodega" style="font-size: 12px" rendered="#{tramite.semillas}" />
+            <p:selectOneMenu id="bodega" value="#{tramite.idbodega}"  style="width: 180px; font-size: 12px;"
+                             requiredMessage="Bodega requerida." disabled="#{tramite.deshabilitado}" rendered="#{!tramite.deshabilitado and tramite.semillas}" >
+                <f:selectItem itemLabel="--Seleccionar--" itemValue="0"  />
+                <f:selectItems value="#{tramite.comboBodegaEstacion}"/>
+            </p:selectOneMenu>
+            <h:outputText rendered="#{tramite.deshabilitado and tramite.semillas}" value="#{tramite.bodegaActual.descripcionbodega}" style="font-size: 12px;" />
+            <h:outputText value="" style="width: 50px; display: block" rendered="#{tramite.perennes}" />
+            <h:outputText value="" style="width: 50px; display: block" rendered="#{tramite.perennes}" />
+            
+            <h:outputLabel value="Producción Ciclo (PLANTAS):*"  style="font-size: 12px" rendered="#{!tramite.deshabilitado and tramite.plantas}" />
+            <p:inputText onfocus="limpia(this);" id="productividadpoa1" onkeypress="return isNumberKey(this);" value="#{tramite.poaActual.productividadpoa}" 
+                         title="Productividadpoa" disabled="#{tramite.deshabilitado}" rendered="#{!tramite.deshabilitado and tramite.plantas}" >
+                <p:ajax event="blur" listener="#{tramite.onChangeCapacidadProduccion}" update="rend,btnEspVar"
+                         onerror="PF('msjerror').show()" />
+                <f:convertNumber maxFractionDigits="7" minFractionDigits="0" />
+            </p:inputText>
+            <h:outputLabel value="Producción Ciclo (PLANTAS):" rendered="#{tramite.deshabilitado and tramite.plantas}" />
+            <h:outputText rendered="#{tramite.deshabilitado and tramite.plantas}" value="#{tramite.poaActual.productividadpoa}" style="font-size: 12px;" >
+                <f:convertNumber maxFractionDigits="7" minFractionDigits="0" />
+            </h:outputText>
+            <h:outputLabel value="Especies - Variedades:*" style="font-size: 12px;width: 140px; display: block" rendered="#{!tramite.deshabilitado and tramite.plantas}" />
+            <h:outputLabel value="Especies - Variedades:" rendered="#{tramite.deshabilitado and tramite.plantas}"
+                           style="font-size: 12px;width: 140px; display: block"/>
+            <h:panelGrid columns="3" rendered="#{tramite.plantas}" >
+                <p:commandButton title="Seleccionar" icon="ui-icon-folder-open" onclick="variedades1.show()" disabled="#{!tramite.tieneCapacidadProduccion}"
+                                 rendered="#{tramite.plantas}" id="btnEspVar"  />
+                <h:outputText id="produccionAnual" rendered="#{tramite.plantas}" value="#{tramite.produccionAnualPlantas}" style="font-size: 12px;" >
+                    <f:convertNumber maxFractionDigits="7" minFractionDigits="0" />
+                </h:outputText>
+                <h:outputLabel value="PLANTAS"   />
+            </h:panelGrid>
+            <h:outputLabel value="" rendered="#{tramite.plantas}" style="width: 20px;display: block" />
+            <h:outputLabel value="" rendered="#{tramite.plantas}" style="width: 20px;display: block" />
+            
+            
+            <h:outputLabel value="Presupuesto $/invernadero:" style="font-size: 12px" rendered="#{tramite.plantas}"  />
+            <h:outputText value="#{tramite.poaActual.presupuestopoa}" id="pres2" style="font-weight: normal" rendered="#{tramite.plantas}"  >
+                <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+            </h:outputText>   
+            <h:panelGrid columns="3" style="width: 100%" styleClass="noBordersTd" rendered="#{tramite.plantas}" >    
+                <h:outputText value="Ciclo: *" style="width: 100px; display: block" rendered="#{tramite.libroActual.idlibrocampo eq 0 and tramite.plantas}" />
+                <h:outputText value="Ciclo: " style="width: 100px; display: block" rendered="#{tramite.libroActual.idlibrocampo ne 0 and tramite.plantas}" />
+                <h:outputText value="desde" style="width: 15px; display: block" rendered="#{tramite.plantas}" />
+            </h:panelGrid> 
+            <h:panelGrid columns="3" style="width: 100%" styleClass="noBordersTd" rendered="#{tramite.plantas}" >                
+                <p:calendar locale="es" id="fechaInicio2" showButtonPanel="true" showOn="button" immediate="true" 
+                         readonlyInput="true"   mindate="#{tramite.fechainicicloMin}" size="10"
+                        pattern="yyyy-MM-dd" value="#{tramite.fechainiciclo}" style="width:100%; font-size: 12px" 
+                        rendered="#{!tramite.deshabilitado and tramite.plantas}" >
+                    <p:ajax event="dateSelect" listener="#{tramite.cambioFechaIniCiclo}" update="fechaInicio2,fechaFin2"
+                             onerror="PF('msjerror').show()" />
+                </p:calendar>
+                <h:outputText rendered="#{tramite.deshabilitado and tramite.plantas}" value="#{tramite.fechainiciclo}" style="font-size: 12px;" >
+                    <f:convertDateTime pattern="yyyy-MM-dd" />
+                </h:outputText>
+                <h:outputText value="hasta" style="width: 15px; display: block" rendered="#{tramite.plantas}" />
+                <p:calendar locale="es" id="fechaFin2" showButtonPanel="true" showOn="button" immediate="true" 
+                        readonlyInput="true"    mindate="#{tramite.fechainiciclo}" size="10"
+                        pattern="yyyy-MM-dd" value="#{tramite.fechafinciclo}" style="width:100%; font-size: 12px" 
+                        rendered="#{!tramite.deshabilitado and tramite.plantas}" >
+                    <p:ajax event="dateSelect" listener="#{tramite.cambioFechaFinCiclo}" update="fechaFin2" 
+                             onerror="PF('msjerror').show()" />
+                </p:calendar>
+                <h:outputText rendered="#{tramite.deshabilitado and tramite.plantas}" value="#{tramite.fechafinciclo}" style="font-size: 12px;" >
+                    <f:convertDateTime pattern="yyyy-MM-dd" />
+                </h:outputText>
+            </h:panelGrid>
+            <h:outputLabel value="Especie:*" for="idespecie" style="font-size: 12px" rendered="#{(tramite.libroActual.idlibrocampo eq 0 or !tramite.libroActual.asignado) and !tramite.plantas}" />
+            <p:selectOneMenu id="idespecie" value="#{tramite.idEspecie}" required="true" style="width: 215px; font-size: 12px;"
+                             requiredMessage="Especie requerida" disabled="#{tramite.deshabilitado or tramite.tieneVar}" 
+                             rendered="#{(tramite.libroActual.idlibrocampo eq 0 or !tramite.libroActual.asignado) and !tramite.plantas}" > 
+                <p:ajax update="idvariedad pnlTodo :varSel" listener="#{tramite.cambiaEspecie()}" onerror="PF('msjerror').show()"  />
+                <f:selectItem itemLabel="--Seleccionar--" itemValue="0"  />
+                <f:selectItems value="#{tramite.comboEspecieXProyecto}"/>
+            </p:selectOneMenu>
+            <h:outputLabel value="Especie:" rendered="#{tramite.libroActual.idlibrocampo ne 0 and tramite.libroActual.asignado and !tramite.plantas}" />
+            <h:outputText rendered="#{tramite.libroActual.idlibrocampo ne 0 and tramite.libroActual.asignado and !tramite.plantas}" value="#{tramite.especieActual.nombrevulgarespece}" style="font-size: 12px;" />
+            <h:outputLabel value="Variedad:*" for="idvariedad" style="font-size: 12px" rendered="#{(tramite.libroActual.idlibrocampo eq 0 or !tramite.libroActual.asignado) and !tramite.perennes and !tramite.plantas}" />
+            <p:selectOneMenu id="idvariedad" value="#{tramite.idVariedad}" required="true" style="width: 215px; font-size: 12px;"
+                             requiredMessage="Variedad requerida" disabled="#{tramite.deshabilitado}" rendered="#{(tramite.libroActual.idlibrocampo eq 0 or !tramite.libroActual.asignado) and !tramite.perennes and !tramite.plantas}" >
+                 
+                <f:selectItem itemLabel="--Seleccionar--" itemValue="0"  />
+                <f:selectItems value="#{tramite.getComboVariedadXEspecie()}"/>
+            </p:selectOneMenu>
+            <h:outputLabel value="Variedad:" rendered="#{tramite.libroActual.idlibrocampo ne 0 and tramite.libroActual.asignado and !tramite.perennes and !tramite.plantas}" />
+            <h:outputText rendered="#{tramite.libroActual.idlibrocampo ne 0 and tramite.libroActual.asignado and !tramite.perennes and !tramite.plantas}" value="#{tramite.variedadActual.descripcionvariedad}" style="font-size: 12px;" />
+            <h:outputLabel value="Variedad/es:*" style="font-size: 12px" rendered="#{!tramite.deshabilitado and tramite.perennes and !tramite.plantas}" />
+            <h:outputLabel value="Variedad/es:" rendered="#{tramite.deshabilitado and tramite.perennes and !tramite.plantas}" />
+            <p:commandButton title="Seleccionar Variedad/es" icon="ui-icon-folder-open" onclick="variedades.show()" 
+                             rendered="#{tramite.perennes and !tramite.plantas}" disabled="#{tramite.idEspecie eq 0}"  /> 
+            <h:outputLabel value="Cantidad de Semilla Siembra kg/ha:*" for="cantidadsiembraha" style="font-size: 12px" rendered="#{!tramite.deshabilitado and tramite.semillas and !tramite.machohembra}" />
+            <p:inputText  id="cantidadsiembraha" onkeypress="return validateFloatKeyPress(this, event, 7, 2);" value="#{tramite.cantidadSiembraha}" 
+                         onfocus="limpia(this);"     title="CantidadsiembraHa" required="false" disabled="#{tramite.deshabilitado}" rendered="#{!tramite.deshabilitado and tramite.semillas and !tramite.machohembra}" >
+                <p:ajax event="blur" listener="#{tramite.onChangeValorCantSiembra}" update="cantidadsiembra"
+                         onerror="PF('msjerror').show()" />
+                <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+            </p:inputText>
+            <h:outputLabel value="Cantidad de Semilla kg/ha:" rendered="#{tramite.deshabilitado and tramite.semillas and !tramite.machohembra}" />
+            <h:outputText rendered="#{tramite.deshabilitado and tramite.semillas and !tramite.machohembra}" value="#{tramite.cantidadSiembraha}" style="font-size: 12px;" >
+                <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+            </h:outputText>
+            <h:outputLabel value="Cantidad de Semilla Siembra kg/lote: "  style="font-size: 12px" rendered="#{tramite.semillas and !tramite.machohembra}"  />
+            <h:outputText id="cantidadsiembra" value="#{tramite.cantidadSiembra}" style="font-weight: normal" rendered="#{tramite.semillas and !tramite.machohembra}" >
+                <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+            </h:outputText>
+            
+            
+            <h:outputLabel value="Cantidad de Semilla Hembra kg/ha:" for="cantidadSemillasHembra" style="font-size: 12px"  rendered="#{tramite.semillas and tramite.machohembra}"  />
+            <p:inputText onfocus="limpia(this);" id="cantidadSemillasHembra" onkeypress="return validateFloatKeyPress(this, event, 7, 2);" value="#{tramite.cantidadSemillasHembra}" 
+                         title="Cantidad de Semilla Hembra kg/ha" disabled="#{tramite.deshabilitado}" rendered="#{!tramite.deshabilitado and tramite.semillas and tramite.machohembra}" >
+                <p:ajax event="blur" listener="#{tramite.onChangeValorCantSiembraHembraMacho}" update="siembraHembraLote"
+                         onerror="PF('msjerror').show()" />
+                <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+            </p:inputText>
+            <h:outputText rendered="#{tramite.deshabilitado and tramite.semillas and tramite.machohembra}" value="#{tramite.cantidadSemillasHembra}" style="font-size: 12px;" >
+                <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+            </h:outputText>
+            <h:outputLabel value="Cantidad de Semilla Hembra kg/lote:"  style="font-size: 12px; width: 100px; display: block" rendered="#{tramite.semillas and tramite.machohembra}" />
+            <h:outputText value="#{tramite.calcularSiembraHembraLote()}" id="siembraHembraLote" style="font-weight: normal" rendered="#{tramite.semillas and tramite.machohembra}" >
+                <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+            </h:outputText>
+
+            <h:outputLabel value="Cantidad de Semilla Macho kg/ha:" for="cantidadSemillasMacho" style="font-size: 12px"  rendered="#{tramite.semillas and tramite.machohembra}"  />
+            <p:inputText onfocus="limpia(this);" id="cantidadSemillasMacho" onkeypress="return validateFloatKeyPress(this, event, 7, 2);" value="#{tramite.cantidadSemillasMacho}" 
+                         title="Cantidad de Semilla Macho kg/ha" disabled="#{tramite.deshabilitado}" rendered="#{!tramite.deshabilitado and tramite.semillas and tramite.machohembra}" >
+                <p:ajax event="blur" listener="#{tramite.onChangeValorCantSiembraHembraMacho}" update="siembraMachoLote"
+                         onerror="PF('msjerror').show()" />
+                <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+            </p:inputText>
+            <h:outputText rendered="#{tramite.deshabilitado and tramite.semillas and tramite.machohembra}" value="#{tramite.cantidadSemillasMacho}" style="font-size: 12px;" >
+                <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+            </h:outputText>
+            <h:outputLabel value="Cantidad de Semilla Macho kg/lote:"  style="font-size: 12px; width: 100px; display: block" rendered="#{tramite.semillas and tramite.machohembra}" />
+            <h:outputText value="#{tramite.calcularSiembraMachoLote()}" id="siembraMachoLote" style="font-weight: normal" rendered="#{tramite.semillas and tramite.machohembra}" >
+                <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+            </h:outputText>
+
+            <h:outputLabel value="Plantas x ha:" rendered="#{!tramite.plantas}" />
+            <p:inputText onfocus="limpia(this);" id="platasxha" onkeypress="return isNumberKey(this);" value="#{tramite.plantasXha}" title="Plantasxha" 
+                         required="false" requiredMessage="Plantas requerido" disabled="#{tramite.deshabilitado}" 
+                         rendered="#{!tramite.deshabilitado and !tramite.plantas}" >
+                <p:ajax event="blur" listener="#{tramite.onChangeValorPlantasHa}" update="platasxlote" onerror="PF('msjerror').show()"  />
+                <f:convertNumber maxFractionDigits="7" minFractionDigits="0" />
+            </p:inputText>
+            
+            <h:outputText rendered="#{tramite.deshabilitado and !tramite.plantas}" value="#{tramite.plantasXha}" style="font-size: 12px;" >
+                <f:convertNumber maxFractionDigits="7" minFractionDigits="0" />
+            </h:outputText>
+            <h:outputLabel value="Plantas x lote: " style="font-size: 12px" rendered="#{!tramite.plantas}"  />
+            <h:outputText id="platasxlote" value="#{tramite.plantasXlote}" style="font-weight: normal" rendered="#{!tramite.plantas}" >
+                <f:convertNumber maxFractionDigits="7" minFractionDigits="0" />
+            </h:outputText>
+                
+            <h:outputLabel value="Rendimiento Estimado Semilla kg/ha:*" for="productividadpoa" style="font-size: 12px; width: 100px; display: block" 
+                           rendered="#{!tramite.deshabilitado and tramite.semillas}" />
+            <p:inputText onfocus="limpia(this);" id="productividadpoa" onkeypress="return validateFloatKeyPress(this, event, 7, 2);" value="#{tramite.poaActual.productividadpoa}" 
+                         title="Productividadpoa" required="false" requiredMessage="Productividad requerida"
+                         disabled="#{tramite.deshabilitado}" rendered="#{!tramite.deshabilitado and tramite.semillas}" >
+                <p:ajax event="blur" listener="#{tramite.onChangeValor}" update="rend" onerror="PF('msjerror').show()"  />
+                <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+            </p:inputText>
+            <h:outputLabel value="Rendimiento Estimado Semilla kg/ha:" rendered="#{tramite.deshabilitado and tramite.semillas}" />
+            <h:outputText rendered="#{tramite.deshabilitado and tramite.semillas}" value="#{tramite.poaActual.productividadpoa}" style="font-size: 12px;" >
+                <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+            </h:outputText>
+            <h:outputLabel value="Rendimiento Estimado Semilla kg/lote:"  style="font-size: 12px; width: 100px; display: block" rendered="#{tramite.semillas}" />
+            <h:outputText value="#{tramite.calcularRendimiento()}" id="rend" style="font-weight: normal" rendered="#{tramite.semillas}" >
+                <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+            </h:outputText>
+            <h:outputLabel value="Presupuesto $/ha:*" for="presupuestopoa" style="font-size: 12px" 
+                           rendered="#{!tramite.deshabilitado and !tramite.plantas}" />
+            <p:inputText onfocus="limpia(this);" id="presupuestopoa" onkeypress="return validateFloatKeyPress(this, event, 7, 2);" value="#{tramite.presupuestoPorHa}" 
+                         title="Presupuestopoa" required="false" requiredMessage="Presupuesto requerido" disabled="#{tramite.deshabilitado}"
+                         rendered="#{!tramite.deshabilitado and !tramite.plantas}" >
+                <p:ajax event="blur" listener="#{tramite.onChangeValorPresupuesto}" update="pres" onerror="PF('msjerror').show()"  />
+                <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+            </p:inputText>
+            <h:outputLabel value="Presupuesto $/ha:" rendered="#{tramite.deshabilitado and !tramite.plantas}" />
+            <h:outputText rendered="#{tramite.deshabilitado and !tramite.plantas}" value="#{tramite.presupuestoPorHa}" style="font-size: 12px;" >
+                <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+            </h:outputText>
+            <h:outputLabel value="Presupuesto $/lote:" style="font-size: 12px" rendered="#{!tramite.plantas}"  />
+            <h:outputText value="#{tramite.poaActual.presupuestopoa}" id="pres" style="font-weight: normal" rendered="#{!tramite.plantas}"  >
+                <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+            </h:outputText>
+            
+            
+            <h:outputLabel value="Categoria a obtener:*" for="idcategoria" style="font-size: 12px" rendered="#{!tramite.deshabilitado and tramite.semillas}" />
+            <p:selectOneMenu id="idcategoria" value="#{tramite.idcategoria}" style="width: 215px; font-size: 12px;"
+                             disabled="#{tramite.deshabilitado}" rendered="#{!tramite.deshabilitado and tramite.semillas}" >                
+                <p:ajax update="idcategoria" onerror="PF('msjerror').show()"  />
+                <f:selectItems value="#{semilla.comboCategoria}"/>
+            </p:selectOneMenu>
+            <h:outputLabel value="Categoria a obtener:" rendered="#{tramite.deshabilitado and tramite.semillas}" />
+            <h:outputText rendered="#{tramite.deshabilitado and tramite.semillas}" value="#{tramite.poaActual.idcategoria.descripcioncategoria}" style="font-size: 12px;" />
+            <h:outputLabel value="Responsable de Lote:*" for="idempleado" style="font-size: 12px" rendered="#{tramite.libroActual.idlibrocampo eq 0}" />
+            <p:selectOneMenu id="idempleado" value="#{tramite.idEmpleado}" required="true" style="width: 200px; font-size: 12px;"
+                             filterMatchMode="contains" filter="true"
+                             requiredMessage="Director requerido" disabled="#{tramite.deshabilitado}" rendered="#{tramite.libroActual.idlibrocampo eq 0}" >                
+                <f:selectItem itemLabel="--Seleccionar--" itemValue="0"  />
+                <f:selectItems value="#{tramite.comboEmpleadoAdminEstacion}"/>
+            </p:selectOneMenu>
+            <h:outputLabel value="Responsable de Lote:" rendered="#{tramite.libroActual.idlibrocampo ne 0}" />
+            <h:outputText rendered="#{tramite.libroActual.idlibrocampo ne 0}" value="#{tramite.empleadoActual.apellidoempleado}, #{tramite.empleadoActual.nombreempleado}" style="font-size: 12px;" />            
+            <h:outputLabel value="Fecha inicial ciclo:*" style="font-size: 12px" rendered="#{!tramite.deshabilitado and tramite.semillas}"  />
+            <h:outputLabel value="Fecha registro/inicio:*" style="font-size: 12px" rendered="#{!tramite.deshabilitado and tramite.perennes}"  />
+            <p:calendar locale="es" id="fechaInicio" showButtonPanel="true" showOn="button" immediate="true" mindate="#{tramite.fechainicicloMin}" size="10"
+                  readonlyInput="true"      pattern="yyyy-MM-dd" value="#{tramite.fechainiciclo}" style="width:100%" rendered="#{!tramite.deshabilitado and !tramite.plantas}" >
+                <p:ajax event="dateSelect" listener="#{tramite.cambioFechaIniCiclo}" 
+                        update="fechaInicio,fechaFin,fechasiembra,fechacosecha" onerror="PF('msjerror').show()"  />
+            </p:calendar>
+            <h:outputLabel value="Fecha inicial ciclo:" rendered="#{tramite.deshabilitado and tramite.semillas}" />
+            <h:outputLabel value="Fecha registro/inicio:" rendered="#{tramite.deshabilitado and tramite.perennes}" />
+            <h:outputText rendered="#{tramite.deshabilitado and !tramite.plantas}" value="#{tramite.fechainiciclo}" style="font-size: 12px;" >
+                <f:convertDateTime pattern="yyyy-MM-dd" />
+            </h:outputText>
+                      
+            <h:outputLabel value="Fecha de siembra:*" style="font-size: 12px" rendered="#{!tramite.deshabilitado and tramite.semillas}"  />
+            <p:calendar locale="es" id="fechasiembra" showButtonPanel="true" showOn="button" immediate="true" mindate="#{tramite.fechainiciclo}" size="10" maxdate="#{tramite.fechafinciclo}"
+                   readonlyInput="true"     pattern="yyyy-MM-dd" value="#{tramite.fechasiembra}" style="width:100%" rendered="#{!tramite.deshabilitado and tramite.semillas}" >
+                <p:ajax event="dateSelect" listener="#{tramite.cambioFechaSiembra}" update="fechasiembra,fechacosecha fechaFin"
+                         onerror="PF('msjerror').show()" />
+            </p:calendar>
+            <h:outputLabel value="Fecha de siembra:" rendered="#{tramite.deshabilitado and tramite.semillas}" />
+            <h:outputText rendered="#{tramite.deshabilitado and tramite.semillas}" value="#{tramite.fechasiembra}" style="font-size: 12px;" >
+                <f:convertDateTime pattern="yyyy-MM-dd" />
+            </h:outputText>          
+            
+            
+            <h:outputLabel value="Fecha de cosecha:*" style="font-size: 12px" rendered="#{!tramite.deshabilitado and tramite.semillas}"  />
+            <p:calendar locale="es" id="fechacosecha" showButtonPanel="true" showOn="button" immediate="true" mindate="#{tramite.fechasiembra}" size="10" maxdate="#{tramite.fechafinciclo}"
+                readonlyInput="true"        pattern="yyyy-MM-dd" value="#{tramite.fechacosecha}" style="width:100%" rendered="#{!tramite.deshabilitado and tramite.semillas}" >
+                <p:ajax event="dateSelect" listener="#{tramite.cambioFecha}" update="fechacosecha fechaFin"
+                         onerror="PF('msjerror').show()" />
+            </p:calendar>
+            <h:outputLabel value="Fecha de cosecha:" rendered="#{tramite.deshabilitado and tramite.semillas}" />
+            <h:outputText rendered="#{tramite.deshabilitado and tramite.semillas}" value="#{tramite.fechacosecha}" style="font-size: 12px;" >
+                <f:convertDateTime pattern="yyyy-MM-dd" />
+            </h:outputText>
+            
+            <h:outputLabel value="Fecha final ciclo:*" style="font-size: 12px" rendered="#{!tramite.deshabilitado and !tramite.perennes and !tramite.plantas}"  />
+            <p:calendar locale="es" id="fechaFin" showButtonPanel="true" showOn="button" immediate="true" mindate="#{tramite.fechacosecha}" size="10"
+                 readonlyInput="true"       pattern="yyyy-MM-dd" value="#{tramite.fechafinciclo}" style="width:100%" rendered="#{!tramite.deshabilitado and !tramite.perennes and !tramite.plantas}" >
+                <p:ajax event="dateSelect" listener="#{tramite.cambioFechaFinCiclo}" update="fechaFin,fechasiembra,fechacosecha"
+                         onerror="PF('msjerror').show()" />
+            </p:calendar>
+            <h:outputLabel value="Fecha final ciclo:" rendered="#{tramite.deshabilitado and !tramite.perennes and !tramite.plantas}" />
+            <h:outputText rendered="#{tramite.deshabilitado and !tramite.perennes and !tramite.plantas}" value="#{tramite.fechafinciclo}" style="font-size: 12px;" >
+                <f:convertDateTime pattern="yyyy-MM-dd" />
+            </h:outputText> 
+            
+        </p:panelGrid>
+        <f:facet name="footer">
+            <h:panelGroup style="display:block; text-align:center">
+                <p:commandButton value="Guardar" icon="ui-icon-disk" actionListener="#{tramite.guardarLibro()}"  
+                                 update=":growl :varSel1 pnllib" rendered="#{!tramite.deshabilitado}"  />
+                <p:commandButton value="Volver al Listado" icon="ui-icon-arrowthick-1-w" action="#{tramite.cancelarLibro()}" ajax="false" rendered="false" />
+                <p:commandButton value="Cancelar" icon="ui-icon-cancel" action="#{tramite.cancelarLibro()}" ajax="false" />
+                <p:commandButton icon="ui-icon-document" value="Nuevo" action="#{tramite.nuevoLibroCampo()}" ajax="false" 
+                                                 rendered="#{tramite.poaActual.idpoa ne 0}" />
+                <p:commandButton icon="ui-icon-copy" value="Clonar" 
+                                 onclick="dialogoConfirma.show();" 
+                                 rendered="#{tramite.puedeCrear and tramite.libroActual.idlibrocampo ne null and tramite.libroActual.idlibrocampo ne 0}" update=" :growl :varSel1 pnlTodo" />
+            </h:panelGroup>
+        </f:facet>
+    </p:panelGrid>
+</h:form>
+<script type="text/javascript">
+function limpia(elemento)
+{
+    if(elemento.value == 0) {
+        elemento.value = "";
+    }
+    if(elemento.value == 0.00) {
+        elemento.value = "";
+    }
+    if(elemento.value == 0,00) {
+        elemento.value = "";
+    }
+}
+</script>
+        </f:view>
+    </ui:define>
+</ui:composition>
+</body>
+</html>

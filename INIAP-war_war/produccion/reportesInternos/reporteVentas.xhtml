@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+<body>
+<ui:composition template="./../../templateReportes.xhtml">
+    <ui:define name="tituloRep">
+        <h1><h:outputText value="Reporte de Ventas" style="font-size: 16px"/></h1>
+    </ui:define>
+    <ui:define name="filtrosRep">
+        <h:form id="forma">
+            <h:panelGrid columns="9" style="margin-bottom:10px; font-size: 11px" cellpadding="5" id="rec">
+                <h:outputText value="" style="display:block; width: 130px"/>
+                
+                <h:outputLabel value="Cliente:" for="idcliente"  style="font-size: 11px" />        
+                <p:autoComplete  minQueryLength="2"  itemLabel="" size="22" id="idcliente"
+                                value="#{reportes.nombreCliente}" forceSelection="true" effect="fade"
+                                completeMethod="#{reportes.completeClientes}" style="font-size: 10px"  >
+                   <p:ajax event="itemSelect" update="rec" listener="#{reportes.cargaCliente}" onerror="PF('msjerror').show()"   />                                                        
+                </p:autoComplete>
+                <h:outputText style="display:block; width: 80px;font-size: 9px" rendered="#{reportes.nombreCliente ne null and reportes.nombreCliente ne ''}" 
+                              value="CI/RUC: #{reportes.clienteActual.codigocliente}"  id="datos" /> 
+                <h:outputText value="" style="display:block; width: 80px" rendered="#{reportes.nombreCliente eq null or reportes.nombreCliente eq ''}" />
+               
+                <h:outputLabel value="Estado: " for="estado" style="font-size: 11px" />
+                <p:selectOneMenu id="estado" value="#{reportes.estadoFac}"    
+                                 style="width: 90px; font-size: 10px;" >
+                    <!-- TODO: update below reference to list of available items-->
+                    <p:ajax update="estado" listener="#{reportes.selectEstadoFac}" onerror="PF('msjerror').show()"  />
+                    <f:selectItem itemLabel="TODAS" itemValue=""  />
+                    <f:selectItem itemLabel="Anuladas" itemValue="AN"  />
+                    <f:selectItem itemLabel="No pagadas" itemValue="N"  />
+                    <f:selectItem itemLabel="Pagadas" itemValue="PA"  />
+                </p:selectOneMenu>
+                <h:outputText value="" style="display:block; width: 5px"/>
+                <h:panelGrid columns="3" style="display:block; text-align:center" >
+                    <h:outputLabel value="Desde:" for="fechaFin" style="font-size: 11px"   />
+                    <p:calendar locale="es" id="fechaInicio"  immediate="true" size="10" 
+                                pattern="yyyy-MM-dd" value="#{reportes.fechaIni}" style="width:85px; font-size: 9px;display:block; text-align:center"  >
+                        <p:ajax event="dateSelect" listener="#{reportes.cambioFecha}" update="rec" onerror="PF('msjerror').show()"  />
+                    </p:calendar>
+                    <h:outputLabel value="hasta:" for="fechaFin" style="font-size: 11px; width: 35px;display:block; text-align:center "  />
+                </h:panelGrid>
+                <h:panelGrid columns="2" style="display:block; text-align:center" >
+                    
+                    <p:calendar locale="es" id="fechaFin"  immediate="true" mindate="#{reportes.fechaIni}" size="10"
+                                pattern="yyyy-MM-dd" value="#{reportes.fechaFin}" style="width:85px; font-size: 9px"  >
+                        <p:ajax event="dateSelect" listener="#{reportes.cambioFecha}" update="rec" onerror="PF('msjerror').show()"  />
+                    </p:calendar> 
+                </h:panelGrid>
+                
+                
+                
+                <h:outputText value="" style="display:block; width: 5px"/>
+                <h:outputLabel value="Estación:" for="idestacion" />
+                <p:selectOneMenu id="idestacion" value="#{reportes.idEstacion}" style="width: 150px; font-size: 10px;"  >
+                    <p:ajax update="establecimiento,puntoemision" listener="#{reportes.cargarPuntos}" onerror="PF('msjerror').show()"  /> 
+                    <f:selectItem itemLabel="TODAS" itemValue="0" rendered="#{!reportes.soloUnaEstacion}" />
+                    <f:selectItems value="#{reportes.comboEstacion}"/>
+                </p:selectOneMenu>
+                
+                <h:outputText value="" style="display:block; width: 5px"/>
+                <h:outputLabel value="#Factura:" for="sec" style="font-size: 11px"   />
+                <h:panelGrid columns="3" >
+                    <p:selectOneMenu id="establecimiento" value="#{reportes.idestablecimiento}" style="width: 50px; font-size: 10px;"  >
+                        <p:ajax update="puntoemision,idestacion" listener="#{reportes.cargarEst}"  onerror="PF('msjerror').show()"   /> 
+                        <f:selectItem itemLabel="Seleccionar" itemValue="0" /> 
+                        <f:selectItems  value="#{reportes.comboEstablecimientoEstacionSelect}" /> 
+                    </p:selectOneMenu>
+                    <p:selectOneMenu id="puntoemision" value="#{reportes.idpuntoemision}" style="width: 50px; font-size: 10px;"  >
+                        
+                        <f:selectItem itemLabel="Seleccionar" itemValue="0" /> 
+                        <f:selectItems  value="#{reportes.comboPuntosEmisionEstablecimiento}" /> 
+                    </p:selectOneMenu>
+                    
+                </h:panelGrid>
+                <p:inputText id="sec" value="#{reportes.secuencial}" style="width: 70px; font-size: 10px;" size="12" maxlength="10"/>
+                <h:panelGrid columns="12">
+                    <p:selectOneRadio id="filtro" value="#{reportes.detalle}" style="font-size: 9px; width: 50px">
+                        <f:selectItem itemLabel="Sólo cabecera" itemValue="No" />
+                        <f:selectItem itemLabel="Con Detalles" itemValue="Detalle" />
+                    </p:selectOneRadio>
+                </h:panelGrid>
+                <p:commandButton icon="ui-icon-search" value="Reporte" title="Ejecutar Reporte" action="#{reportes.cargarReporteVentas}" 
+                                 oncomplete="initReport();" ajax="false" update="repIf" /> 
+            </h:panelGrid>  
+        </h:form>
+    </ui:define>
+</ui:composition>
+</body>
+</html>

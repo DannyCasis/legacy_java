@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:h="http://xmlns.jcp.org/jsf/html">
+
+    <body>
+
+        <ui:composition template="./../../template3.xhtml">
+
+            <ui:define name="content">
+                <h:form>
+                    <c:if test="#{seguimiento.libroActual!=null}">
+                        <p:panelGrid columns="1"  styleClass="sinbordesGeneral" >
+                            <h:outputText value="#{seguimiento.libroActual} " style="font-size: large; font-weight: bolder; font-stretch: ultra-condensed; color: darkorange;" /><h:outputText value="#{seguimiento.libroActual.idcategoria.descripcioncategoria}" style="font-size: large; font-weight: bolder; font-stretch: ultra-condensed; color: #{seguimiento.libroActual.idcategoria.descripcioncategoria.equals('BASICA')?'#fff':seguimiento.libroActual.idcategoria.descripcioncategoria.equals('REGISTRADA')?'#ff0000':seguimiento.libroActual.idcategoria.descripcioncategoria.equals('CERTIFICADA')?'lightblue':'yellow' }; background-color: #{seguimiento.libroActual.idcategoria.descripcioncategoria.equals('BASICA')?'black':'white'}" />
+                            <p:panel   toggleable="false" collapsed="false" header="DATOS GENERALES" styleClass="panelLibro" >
+                                <font class="fuenteDatosGenerales" >Proyecto: </font>#{seguimiento.libroActual.idpoa.idproyecto.descripcion}<br/> 
+                                <font class="fuenteDatosGenerales" >Especie: </font>#{seguimiento.libroActual.idvariedad.idespecie.nombrevulgarespece}<br/> 
+                                <font class="fuenteDatosGenerales" >Variedad: </font>#{seguimiento.libroActual.idvariedad.descripcionvariedad}<br/>
+                                <font class="fuenteDatosGenerales" >Fecha Siembra: </font>#{seguimiento.libroActual.fechasiembralote}<br/>
+                                <font class="fuenteDatosGenerales" >Lote: </font>#{seguimiento.libroActual.idlote.nombrelote}<br/>
+                                <font class="fuenteDatosGenerales" >Superficie ha: </font><p:inputText value="#{seguimiento.libroActual.idpoa.superficiehapoa}" /><br/>
+                                <font class="fuenteDatosGenerales" >Rendimiento Estimado kg/lote: </font><p:inputText value="#{seguimiento.libroActual.idpoa.productividadpoa}"/> <br/>
+                                <font class="fuenteDatosGenerales" >Presupuesto $/lote: </font><p:inputText value="#{seguimiento.libroActual.idpoa.presupuestopoa}" /><br/>
+                                <font class="fuenteDatosGenerales" >Cantidad de Semilla kg/lote: </font><p:inputText value="#{seguimiento.libroActual.cantidadsiembralote}"/><br/>
+                                <font class="fuenteDatosGenerales" >Plantas por lote: </font><p:inputText value="#{seguimiento.libroActual.plantasporhalote}"/><br/><br/>
+                                <p:commandButton value="Guardar Cambios" icon="ui-icon-disk" actionListener="#{seguimiento.guardarCambiosGenerales()}" update=":growl" />
+                            </p:panel>
+                        </p:panelGrid>
+                    </c:if>
+                </h:form>
+            </ui:define>
+
+        </ui:composition>
+
+    </body>
+</html>

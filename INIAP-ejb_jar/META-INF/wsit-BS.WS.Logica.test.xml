@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?> 
+ <definitions 
+ xmlns="http://schemas.xmlsoap.org/wsdl/" 
+ xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" 
+ xmlns:xsd="http://www.w3.org/2001/XMLSchema" 
+ xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" name="test" targetNamespace="http://Logica.WS.BS/" xmlns:tns="http://Logica.WS.BS/" xmlns:wsp="http://www.w3.org/ns/ws-policy" xmlns:wsu="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd" xmlns:fi="http://java.sun.com/xml/ns/wsit/2006/09/policy/fastinfoset/service" xmlns:tcp="http://java.sun.com/xml/ns/wsit/2006/09/policy/soaptcp/service" xmlns:wsat="http://schemas.xmlsoap.org/ws/2004/10/wsat" 
+ >
+    <message name="hello"/>
+    <message name="helloResponse"/>
+    <portType name="test">
+        <operation name="hello">
+            <input message="tns:hello"/>
+            <output message="tns:helloResponse"/>
+        </operation>
+    </portType>
+    <binding name="testPortBinding" type="tns:test">
+        <wsp:PolicyReference URI="#testPortBindingPolicy"/>
+        <operation name="hello">
+            <wsp:PolicyReference URI="#testPortBinding_hello_Policy"/>
+            <input/>
+            <output/>
+        </operation>
+    </binding>
+    <service name="test">
+        <port name="testPort" binding="tns:testPortBinding"/>
+    </service>
+    <wsp:Policy wsu:Id="testPortBindingPolicy">
+        <wsp:ExactlyOne>
+            <wsp:All>
+                <tcp:OptimizedTCPTransport enabled="true"/>
+            </wsp:All>
+        </wsp:ExactlyOne>
+    </wsp:Policy>
+    <wsp:Policy wsu:Id="testPortBinding_hello_Policy">
+        <wsp:ExactlyOne>
+            <wsp:All>
+                <wsat:ATAssertion wsp:Optional="true"/>
+            </wsp:All>
+        </wsp:ExactlyOne>
+    </wsp:Policy>
+</definitions>

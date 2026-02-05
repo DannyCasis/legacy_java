@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+    <body>
+
+        <ui:composition template="./../../../template.xhtml">
+
+            <ui:define name="content">
+                <f:view>
+                    <h1><h:outputText value="Proceso"/></h1><br/>
+                    <h:form>
+                        <p:panelGrid columns="2" style="font-size: 11px" id="pnl">
+                            <f:facet name="header">
+                                <h:outputText value="Información"/>        
+                            </f:facet>     
+                            <h:panelGrid columns="2" styleClass="noBordersTd" style="height: 200px; width:  60%" >
+                                <h:outputLabel value="Macroproceso:" for="idmacroproceso" />
+                                <p:selectOneMenu id="idmacroproceso" value="#{bpmn.procesoActual.idmacroproceso.idmacroproceso}" disabled="true" >
+                                    <p:ajax update="pnl" listener="#{bpmn.cargaMacroProceso()}" />
+                                    <f:selectItem itemLabel="--Seleccione--" itemValue="0" />
+                                    <f:selectItems value="#{bpmn.comboMacroprocesoTodos}" />
+                                </p:selectOneMenu >  
+                                <h:outputLabel value="Nombre Proceso:" for="nombreproceso" />
+                                <p:inputText id="nombreproceso" style="text-transform: uppercase" size="51" maxlength="50"
+                                             value="#{bpmn.procesoActual.nombreproceso}" title="Nombreproceso" readonly="true" />                            
+                                <h:outputLabel value="Estado:" for="estado" rendered="false" />
+                                <p:selectOneMenu id="estado" value="#{bpmn.procesoActual.estado}"  rendered="false" 
+                                                 required="true" requiredMessage="Ingrese Estado" >
+                                    <f:selectItem itemLabel="Activo" itemValue="AC" /> 
+                                    <f:selectItem itemLabel="Inactivo" itemValue="IN" /> 
+                                </p:selectOneMenu >   
+                                <h:outputLabel value="Unidades: " />
+                                <p:selectCheckboxMenu id="menu" value="#{bpmn.procesosUnidSelected}" label="Seleccione..." style="width: 250px; "
+                                                      filter="true" filterMatchMode="contains" panelStyle="width:300px;" scrollHeight="200">
+                                    <p:ajax update="pnltabla" listener="#{bpmn.checkUnidadesProc}" />
+                                    <f:selectItems value="#{bpmn.unidadesMap}" var="unidad" itemLabel="#{unidad.label}" itemValue="#{unidad.value}" />
+                                </p:selectCheckboxMenu>   
+                            </h:panelGrid>
+                            <h:panelGrid columns="1" styleClass="noBordersTd" id="pnltabla" style="height: 190px; width: 40%" >
+                                <p:dataTable value="#{bpmn.unidadesProcCargadas}" var="unidad" id="tablacostos" 
+                                             style="font-size: 10px; width: 130%; height: 190px; overflow: auto" >   
+                                    <f:facet name="header">
+                                        <h:outputText value="Unidades cargadas"/>        
+                                    </f:facet>    
+                                   <p:column >
+                                       <h:outputText  value="#{unidad.nombrelargo}"  />
+                                   </p:column>
+                               </p:dataTable>         
+                            </h:panelGrid>
+                            <f:facet name="footer">
+                                <h:panelGroup style="display:block; text-align:center">
+                                <p:commandButton value="Guardar" icon="ui-icon-disk" action="#{bpmn.guardarProceso()}" ajax="false" 
+                                                 disabled="#{bpmn.procesoActual.idmacroproceso.idmacroproceso eq 0 or bpmn.procesoActual.idmacroproceso.estado eq 'IN'}"/>
+                                <p:commandButton value="Cancelar" icon="ui-icon-cancel" action="listadoProceso.xhtml?faces-redirect=true" ajax="false" />
+                                </h:panelGroup>
+                            </f:facet>
+                        </p:panelGrid>
+                        
+                        
+
+                    </h:form>
+                </f:view>
+
+            </ui:define>
+
+        </ui:composition>
+
+    </body>
+</html>

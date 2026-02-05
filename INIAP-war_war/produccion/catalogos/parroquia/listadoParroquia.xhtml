@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+    <body>
+
+        <ui:composition template="./../../../template.xhtml">
+
+            <ui:define name="content">
+                <f:view>
+                    <h1><h:outputText value="Listado de Parroquias"/></h1><br/>
+                    <p:dialog modal="true"   showEffect="slide" hideEffect="slide" resizable="false" closable="false" visible="false" header="Filtrar Parroquias" widgetVar="parametros" >
+                        <h:form>
+                            <p:panelGrid columns="2">
+                                <h:outputText value="Zona:"/>
+                                <p:selectOneMenu id="cbozona" value="#{ubicacion.idzona}" required="true" >
+                                    <!-- TODO: update below reference to list of available items-->
+                                    <p:ajax update="cboprovincia cbocanton" />
+                                    <f:selectItem itemLabel="--Seleccionar--" />
+                                    <f:selectItems value="#{ubicacion.comboZona}" />
+                                </p:selectOneMenu>                            
+                                <h:outputText value="Provincia:"/>
+                                <p:selectOneMenu id="cboprovincia" value="#{ubicacion.idprovinciaB}" required="true" >
+                                    <!-- TODO: update below reference to list of available items-->
+                                    <p:ajax update="cbocanton"  />
+                                    <f:selectItem itemLabel="--Seleccionar--" itemValue="0" />
+                                    <f:selectItems value="#{ubicacion.comboProvinciaXZona}" />
+                                </p:selectOneMenu>                            
+                                <h:outputText value="Canton:"/>
+                                <p:selectOneMenu id="cbocanton" value="#{ubicacion.idcantonB}" required="true" >
+                                    <!-- TODO: update below reference to list of available items-->
+                                    <f:selectItem itemLabel="--Seleccionar--" itemValue="0" />
+                                    <f:selectItems value="#{ubicacion.comboCantonXProvinciaB}" />
+                                </p:selectOneMenu>                            
+                                <f:facet name="footer">
+                                    <p:commandButton icon="ui-icon-close" value="Filtrar" oncomplete="parametros.hide();"  update=":forma:tabla" />
+                                    <p:commandButton icon="ui-icon-cancel" value="Cancelar" oncomplete="parametros.hide();"  />
+                                </f:facet>
+                            </p:panelGrid>
+                        </h:form>
+                    </p:dialog>
+                    <p:confirmDialog   message="Esta Seguro??" header="Confirmacion" widgetVar="dialogoConfirma" >
+                        <h:form>
+                            <p:commandButton value="Si" actionListener="#{ubicacion.eliminarParroquia()}" oncomplete="dialogoConfirma.hide()" update=":forma:tabla :growl" />
+                            <p:commandButton value="No" onclick="dialogoConfirma.hide();" type="button" />
+                        </h:form>
+                    </p:confirmDialog>
+                    <h:form id="forma">    
+                        <p:dataTable id="tabla" style="font-size: 11px" value="#{ubicacion.parroquiasXCanton}" rendered="#{ubicacion.idcanton!=null}" var="item" rowKey="#{item.idparroquia}" selectionMode="single" selection="#{ubicacion.parroquiaActual}">
+                            <f:facet name="header">
+                                <p:commandButton icon="ui-icon-document" value="Nuevo" action="#{ubicacion.showNuevoParroquia()}" ajax="false" />
+                                <p:commandButton icon="ui-icon-search" value="Filtrar" onclick="parametros.show();" />
+                            </f:facet>
+                            <p:column>
+                                <f:facet name="header">
+                                    <h:outputText value="Canton"/>
+                                </f:facet>
+                                <h:outputText value="#{item.idcanton.idprovincia.idzona.descripcionzona} / #{item.idcanton.idprovincia.provinciadescripcion} / #{item.idcanton.descripcioncanton}"/>
+                            </p:column>
+                            <p:column sortBy="#{item.descripcionparroquia}" filterMatchMode="contains" filterBy="#{item.descripcionparroquia}">
+                                <f:facet name="header">
+                                    <h:outputText value="Nombre"/>
+                                </f:facet>
+                                <h:outputText value="#{item.descripcionparroquia}"/>
+                            </p:column>
+                            <p:column styleClass="centro" >
+                                <f:facet name="header">
+                                    <h:outputText value="Estado"/>
+                                </f:facet>
+                                <h:outputText value="#{item.estadoS}"/>
+                            </p:column>
+                            <p:column styleClass="centro" style="font-size: 10px; width: 5px" >
+                                <f:facet name="header">
+                                    <h:outputText value="Modificar/Eliminar"/>
+                                </f:facet>
+                                <p:commandButton title="Modificar" icon="ui-icon-pencil" action="#{ubicacion.showDetallesParroquia()}" >
+                                    <f:setPropertyActionListener value="#{item}" target="#{ubicacion.parroquiaActual}" />
+                                </p:commandButton>    
+                                <p:commandButton title="Eliminar" icon="ui-icon-trash" onclick="dialogoConfirma.show();" >
+                                    <f:setPropertyActionListener value="#{item}" target="#{ubicacion.parroquiaActual}" />
+                                </p:commandButton>    
+                            </p:column>
+                        </p:dataTable>
+                        <p:contextMenu for="tabla">
+                            <p:menuitem icon="ui-icon-trash" onclick="dialogoConfirma.show();" value="Eliminar" />
+                            <p:menuitem icon="ui-icon-pencil" ajax="false" value="Modificar" action="#{ubicacion.showDetallesParroquia()}" />
+                        </p:contextMenu>                        
+                    </h:form>
+                </f:view>
+
+            </ui:define>
+
+        </ui:composition>
+
+    </body>
+</html>

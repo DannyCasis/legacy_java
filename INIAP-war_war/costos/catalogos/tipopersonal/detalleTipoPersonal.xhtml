@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+    <body>
+
+        <ui:composition template="./../../../template.xhtml">
+
+            <ui:define name="content">
+                <f:view>
+                    <h1><h:outputText value="Tipo Personal"/></h1><br/>
+                    <h:form>
+                        <p:panelGrid columns="2">
+                            <f:facet name="header">
+                                <h:outputText value="Crear/Editar"/>        
+                            </f:facet>     
+                            <h:outputLabel value="Tipo Personal:" for="nombretipo" />
+                            <p:inputText id="nombretipo" value="#{costos.tipopersonalActual.nombretipo}" title="Nombretipo" />
+                            <f:facet name="footer">
+                                <p:commandButton value="Guardar" icon="ui-icon-disk" action="#{costos.guardarTipopersonal()}" ajax="false" />
+                            </f:facet>
+                        </p:panelGrid>
+                    </h:form>
+                </f:view>
+
+            </ui:define>
+
+        </ui:composition>
+
+    </body>
+</html>

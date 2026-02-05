@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+    <body>
+
+        <ui:composition template="./../../../template.xhtml">
+
+            <ui:define name="content">
+                <f:view>
+                    <h1><h:outputText value="Estación"/></h1><br/>
+                    <h:form>
+                        <h:outputText value="#{ubicacion.parroquiaEstacion.idcanton.idprovincia.idzona.descripcionzona} / #{ubicacion.parroquiaEstacion.idcanton.idprovincia.provinciadescripcion} / #{ubicacion.parroquiaEstacion.idcanton.descripcioncanton} / #{ubicacion.parroquiaEstacion.descripcionparroquia}"/>
+                        <p:panelGrid columns="2" style="font-size: 11px" id="pnl">
+                            <f:facet name="header">
+                                <h:outputText value="Crear/Editar"/>        
+                            </f:facet>      
+                            <h:outputText value="Zona: *"/>
+                            <p:selectOneMenu id="cbozona" value="#{ubicacion.idzona}" required="true" style="width: 250px" >
+                                <!-- TODO: update below reference to list of available items-->
+                                <p:ajax update="cboprovincia cbocanton cboparroquia" />
+                                <f:selectItem itemLabel="--Seleccionar--" itemValue="0" />
+                                <f:selectItems value="#{ubicacion.comboZona}" />
+                            </p:selectOneMenu>                            
+                            <h:outputText value="Provincia: *"/>
+                            <p:selectOneMenu id="cboprovincia" value="#{ubicacion.idprovincia}" required="false" style="width: 250px" >
+                                <!-- TODO: update below reference to list of available items-->
+                                <p:ajax update="cbocanton cboparroquia" />
+                                <f:selectItem itemLabel="--Seleccionar--" itemValue="0"  />
+                                <f:selectItems value="#{ubicacion.comboProvinciaXZona}" />
+                            </p:selectOneMenu>                            
+                            <h:outputText value="Canton: *"/>
+                            <p:selectOneMenu id="cbocanton" value="#{ubicacion.idcanton}" required="false"  style="width: 250px" >
+                                <!-- TODO: update below reference to list of available items-->
+                                <p:ajax update="cboparroquia" />
+                                <f:selectItem itemLabel="--Seleccionar--" itemValue="0"  />
+                                <f:selectItems value="#{ubicacion.comboCantonXProvincia}" />
+                            </p:selectOneMenu>                            
+                            <h:outputText value="Parroquia: *"/>
+                            <p:selectOneMenu id="cboparroquia" value="#{ubicacion.idparroquia}" required="false"  style="width: 250px" >
+                                <!-- TODO: update below reference to list of available items-->
+                                <f:selectItem itemLabel="--Seleccionar--" itemValue="0"  />
+                                <f:selectItems value="#{ubicacion.comboParroquiaXCanton}" />
+                            </p:selectOneMenu>      
+                            <h:outputLabel value="Nombre: *" for="nombreestacion" />
+                            <p:inputText id="nombreestacion" style="text-transform: uppercase"  size="51" maxlength="50"
+                                         onblur="this.value=this.value.toUpperCase();  "
+                                         value="#{ubicacion.estacionActual.nombreestacion}" title="Nombreestacion"   />
+                            <h:outputLabel value="Altitud msnm:" for="altitudestacion" />
+                            <p:inputText id="altitudestacion" value="#{ubicacion.estacionActual.altitudestacion}" title="Altitudestacion"
+                                         onkeypress="return validateFloatKeyPress(this, event, 7, 2);" >
+                                <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+                            </p:inputText>
+                            <h:outputLabel value="Temperatura Promedio ºC:" for="temperaturapromedioestacion" />
+                            <p:inputText id="temperaturapromedioestacion" value="#{ubicacion.estacionActual.temperaturapromedioestacion}" title="Temperaturapromedioestacion"
+                                         onkeypress="return validateFloatKeyPress(this, event, 7, 2);" >
+                                <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+                            </p:inputText>
+                            <h:outputLabel value="Humedad Relativa Promedio %:" for="humedadrelativapromedioestacion" />
+                            <p:inputText id="humedadrelativapromedioestacion" value="#{ubicacion.estacionActual.humedadrelativapromedioestacion}" title="Humedadrelativapromedioestacion"
+                                         onkeypress="return validateFloatKeyPress(this, event, 7, 2);" >
+                                <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+                            </p:inputText>
+                            <h:outputLabel value="Dirección:" for="direccionestacion" />
+                            <p:inputTextarea id="direccionestacion" style="text-transform: uppercase" cols="50"
+                                             onblur="this.value=this.value.toUpperCase();  "
+                                             value="#{ubicacion.estacionActual.direccionestacion}" title="Direccionestacion" />
+                            <h:outputLabel value="Estado:" for="estadoestacion" />
+                            <p:selectOneMenu id="estadoestacion" value="#{ubicacion.estacionActual.estadoestacion}" required="true" >
+                                <!-- TODO: update below reference to list of available items-->
+                                <f:selectItem itemLabel="Activo" itemValue="AC" />
+                                <f:selectItem itemLabel="Inactivo" itemValue="IN" />
+                            </p:selectOneMenu>                                                        
+                            <f:facet name="footer">
+                                <h:panelGroup style="display:block; text-align:center">
+                                    <p:commandButton value="Guardar" icon="ui-icon-disk" action="#{ubicacion.guardarEstacion()}" ajax="false" />
+                                    <p:commandButton value="Cancelar" icon="ui-icon-cancel" action="#{ubicacion.cancelarGuardarEstacion()}" />
+                                </h:panelGroup>
+                            </f:facet>
+                        </p:panelGrid>
+                    </h:form></f:view>
+
+            </ui:define>
+
+        </ui:composition>
+
+    </body>
+</html>

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+    <body>
+
+        <ui:composition template="./../../../template.xhtml">
+
+            <ui:define name="content">
+                <f:view>
+                    <h1><h:outputText value="Costo Semilla"/></h1><br/>
+                    <h:form>
+                        <p:panelGrid columns="2" style="font-size: 12px" id="pnl">
+                            <f:facet name="header">
+                                <h:outputText value="Crear/Editar"/>        
+                            </f:facet>   
+                            <h:outputLabel value="Estación:*" for="idestacion" />
+                            <p:selectOneMenu id="idestacion" value="#{costos.costosemillaActual.idestacion.idestacion}"  >
+                                <!-- TODO: update below reference to list of available items-->
+                                <p:ajax listener="#{semilla.cambiaEstacion()}" />
+                                <f:selectItems value="#{servicios.comboEstacion}"/>
+                            </p:selectOneMenu>
+                            
+                            
+                            <h:outputLabel value="Proceso:*" for="proyecto" />
+                            <p:selectOneMenu id="proyecto" value="#{costos.idProyecto}" required="true" requiredMessage="Proceso requerido" >
+                                <p:ajax update="pnl" /> 
+                                <f:selectItem itemLabel="--Seleccionar--" itemValue="0" />
+                                <f:selectItems value="#{semilla.getComboProyectos()}" />
+                            </p:selectOneMenu>   
+                            
+                            <h:outputLabel value="Especie:*" for="idespecie" />
+                            <p:selectOneMenu id="idespecie" value="#{costos.costosemillaActual.idespecie}" required="false" requiredMessage="Especie Requerida" >
+                                <p:ajax update="idvariedad" /> 
+                                <f:selectItem itemLabel="--Seleccionar--" itemValue="0"  />                                
+                                <f:selectItems value="#{costos.comboEspecieXProyecto}" /> 
+                            </p:selectOneMenu>
+                            <h:outputLabel value="Variedad:*" for="idvariedad" />
+                            <p:selectOneMenu id="idvariedad" value="#{costos.costosemillaActual.idvariedad}" required="false" requiredMessage="Variedad Requerida" >
+                                <f:selectItem itemLabel="--Seleccionar--" itemValue="0"  />                                
+                                <f:selectItems value="#{semilla.getComboVariedadXEspecie(costos.costosemillaActual.idespecie)}" /> 
+                            </p:selectOneMenu>
+                            
+                            <h:outputLabel value="Categoria:*" for="idcategoria" rendered="#{costos.idProyecto eq 1}" />
+                            <p:selectOneMenu id="idcategoria" value="#{costos.costosemillaActual.idcategoria}" 
+                                             rendered="#{costos.idProyecto eq 1}" >
+                                <f:selectItem itemLabel="--Seleccionar--" itemValue="0" />                                
+                                <f:selectItems value="#{semilla.comboCategoria}" /> 
+                            </p:selectOneMenu>
+                            
+                            <h:outputLabel value="Unidad:*" for="idunidad" />
+                            <p:selectOneMenu id="idunidad" value="#{costos.costosemillaActual.idunidad}" required="false" requiredMessage="Unidad Requerida" >
+                                <f:selectItem itemLabel="--Seleccionar--" itemValue="0"  />                                
+                                <f:selectItems value="#{produccion.comboUnidadMedida}" /> 
+                            </p:selectOneMenu>
+                            <h:outputLabel value="Valor:*" for="valor" />
+                            <p:inputText id="valor" value="#{costos.costosemillaActual.valor}" title="Valor" 
+                                         onkeypress="return validateFloatKeyPress(this, event, 7, 2);" >
+                                <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+                            </p:inputText>
+                            <f:facet name="footer">
+                                <p:commandButton value="Guardar" icon="ui-icon-disk" action="#{costos.guardarCostoSemilla()}" ajax="false" />
+                                <p:commandButton value="Cancelar" icon="ui-icon-cancel" action="listadoCostoSemilla.xhtml?faces-redirect=true" ajax="false" />
+                            </f:facet>
+                        </p:panelGrid>
+                    </h:form>
+                </f:view>
+
+            </ui:define>
+
+        </ui:composition>
+
+    </body>
+</html>

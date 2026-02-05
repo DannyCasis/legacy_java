@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+    <body>
+
+        <ui:composition template="./../../../template.xhtml">
+
+            <ui:define name="content">
+                <f:view>
+                    <h1><h:outputText value="Listado de Establecimientos "/></h1><br/>
+                    <p:confirmDialog   message="Esta Seguro??" header="Confirmacion" widgetVar="dialogoConfirma" >
+                        <h:form>
+                            <p:commandButton value="Si" actionListener="#{servicios.eliminarEstablecimiento()}" oncomplete="dialogoConfirma.hide()" update=":forma:tabla :growl" />
+                            <p:commandButton value="No" onclick="dialogoConfirma.hide();" type="button" />
+                        </h:form>
+                    </p:confirmDialog>
+                    <h:form id="forma" style="width: 112%" >   
+                        <p:selectOneRadio id="tipoLote" value="#{servicios.estadoEst}" style="font-size: 12px; width: 40px;  "  >
+                            <p:ajax update="tabla" />
+                            <f:selectItem itemLabel="Activos" itemValue="AC" />
+                            <f:selectItem itemLabel="Inactivos" itemValue="IN" />
+                        </p:selectOneRadio>
+                        <p:dataTable id="tabla" value="#{servicios.establecimientos}" style="font-size: 12px"
+                                     var="item" rowKey="#{item.idestablecimiento}" selectionMode="single" selection="#{servicios.establecimientoActual}">
+                            <f:facet name="header">
+                                <p:commandButton icon="ui-icon-document" value="Nuevo" action="#{servicios.showNuevoEstablecimiento()}" ajax="false" />
+                            </f:facet>
+                            <p:column filterMatchMode="contains" filterBy="#{item.idestacion.nombreestacion}" >
+                                <f:facet name="header">
+                                    <h:outputText value="Estación"/>
+                                </f:facet>
+                                <h:outputText value="#{item.idestacion.nombreestacion}"/>
+                            </p:column>
+                            <p:column filterMatchMode="contains" filterBy="#{item.ruc}" >
+                                <f:facet name="header">
+                                    <h:outputText value="RUC Estación"/>
+                                </f:facet>
+                                <h:outputText value="#{item.ruc}"/>
+                            </p:column>
+                            <p:column filterMatchMode="contains" filterBy="#{item.codigoestablecimiento}"
+                                      width="10" >
+                                <f:facet name="header">
+                                    <h:outputText value="Código"/>
+                                </f:facet>
+                                <h:outputText value="#{item.codigoestablecimiento}"/>
+                            </p:column>
+                            
+                            <p:column>
+                                <f:facet name="header">
+                                    <h:outputText value="Tipo Establecimiento"/>
+                                </f:facet>
+                                <h:outputText value="#{item.tipoestablecimientoS}"/>
+                            </p:column>
+                            <p:column>
+                                <f:facet name="header">
+                                    <h:outputText value="Estado"/>
+                                </f:facet>
+                                <h:outputText value="#{item.estadoS}"/>
+                            </p:column>
+                            <p:column styleClass="centro" style="font-size: 10px; width: 5px" >
+                                <f:facet name="header">
+                                    <h:outputText value="Modificar/Eliminar"/>
+                                </f:facet>
+                                <p:commandButton title="Modificar" icon="ui-icon-pencil" action="#{servicios.showDetallesEstablecimiento()}" >
+                                    <f:setPropertyActionListener value="#{item}" target="#{servicios.establecimientoActual}" />
+                                </p:commandButton>    
+                                <p:commandButton title="Eliminar" icon="ui-icon-trash" onclick="dialogoConfirma.show();" >
+                                    <f:setPropertyActionListener value="#{item}" target="#{servicios.establecimientoActual}" />
+                                </p:commandButton>    
+                            </p:column>
+                        </p:dataTable>
+                        <p:contextMenu for="tabla">
+                            <p:menuitem icon="ui-icon-trash" onclick="dialogoConfirma.show();" value="Eliminar" />
+                            <p:menuitem icon="ui-icon-pencil" ajax="false" value="Modificar" action="#{servicios.showDetallesEstablecimiento()}" />
+                        </p:contextMenu>                        
+                    </h:form>
+
+                </f:view>
+
+            </ui:define>
+
+        </ui:composition>
+
+    </body>
+</html>

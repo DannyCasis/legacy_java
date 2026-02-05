@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:c="http://xmlns.jcp.org/jsp/jstl/core">
+
+    <body>
+
+        <ui:composition template="./../../template4.xhtml">
+
+            <ui:define name="content">
+                <p:dialog  id="visorDoc" modal="true"  header="Visor de archivos"   widgetVar="visor" resizable="false" closable="true" draggable="false" width="900" height="500" >                                       
+                    <iframe  width="100%" height="100%" src="#{seguimiento.nombreDocVisor}" scrolling="auto" >
+                    </iframe>
+                </p:dialog>
+                <p:dialog modal="true" style="left: -6px" header="Ingreso de archivos  (Tamaño máximo: 512Kb)"   widgetVar="adjunto" resizable="false" closable="true" draggable="false"  >
+                    <h:form enctype="multipart/form-data">
+                        
+                                    <p:fileUpload fileUploadListener="#{seguimiento.handleFileUpload}" style="width: 496px; display: block"
+                                                  mode="advanced" label="Escoger" invalidFileMessage="Tipo de archivo no válido" invalidSizeMessage="Archivo muy grande. Tamaño máximo: 512Kb" cancelLabel="Cancelar" uploadLabel="Subir" previewWidth="80"  dragDropSupport="false" 
+                                                  update=":growl :formDocs:tablaarchivos" sizeLimit="512000" allowTypes="/(\.|\/)(jpe?g|pdf|png|gif|jpg)$/" oncomplete="adjunto.hide()" />  
+                                
+                    </h:form>
+                </p:dialog>
+
+                <h:form style="position: relative; top:30px; left: -5px" id="formDocs">
+                    <p:commandButton value="Subir Doc." icon="ui-icon-newwin" oncomplete="adjunto.show()" 
+                                     style="font-size: 12px" rendered="#{!seguimiento.libroCerrado}" >
+                        <p:ajax listener="#{seguimiento.seleccionaMuestraVariables()}"  />                                                                            
+                    </p:commandButton>
+                   
+                            
+                    <p:dataTable value="#{seguimiento.listadoArchivos()}" var="archivo" id="tablaarchivos" rowIndexVar="rowIndex"
+                                style="position: relative; top:30px;font-size: 10px; width: 495px; height: 200px" editable="true">
+                        <f:facet name="header">
+                           <h:outputText value="Listado de documentos Escaneados"/>
+                        </f:facet>
+                        <p:column headerText="Nombre Archivo">
+                           #{archivo}
+                       </p:column>
+                       <p:column  >
+
+                            <p:commandButton title="Descargar" ajax="false" 
+                                            onclick="PrimeFaces.monitorDownload(start, stop);" icon="ui-icon-arrowthick-1-s">
+                               <p:fileDownload value="#{seguimiento.obtenerArchivo(rowIndex)}" />
+                            </p:commandButton>
+                       </p:column>
+                       <p:column rendered="#{!seguimiento.libroCerrado}" >
+                           <p:commandLink styleClass="ui-icon ui-icon-trash" title="Eliminar" update="tablaarchivos"
+                                          actionListener="#{seguimiento.eliminarDocVisor(archivo)}"  />
+                       </p:column>
+                   </p:dataTable>
+
+                 
+                </h:form>
+
+            </ui:define>
+
+        </ui:composition>
+
+    </body>
+</html>

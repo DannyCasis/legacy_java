@@ -1,0 +1,10 @@
+<component name="libraryTable">
+  <library name="lib2">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/INIAP-war_war/WEB-INF/lib/iniap-theme.jar!/" />
+      <root url="jar://$PROJECT_DIR$/INIAP-war_war/WEB-INF/lib/afterdark-1.0.10.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+    <body>
+        <ui:composition template="template.xhtml">
+            <ui:define name="content">
+                <f:view>
+                    <ui:insert name="tituloRep">tituloRep</ui:insert>
+                    <p:dialog modal="true"   widgetVar="dialogoM" resizable="false" closable="false" draggable="false">
+                        <p:graphicImage url="#{seguridad.URLPrincipal}/resources/imagenes/load.gif" />                            
+                    </p:dialog>
+                    <p:dialog id="errordM" modal="true" closable="true" hideEffect="explode" 
+                            showEffect="blind" resizable="false"  header="Error" widgetVar="msjerror" >
+                        <h:panelGroup layout="block" styleClass="ui-message-error ui-widget ui-corner-all">
+                            <h:outputText value="Se perdió la comunicación con el Servidor." /><br />
+                            <h:outputText value="Por favor contactar con el Administrador de la red o Actualizar la página." /><br />
+                        </h:panelGroup>
+                    </p:dialog>
+                    <h:form id="forma">   
+                        <p:ajaxStatus onstart="dialogoM.show()" oncomplete="dialogoM.hide()" />
+                        <h:panelGrid columns="3" style="margin-bottom:10px" cellpadding="5" id="pnlFiltrosTodos">
+                            <ui:insert name="filtrosRep">filtrosRep</ui:insert>
+                            <p:commandButton icon="ui-icon-refresh" title="Inicializar filtros" action="#{reportes.limpiar()}" 
+                                             ajax="false" update="pnlFiltrosTodos repIf pnlrep" style="width: 25px; height: 25px" />
+                            <h:panelGrid columns="5" style="margin-bottom:10px" cellpadding="0">
+                                <h:commandLink title="Mostrar Mapa" rendered="#{reportes.urlMapa ne null}" 
+                                                 onclick="window.open('#{reportes.urlMapa}','Mapa','scrollbars=yes,toolbar=no,location=no,resizable=no'); return false;"  >
+                                    <h:graphicImage url="/resources/imagenes/external_link.png" width="20" height="20"/>
+                                </h:commandLink>
+                            </h:panelGrid>
+                        </h:panelGrid>
+                    </h:form>
+                    <p:panelGrid id="repIf" rendered="#{reportes.mapaCargado}" columns="2">
+                        <f:facet name="header">
+                            <h:outputLabel value="RESUMEN DE LOTES GENERADOS EN MAPA" />
+                        </f:facet>
+                        <h:outputLabel value="Total Lotes SEMILLAS:" style="font-size: 12px; font-weight: bold; display:block; width: 200px"   />
+                        <h:outputText value="#{reportes.totalLotesSem}" style="display:block; width: 180px"/>
+                        <h:outputLabel value="Total Lotes PLANTAS" style="font-size: 12px; font-weight: bold; display:block; width: 200px"   />
+                        <h:outputText value="#{reportes.totalLotesPla}" style="display:block; width: 180px"/>
+                        <h:outputLabel value="Total Lotes PERENNES:" style="font-size: 12px; font-weight: bold; display:block; width: 200px"   />
+                        <h:outputText value="#{reportes.totalLotesPer}" style="display:block; width: 180px"/>
+                        
+                        <h:outputLabel value="TOTAL LOTES:" style="font-size: 13px; font-weight: bold; display:block; width: 200px; background-color: lightgray"   />
+                        <h:outputText value="#{reportes.totalLotes}" style="display:block; width: 180px;font-size: 13px; font-weight: bold;  background-color: lightgray"/>
+                    </p:panelGrid>
+                </f:view>
+            </ui:define>
+        </ui:composition>
+        <script type="text/javascript">
+            function initMapa() {
+                #{reportes.inicializarRep()};
+            }
+        </script>
+    </body>
+</html>

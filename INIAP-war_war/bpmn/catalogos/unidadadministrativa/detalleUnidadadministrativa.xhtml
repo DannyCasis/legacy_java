@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+    <body>
+
+        <ui:composition template="./../../../template.xhtml">
+
+            <ui:define name="content">
+                <f:view>
+                    <h1><h:outputText value="Unidad Administrativa"/></h1><br/>
+                    <h:form>
+                        <p:panelGrid columns="2">
+                            <f:facet name="header">
+                                <h:outputText value="Crear/Editar"/>        
+                            </f:facet>     
+                            
+                            <h:outputLabel value="Estación:" for="idestacion" />
+                            <p:inputText id="idestacion" value="#{seguridad.estacionActual.nombreestacion}" readonly="true" />
+                                
+                            
+                            <h:outputLabel value="Código Direccion:" for="codigodireccion" />
+                            <p:inputText id="codigodireccion" style="text-transform: uppercase" value="#{bpmn.unidadesadministrativasActual.codigodireccion}" title="Codigodireccion" />
+                            <h:outputLabel value="Nombre Direccion:" for="nombredireccion" />
+                            <p:inputText id="nombredireccion" style="text-transform: uppercase" value="#{bpmn.unidadesadministrativasActual.nombredireccion}" title="Nombredireccion" />
+                            <h:outputLabel value="Institucion:" for="idinstitucion" />
+                            <p:selectOneMenu id="idinstitucion" value="#{bpmn.unidadesadministrativasActual.idinstitucion.idinstitucion}" required="true" requiredMessage="Institucion requerida" >
+                                <f:selectItem itemLabel="--Seleccionar--"  /> 
+                                <f:selectItems value="#{bpmn.comboInstitucion}" /> 
+                            </p:selectOneMenu >  
+
+                            
+
+                                <h:outputLabel value="Estado:" for="estado" />
+                                <p:selectOneMenu id="estado" value="#{bpmn.unidadesadministrativasActual.estado}" required="true" requiredMessage="Ingrese Estado" >
+                                    <f:selectItem itemLabel="Activo" itemValue="AC" /> 
+                                    <f:selectItem itemLabel="Inactivo" itemValue="IN" /> 
+                                </p:selectOneMenu >                     
+                                <f:facet name="footer">
+                                    <p:commandButton value="Guardar" icon="ui-icon-disk" action="#{bpmn.guardarUnidadadministrativa()}" ajax="false" />
+                                    <p:commandButton value="Cancelar" icon="ui-icon-disk" action="listadoUnidadadministrativa.xhtml?faces-redirect=true" ajax="false" />
+                                </f:facet>
+                        </p:panelGrid>
+                    </h:form>
+                </f:view>
+
+            </ui:define>
+
+        </ui:composition>
+
+    </body>
+</html>
+
+

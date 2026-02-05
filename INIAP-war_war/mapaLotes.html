@@ -1,0 +1,94 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<title>Ejemplo de Google Maps API</title>
+<script src="http://maps.google.com/maps?file=api&v=2&key=AIzaSyDuUGKHol1lurrjsn3yMTzLNRodgenySyk" type="text/javascript" charset="utf-8" ></script>
+<script type="text/javascript" charset="utf-8" >
+function load() {
+	if (GBrowserIsCompatible()) {
+             var mapOptions = {
+                //zoom: 5,
+                //center: myLatlng,
+                mapTypeId: google.maps.MapTypeId.SATELLITE
+              };
+		var map = new GMap2(document.getElementById("map"), mapOptions);
+		map.addControl(new GLargeMapControl());
+		map.addControl(new GMapTypeControl()); 
+		map.setCenter(new GLatLng(-1.5,-79), 7);   	
+                map.setMapType(G_SATELLITE_MAP);
+		
+                
+                
+                
+		function crearMarca(punto, html, proceso, estados){
+                        var iconoMarca = new GIcon(G_DEFAULT_ICON);
+//                        iconoMarca.image = "resources/imagenes/icon2.png"; 
+//                        var tamanoIcono = new GSize(20,20);
+//                        iconoMarca.iconSize = tamanoIcono;
+                    iconoMarca.image = "resources/imagenes/VERDE-S.png";       
+                    if (estados === 'CU') {
+                        iconoMarca.image = "resources/imagenes/VERDE-SOP.png";       
+                    }
+                    if (proceso === 'V') {
+                        iconoMarca.image = "resources/imagenes/ROJO-V.png";     
+                        if (estados === 'CU') {
+                            iconoMarca.image = "resources/imagenes/ROJO-VOP.png";       
+                        }
+                    } else if (proceso === 'P') {
+                        iconoMarca.image = "resources/imagenes/AMARILLO-P.png";      
+                        if (estados === 'CU') {
+                            iconoMarca.image = "resources/imagenes/AMARILLO-POP.png";       
+                        }
+                    }
+                    
+                    var tamanoIcono = new GSize(22,32);
+                    iconoMarca.iconSize = tamanoIcono;
+                    //iconoMarca.shadow = "resources/imagenes/icon2.png"; 
+                    //var tamanoSombra = new GSize(22,18);
+                    //iconoMarca.shadowSize = tamanoSombra;
+                    iconoMarca.iconAnchor = new GPoint(22, 32);
+                        
+                        //iconoMarca.iconAnchor = new GPoint(5, 16);
+			var miMarca = new GMarker(punto, iconoMarca);
+			GEvent.addListener(miMarca, "click", function (){
+				miMarca.openInfoWindowHtml(html);
+			});
+			map.addOverlay(miMarca);
+		}
+		
+		//descargar el xml con las marcas y procesar su contenido
+		GDownloadUrl("lotes.xml", function(documento) {
+			//En esta función puedo examinar el XML y hacer cosas dependiendo su contenido.
+			var xmlDoc = GXml.parse(documento);
+			//extraigo todas las marcas del XML. Obtengo un array
+			var marcas = xmlDoc.documentElement.getElementsByTagName("marca");
+			for (var i = 0; i < marcas.length; i++) {
+				var lat = parseFloat(marcas[i].getAttribute("lat"));
+				var lng = parseFloat(marcas[i].getAttribute("lng"));
+				var punto = new GLatLng(lat,lng);
+				var html = marcas[i].getAttribute("codigohtml");
+                                var proceso = marcas[i].getAttribute("proceso");
+				var estados = marcas[i].getAttribute("estados");
+				crearMarca(punto, html,proceso, estados);
+			}
+		});
+		
+	}
+}
+window.onload=load
+//]]>
+</script>
+<style type="text/css">
+html,body{
+margin:0px; height:100%;
+}
+</style>
+</head>
+<body>
+	
+	
+	<div id="map" style="height: 100%; width:100%" ></div>
+	
+</body>
+</html>

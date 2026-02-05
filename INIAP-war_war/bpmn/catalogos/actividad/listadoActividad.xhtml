@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+    <body>
+
+        <ui:composition template="./../../../template.xhtml">
+
+            <ui:define name="content">
+
+                <f:view>
+                    <h1><h:outputText value="Listado de Actividades"/></h1><br/>
+                    <h1><h:outputText id="titulo" style="font-size: small" value="#{bpmn.nombresProceso} / #{bpmn.nombresSubproceso()}"/></h1><br/>
+                    <p:dialog modal="true"   visible="false" showEffect="slide" hideEffect="slide" resizable="false" closable="false" header="Filtrar Actividades" widgetVar="parametros" >
+                        <h:form>
+                            <p:panelGrid columns="4" id="pnlTodo"  style="font-size: 11px;" styleClass="noBordersTd">                        
+                                <h:outputText value="Proceso: *" style="width: 100px; display: block" />     
+                                <p:selectOneMenu id="cboproceso" value="#{bpmn.idproceso}" required="true" style="width: 200px">
+                                   <p:ajax listener="#{bpmn.cambiaProceso()}" update="pnlTodo" />
+                                   <f:selectItem itemLabel="--Seleccionar--" itemValue="0" />
+                                   <f:selectItems value="#{bpmn.getComboProcesoXTipo('PR')}"/>
+                                </p:selectOneMenu>
+                                <h:outputText value="Sub Proceso: *" style="width: 100px; display: block" />                                
+                                <p:selectOneMenu id="idproyecto" value="#{bpmn.idsubproceso}" required="true" style="width: 200px">
+                                    <p:ajax update="pnlTodo"  />
+                                    <f:selectItem itemLabel="--Seleccionar--" itemValue="0"  />
+                                    <f:selectItems value="#{bpmn.comboSubProcesoXProceso}"/>
+                                </p:selectOneMenu>                           
+                                <f:facet name="footer">
+                                    <p:commandButton icon="ui-icon-close" value="Filtrar" oncomplete="parametros.hide();"  update=":forma:tabla :titulo" />
+                                </f:facet>
+                            </p:panelGrid>
+                        </h:form>
+                    </p:dialog>                                         
+                    <p:confirmDialog   message="Esta Seguro??" header="Confirmacion" widgetVar="dialogoConfirma" >
+                        <h:form>
+                            <p:commandButton value="Si" actionListener="#{bpmn.eliminarActividad()}" oncomplete="dialogoConfirma.hide()" update=":forma:tabla :growl" />
+                            <p:commandButton value="No" onclick="dialogoConfirma.hide();" type="button" />
+                        </h:form>
+                    </p:confirmDialog>
+                    <h:form id="forma">    
+                        <p:dataTable id="tabla" value="#{bpmn.actividadesXSubProceso}" var="item" rowKey="#{item.idactividad}"  style="font-size: 11px"
+                                     selectionMode="single" selection="#{bpmn.actividadActual}">
+                            <f:facet name="header">
+                                <p:commandButton icon="ui-icon-document" value="Nuevo" action="#{bpmn.showNuevoActividad()}" ajax="false" />
+                                <p:commandButton icon="ui-icon-search" value="Filtrar" onclick="parametros.show();" />
+                            </f:facet>
+                            <p:column filterBy="#{item.nombreactividad}" filterMatchMode="contains" >
+                                <f:facet name="header">
+                                    <h:outputText value="Nombre"/>
+                                </f:facet>
+                                <h:outputText value="#{item.nombreactividad}"/>
+                            </p:column>
+                            <p:column>
+                                <f:facet name="header">
+                                    <h:outputText value="Duración"/>
+                                </f:facet>
+                                <h:outputText value="#{item.diasdemora} días"/>
+                            </p:column>
+                            <p:column>
+                                <f:facet name="header">
+                                    <h:outputText value="Orden"/>
+                                </f:facet>
+                                <h:outputText value="#{item.orden}"/>
+                            </p:column>
+                            <p:column>
+                                <f:facet name="header">
+                                    <h:outputText value="Estado"/>
+                                </f:facet>
+                                <h:outputText value="#{item.estadoS}"/>
+                            </p:column>
+                            <p:column styleClass="centro">
+                                <f:facet name="header">
+                                    <h:outputText value="Cambiar Orden"/>
+                                </f:facet>
+                                <p:commandButton title="Subir" icon="ui-icon-circle-arrow-n" action="#{bpmn.subirActividad()}" update=":growl tabla" >
+                                    <f:setPropertyActionListener value="#{item}" target="#{bpmn.actividadActual}" />
+                                </p:commandButton> 
+                                <p:commandButton title="Bajar" icon="ui-icon-circle-arrow-s" action="#{bpmn.bajarActividad()}" update=":growl tabla" >
+                                    <f:setPropertyActionListener value="#{item}" target="#{bpmn.actividadActual}" />
+                                </p:commandButton>    
+                            </p:column>
+                            <p:column styleClass="centro" style="font-size: 10px; width: 5px" >
+                                <f:facet name="header">
+                                    <h:outputText value="Modificar/Eliminar"/>
+                                </f:facet>
+                                <p:commandButton title="Modificar" icon="ui-icon-pencil" action="#{bpmn.showDetallesActividad()}" >
+                                    <f:setPropertyActionListener value="#{item}" target="#{bpmn.actividadActual}" />
+                                </p:commandButton>    
+                                <p:commandButton title="Eliminar" icon="ui-icon-trash" onclick="dialogoConfirma.show();" >
+                                    <f:setPropertyActionListener value="#{item}" target="#{bpmn.actividadActual}" />
+                                </p:commandButton>    
+                            </p:column>
+                        </p:dataTable>
+                        <p:contextMenu for="tabla">
+                            <p:menuitem icon="ui-icon-trash" onclick="dialogoConfirma.show();" value="Eliminar" />
+                            <p:menuitem icon="ui-icon-pencil" ajax="false" value="Modificar" action="#{bpmn.showDetallesActividad()}" />
+                        </p:contextMenu>                        
+                    </h:form>
+
+                </f:view>
+
+
+            </ui:define>
+
+        </ui:composition>
+
+    </body>
+</html>

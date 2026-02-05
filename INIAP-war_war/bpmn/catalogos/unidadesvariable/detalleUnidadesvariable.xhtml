@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+    <body>
+
+        <ui:composition template="./../../../template.xhtml">
+
+            <ui:define name="content">
+                <f:view>
+                    <h1><h:outputText value="Unidades de Variables"/></h1><br/>
+                    <h:form style="height: 200px">
+                        <p:panelGrid columns="2" style="font-size: 12px" id="pnl">
+                            <f:facet name="header">
+                                <h:outputText value="Detalles"/>        
+                            </f:facet>     
+                            <h:panelGrid columns="4" styleClass="noBordersTd" style="height: 200px; width:  60%" >
+                                <h:outputLabel value="Nombre" for="nombre" />
+                                <h:outputText id="nombre"  value="#{bpmn.variableActual.nombre}"  />
+                                <h:outputLabel value="Unidades: " />
+                                <p:selectCheckboxMenu id="menu" value="#{bpmn.variableUnidSelected}" label="Seleccione..." style="width: 250px; "
+                                                      filter="true" filterMatchMode="contains" panelStyle="width:300px; height: 500px; font-size: 10px" scrollHeight="500">
+                                    <p:ajax update="pnltabla" listener="#{bpmn.checkUnidades}" />
+                                    <f:selectItems value="#{bpmn.unidadesMap}" var="unidad" itemLabel="#{unidad.label}" itemValue="#{unidad.value}" />
+                                </p:selectCheckboxMenu>    
+                                <h:outputText value="" style="display: block; width: 30px; height: 80px" />
+                                <h:outputText value="" style="display: block; width: 30px" />
+                            </h:panelGrid>
+                            <h:panelGrid columns="1" styleClass="noBordersTd" id="pnltabla" style="height: 200px; width: 40%" >
+                                <p:dataTable value="#{bpmn.unidadesCargadas}" var="unidad" id="tablacostos" 
+                                            style="font-size: 10px; width: 130%; height: 190px; overflow: auto" >   
+                                    <f:facet name="header">
+                                        <h:outputText value="Unidades cargadas"/>        
+                                    </f:facet>    
+                                   <p:column >
+                                       <h:outputText  value="#{unidad.nombrelargo}"  />
+                                   </p:column>
+                               </p:dataTable>         
+                            </h:panelGrid>
+                            <f:facet name="footer">
+                                <h:panelGroup style="display:block; text-align:center">
+                                    <p:commandButton value="Guardar" icon="ui-icon-disk" action="#{bpmn.guardarVariableUnidad()}" ajax="false" update=":growl" />
+                                    <p:commandButton value="Cancelar" icon="ui-icon-cancel" action="listadoUnidadesvariable.xhtml?faces-redirect=true" ajax="false" />
+                                </h:panelGroup>
+                            </f:facet>
+                        </p:panelGrid>
+                    </h:form></f:view>
+            </ui:define>
+        </ui:composition>
+
+    </body>
+</html>

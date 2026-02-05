@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+    <body>
+        <ui:composition template="./../../templateReportes.xhtml">
+            <ui:define name="tituloRep">
+                <h1><h:outputText value="Estado de Lotes de Producción Gerencial" style="font-size: 16px"/></h1>
+            </ui:define>
+            <ui:define name="filtrosRep">
+                <h:form id="forma">
+                <h:panelGrid columns="8" style="margin-bottom:10px; font-size: 11px" cellpadding="5">
+                    <h:outputText value="" style="display:block; width: 80px"/>
+                    <h:outputLabel value="Estación:" for="idestacion" />
+                    <p:selectOneMenu id="idestacion" value="#{reportes.idEstacion}" style="width: 115px; font-size: 11px;"  >
+                        <p:ajax update="idestacion" />
+                        <f:selectItem itemLabel="TODAS" itemValue="0" rendered="#{!reportes.soloUnaEstacion}" />
+                        <f:selectItems value="#{reportes.comboEstacion}"/>
+                    </p:selectOneMenu>
+                    
+                    <h:outputLabel value="Proceso:"  style="font-size: 11px"  />
+                    
+                    <p:selectOneMenu id="idsubproceso" value="#{reportes.idproceso}"  >
+                        <p:ajax listener="#{reportes.cambiaProceso()}" update="idespecie" />
+                        <f:selectItem itemLabel="TODOS" itemValue="0" />
+                        <f:selectItems value="#{bpmn.getComboProcesoXTipo('PR')}"/>
+                    </p:selectOneMenu>
+                    
+                    
+                    
+                    <h:outputLabel value="Especie: " for="idespecie" style="font-size: 11px"  />
+                    <p:selectOneMenu id="idespecie" value="#{reportes.idEspecie}"  style="width: 115px; font-size: 11px;">
+                        <!-- TODO: update below reference to list of available items-->
+                        <p:ajax update="idespecie" />
+                        <f:selectItem itemLabel="TODAS" itemValue="0"  />
+                        <f:selectItems value="#{reportes.comboEspecieXProyecto}"/>
+                    </p:selectOneMenu>
+                    
+                    
+                    <h:outputText value="" style="display:block; width: 30px"/>
+                    <h:outputText value="" style="display:block; width: 80px"/>
+                    
+                    
+                    
+                        <h:outputLabel value="Desde:" for="fechaFin" style="font-size: 11px"   />
+                        <p:calendar locale="es" id="fechaInicio"  immediate="true" size="10" 
+                                    pattern="yyyy-MM-dd" value="#{reportes.fechaIni}" style="width:70px; font-size: 9px;display:block; text-align:center"  >
+                            <p:ajax event="dateSelect" listener="#{reportes.cambioFecha}" update="fechaFin" />
+                        </p:calendar>
+                        <h:outputLabel value="hasta:" for="fechaFin" style="font-size: 11px; width: 35px;display:block; text-align:center "  />
+                    
+
+                        <p:calendar locale="es" id="fechaFin"  immediate="true" mindate="#{reportes.fechaIni}" size="10"
+                                    pattern="yyyy-MM-dd" value="#{reportes.fechaFin}" style="width:70px; font-size: 9px"  >
+                            <p:ajax event="dateSelect" listener="#{reportes.cambioFecha}" update="fechaFin" />
+                        </p:calendar> 
+                
+                    
+                    <p:commandButton icon="ui-icon-search" value="Reporte" title="Ejecutar Reporte" action="#{reportes.cargarReporteEstadoLotesProduccionDir}" 
+                                     oncomplete="initReport();" ajax="false" update="repIf" />
+                    <h:outputText value="" style="display:block; width: 80px"/>
+                </h:panelGrid>  
+                </h:form>
+            </ui:define>
+        </ui:composition>
+    </body>
+</html>

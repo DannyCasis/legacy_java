@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:p="http://primefaces.org/ui"> 
+<body> 
+<ui:composition template="./../../template.xhtml">
+    <ui:define name="content">
+    <p:dialog modal="true" id="varSel"   widgetVar="pagar" resizable="false" 
+              header="Ingresar Pago de Proforma" 
+                  closable="true" draggable="true" width="530px" height="200px" style="overflow-y: hidden; display: block" >
+        <h:form id="formPagar" style="overflow-y: hidden; display: block; width:100%" >
+            <p:panelGrid id="pnlpago" style="font-size: 12px; width: 50px" columns="1" styleClass="noBordersTd noBordersTr" >
+                <f:facet name="header">
+                    <h:outputText value="Información de Factura" />
+                </f:facet>
+                <h:panelGrid columns="2" >
+                    <h:outputLabel value="Proforma: " style="width: 105px; display: block"  />
+                    <h:outputText value="#{servicios.ordenActual.codigo}" style="width: 105px; display: block"  />
+                    <h:outputLabel value="Factura No: " style="width: 105px; display: block"  />
+                    <p:inputText id="fac" value="#{servicios.numeroFactura}" title="Factura No" size="30" 
+                                style="font-size: 11px" maxlength="100" rendered="true" > 
+                    </p:inputText>
+                    <h:outputLabel value="Fecha de Factura: " style="width: 105px; display: block"  />
+                    <p:calendar locale="es" id="fechaInicio"  immediate="true" size="10"  mindate="#{servicios.ordenActual.fechacreacion}"
+                                pattern="yyyy-MM-dd" value="#{servicios.fechaFact}" style="width:100%"  >
+                        <p:ajax event="dateSelect" listener="#{servicios.cambioFecha}" update="fechaInicio" />
+                    </p:calendar>
+                </h:panelGrid>
+                <f:facet name="footer">
+                    <h:panelGroup style="display:block; text-align:center">
+                        <p:commandButton value="Guardar Pago" icon="ui-icon-disk" 
+                                         actionListener="#{servicios.ingresarPago()}" update=":growl forma:pnlest" ajax="false"  />
+                        <p:commandButton value="Cancelar" icon="ui-icon-cancel"  onclick="pagar.hide()"  />
+                    </h:panelGroup>
+                </f:facet>
+            </p:panelGrid>
+        </h:form>
+    </p:dialog>  
+    <f:view>
+        <h1><h:outputText value="Proformas"/></h1><br/>                  
+        <h:form style="width: 110%" id="forma" >
+            <p:remoteCommand name="actualizatabla" update="forma:recuperaTabla" autoRun="true" actionListener="#{servicios.recuperaProformas()}" />
+            <p:dialog modal="true"   widgetVar="dialogoM" resizable="false" closable="false" draggable="false">
+                <p:graphicImage url="#{seguridad.URLPrincipal}/resources/imagenes/load.gif" />                            
+            </p:dialog>
+            <p:ajaxStatus onstart="dialogoM.show()" oncomplete="dialogoM.hide()" />
+            <h:panelGrid id="rec" style="font-size: 11px; width: 50px" columns="1" >
+                <h:panelGrid style="font-size: 11px" columns="8" id="pnl1" >
+                    <h:outputText value="" style="display:block; width: 125px"/>
+                    <h:outputLabel value="Cliente:" for="idcliente" style="display:block; width: 50px" />      
+                    <h:panelGrid style="font-size: 11px" columns="8" >
+                        <p:autoComplete  minQueryLength="2"  itemLabel="" size="25" id="idcliente" style="font-size: 11px"
+                                        value="#{servicios.nombreClienteB}" forceSelection="true" effect="fade"
+                                        completeMethod="#{servicios.completeClientes}"   >
+                           <p:ajax event="itemSelect" update="rec recuperaTabla" listener="#{servicios.cargaClienteOrden}"  />                                                        
+                        </p:autoComplete> 
+                        <h:outputText rendered="#{servicios.nombreClienteB ne null and servicios.nombreClienteB ne ''}" 
+                                      value="CI/RUC: #{servicios.clienteActual.codigocliente}"  id="datos" 
+                                      style="display:block; width: 120px; font-size: 10px" />
+                        <h:outputText rendered="#{servicios.nombreClienteB eq null or servicios.nombreClienteB eq ''}" 
+                                      value="" style="display:block; width: 40px" />
+                    </h:panelGrid>
+                    <h:outputLabel value="Estación:" for="idestacion" />
+                    <h:panelGrid style="font-size: 11px" columns="8" >
+                        <p:selectOneMenu id="idestacion" value="#{servicios.idEstacionB}" style="width: 150px; font-size: 11px;"  >
+                            <p:ajax update="recuperaTabla forma:idlaboratorio" listener="#{servicios.recuperaProformas()}" onerror="PF('msjerror').show()"   /> 
+                            <f:selectItem itemLabel="TODAS" itemValue="0" />
+                            <f:selectItems value="#{servicios.comboEstacion}"/>
+                        </p:selectOneMenu>
+                    </h:panelGrid>
+                    <h:outputLabel value="Laboratorio:" />                         
+                    <p:selectOneMenu id="idlaboratorio" value="#{servicios.idLaboratorioB}" style="width: 250px; font-size: 12px;">
+                        <p:ajax update="recuperaTabla" listener="#{servicios.recuperaProformas()}" onerror="PF('msjerror').show()"  />
+                        <f:selectItem itemLabel="Seleccionar" itemValue="0" />
+                        <f:selectItems value="#{servicios.comboLaboratorioB}"/>
+                    </p:selectOneMenu>                       
+                    <h:outputText value="" style="display:block; width: 15px"/>
+                    <h:outputText value="" style="display:block; width: 125px"/>
+
+                    <h:outputLabel value="Estado: " for="estado" style="font-size: 11px" />
+                    <p:selectOneMenu id="estado" value="#{servicios.estadoOrden}"    
+                                     style="width: 120px; font-size: 10px;" >
+                        <p:ajax update="recuperaTabla" listener="#{servicios.recuperaProformas()}" onerror="PF('msjerror').show()"   />
+                        <f:selectItems value="#{servicios.comboEstadosProformas}"/>
+                    </p:selectOneMenu>
+
+                    <h:outputLabel value="Desde:" for="fechaFin" style="font-size: 11px"   />
+                    <h:panelGrid style="font-size: 11px" columns="8" >
+                        <p:calendar locale="es" id="fechaInicio"  immediate="true" size="10"
+                                    pattern="yyyy-MM-dd" value="#{servicios.fechaini}" style="width:100%;font-size: 10px"  >
+                            <p:ajax event="dateSelect" listener="#{servicios.cambioFecha}" update="fechaFin recuperaTabla" />
+                        </p:calendar>
+                        <h:outputLabel value="hasta:" for="fechaFin" style="font-size: 11px"   />
+                        <p:calendar locale="es" id="fechaFin"  immediate="true" mindate="#{servicios.fechaini}" size="10"
+                                    pattern="yyyy-MM-dd" value="#{servicios.fechafin}" style="width:100%;font-size: 10px"  >
+                            <p:ajax event="dateSelect" listener="#{servicios.cambioFecha}" update="fechaFin recuperaTabla" />
+                        </p:calendar>  
+                    </h:panelGrid>   
+
+                    <h:outputLabel value="No. / Código:" style="font-size: 11px" rendered="true"  />
+                    <h:panelGrid style="font-size: 11px" columns="8" >
+                        <p:inputText id="secuecialcabecera" value="#{servicios.numeroOrden}" title="Secuencialcabecera" size="10" 
+                                    style="font-size: 11px" maxlength="10" rendered="true" > 
+                        </p:inputText>
+
+                        <h:outputText value="" style="display:block; width: 15px"/>
+                        <h:panelGrid style="font-size: 11px" columns="2"  >
+                            <p:commandButton icon="ui-icon-search" value="Buscar" update="recuperaTabla rec :growl" 
+                                             actionListener="#{servicios.recuperaProformas()}" />
+                            <p:commandButton icon="ui-icon-refresh" value="" action="#{servicios.limpiar}" ajax="false" title="Limpiar" style="width: 27px; height: 27px" />
+                        </h:panelGrid>
+                    </h:panelGrid>
+                </h:panelGrid>
+                <h:panelGrid style="font-size: 11px" columns="1" >
+                    <p:dataTable id="recuperaTabla" style="max-height: 400px;overflow: auto; font-size: 11px; max-width: 1050px; width: 1050px" 
+                                 paginatorPosition="bottom" paginator="true" rows="8"  value="#{servicios.ordenesTrabajo}" var="item" >                            
+                        <f:facet name="header">
+                            <h:outputLabel value="Listado de Proformas" style="color: white" /> 
+                            <h:outputText  value="fdfdfdfdfdf" style="width: 40px; color: #00aca2" />
+                            <p:commandButton icon="ui-icon-document" value="NUEVA" style="font-size: 15px; font-weight: bold"
+                                             action="#{servicios.nuevaOrden()}" ajax="false" />
+                        </f:facet> 
+                        <p:column >
+                            <f:facet name="header">
+                                <h:outputLabel value="Estación" style="font-size: 10px" />   
+                            </f:facet> 
+                            <h:outputText value="#{item.idlaboratorio.idestacion.nombreestacion}"  >
+                                <f:convertDateTime dateStyle="medium" />
+                            </h:outputText>                                                
+                        </p:column>
+                        <p:column >
+                            <f:facet name="header">
+                                <h:outputLabel value="No." style="font-size: 10px" />   
+                            </f:facet> 
+                            <h:outputText value="#{item.numeroorden}" />
+                        </p:column>
+                        <p:column >
+                            <f:facet name="header">
+                                <h:outputLabel value="Código" style="font-size: 10px" />   
+                            </f:facet> 
+                            <h:outputText value="#{item.codigo}" />
+                        </p:column>
+                        <p:column >
+                            <f:facet name="header">
+                                <h:outputLabel value="Cliente" style="font-size: 10px" />   
+                            </f:facet> 
+                            <h:outputText value="#{item.idcliente.razonsocialcliente}"  >
+                                <f:convertDateTime dateStyle="medium" />
+                            </h:outputText>                                                
+                        </p:column>
+                        <p:column >
+                            <f:facet name="header">
+                                <h:outputLabel value="CI/RUC" style="font-size: 10px" />   
+                            </f:facet> 
+                            <h:outputText value="#{item.idcliente.codigocliente}"  >
+                                <f:convertDateTime dateStyle="medium" />
+                            </h:outputText>                                                
+                        </p:column>
+                        <p:column >
+                            <f:facet name="header">
+                                <h:outputLabel value="Fecha de Creación" style="font-size: 10px" />   
+                            </f:facet> 
+                            <h:outputText value="#{item.fechacreacion}"  >
+                                <f:convertDateTime dateStyle="medium" />
+                            </h:outputText>                                                
+                        </p:column>
+                        <p:column >
+                            <f:facet name="header">
+                                <h:outputLabel value="Fecha de Pago" style="font-size: 10px" />   
+                            </f:facet> 
+                            <h:outputText value="#{item.fechapaga}"  >
+                                <f:convertDateTime dateStyle="medium" />
+                            </h:outputText>                                                
+                        </p:column>
+                        <p:column >
+                            <f:facet name="header">
+                                <h:outputLabel value="Total" style="font-size: 10px" />   
+                            </f:facet> 
+                            <h:outputText value="#{item.total}"  >
+                                <f:convertNumber minFractionDigits="2" maxFractionDigits="2" />
+                            </h:outputText>                                                
+                        </p:column>
+
+                        <p:column >
+                            <f:facet name="header">
+                                <h:outputText value="Estado Proforma" style="font-size: 10px" />   
+                            </f:facet>
+                            <h:outputText value="PENDIENTE" rendered="#{item.estadoproforma eq 'PEN'}" />
+                            <h:outputText value="PAGADA" rendered="#{item.estadoproforma eq 'PAG'}" />
+                        </p:column>
+                        <p:column >
+                            <f:facet name="header">
+                                <h:outputText value="Detalles" style="font-size: 10px" />   
+                            </f:facet>
+                            <p:commandButton id="editar" rendered="#{item.estadoproforma eq 'PEN'}"
+                                             action="#{servicios.showProforma()}" icon="ui-icon-pencil" title="Modificar" style="width: 18px; height: 18px" >
+                                <f:setPropertyActionListener value="#{item}" target="#{servicios.ordenActual}" />
+                            </p:commandButton>  
+
+                            <p:commandButton id="ver" rendered="#{item.estadoproforma ne 'PEN'}"
+                                             action="#{servicios.showProforma()}" icon="ui-icon-search" title="Ver Detalles" style="width: 18px; height: 18px" >
+                                <f:setPropertyActionListener value="#{item}" target="#{servicios.ordenActual}" />
+                            </p:commandButton>
+                        </p:column>
+                        <p:column >                                                
+                            <f:facet name="header">
+                                <h:outputText value="Pagar" style="font-size: 10px" />   
+                            </f:facet>
+                            <p:commandButton   icon="ui-icon-check" actionListener="#{servicios.cargarProf(item)}"
+                                    disabled="#{item.estadoproforma ne 'PEN' or !servicios.puedePagar}"   
+                                    title="Pagar" style="height: 22px; width: 22px"
+                                    update=":growl :formPagar:pnlpago" oncomplete="pagar.show()"   >
+                                <f:setPropertyActionListener value="#{item}" target="#{servicios.ordenActual}" />
+                            </p:commandButton>
+                        </p:column>
+                        <p:column >                                                
+                            <f:facet name="header">
+                                <h:outputText value="Eliminar" style="font-size: 10px" />   
+                            </f:facet>
+                            <p:commandButton id="eliminar" disabled="#{item.estadoproforma ne 'PEN' and servicios.puedeEliminar}"  style="width: 18px; height: 18px"
+                                        actionListener="#{servicios.eliminarOrden(item)}" icon="ui-icon-trash" 
+                                        onclick="return confirm('Está seguro que desea Eliminar?');" update="recuperaTabla :growl" title="Eliminar" />                                                  
+                        </p:column>
+                        <p:column headerText="Reporte con Fecha de Generación" >                                                
+                            <p:commandButton id="imprimir"  style="width: 18px; height: 18px"
+                                             actionListener="#{servicios.asignaImprimirProf1(item)}" 
+                                             oncomplete="window.open('#{servicios.urlRepOrdenProf}');" icon="ui-icon-print" title="Imprimir" />  
+                            
+                        </p:column>
+                        <p:column headerText="Reporte sin Fecha de Generación" >                                                  
+                            <p:commandButton id="imprimir2"  style="width: 18px; height: 18px"
+                                             actionListener="#{servicios.asignaImprimirProf2(item)}" 
+                                             oncomplete="window.open('#{servicios.urlRepOrdenProf}');" icon="ui-icon-print" title="Imprimir" />  
+                            
+                        </p:column>
+                    </p:dataTable>
+                </h:panelGrid>
+            </h:panelGrid>                        
+        </h:form>
+    </f:view>
+    </ui:define>
+</ui:composition>
+</body>
+</html>

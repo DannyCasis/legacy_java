@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+    <body>
+
+        <ui:composition template="./../../../template.xhtml">
+
+            <ui:define name="content">
+                <f:view>
+                    <h1><h:outputText value="Análisis"/></h1><br/>
+                    <h:form>
+                        <p:panelGrid columns="2">
+                            <f:facet name="header">
+                                <h:outputText value="Crear/Editar"/>        
+                            </f:facet>     
+                            <h:outputLabel value="Estación:*" for="idestacion" />
+                            <p:selectOneMenu id="idestacion" value="#{servicios.idestacion}"   >
+                                <p:ajax event="change" update="idlaboratorio" />
+                                <f:selectItem itemLabel="--Seleccionar--" itemValue="0"  /> 
+                                <f:selectItems  value="#{servicios.comboEstacion}" /> 
+                            </p:selectOneMenu >
+                            <h:outputLabel value="Laboratorio:" for="idlaboratorio" />
+                            <p:selectOneMenu id="idlaboratorio" value="#{servicios.analisisActual.idlaboratorio.idlaboratorio}"   >
+                                <f:selectItem itemLabel="--Seleccionar--"  /> 
+                                <f:selectItems  value="#{servicios.comboLaboratorio}" /> 
+                            </p:selectOneMenu>
+                            <h:outputLabel value="Tipo Análisis:" for="idtipoanalisis" />
+                            <p:selectOneMenu id="idtipoanalisis" value="#{servicios.analisisActual.idtipoanalisis.idtipoanalisis}" required="true" requiredMessage="Tipo requerido" >
+                                <f:selectItem itemLabel="--Seleccionar--"  /> 
+                                <f:selectItems  value="#{servicios.comboTipoanalisis}" /> 
+                            </p:selectOneMenu>
+                            
+                            
+                            
+                            <h:outputLabel value="Descripción Análisis:" for="descripcionanalisis" />
+                            <p:inputText id="descripcionanalisis" value="#{servicios.analisisActual.descripcionanalisis}" title="Descripcionanalisis" required="true" requiredMessage="Descripción requerida" />
+                            <h:outputLabel value="Método:" for="metodoanalisis" />
+                            <p:selectOneMenu id="metodoanalisis" value="#{servicios.analisisActual.idmetodo.idmetodo}" required="true" requiredMessage="Metodo requerido" >
+                             <f:selectItem itemLabel="--Seleccionar--"  /> 
+                             <f:selectItems  value="#{servicios.comboMetodo}" /> 
+                            </p:selectOneMenu>
+                            <h:outputLabel value="Método de Referencia:" for="metodoreferencialanalisis" />
+                            <p:selectOneMenu id="metodoreferencialanalisis" value="#{servicios.analisisActual.idmetodorefer.idmetodorefencia}" required="true" requiredMessage="Metodo Referencia requerido" >
+                             <f:selectItem itemLabel="--Seleccionar--"  /> 
+                             <f:selectItems  value="#{servicios.comboMetodoreferencia}" /> 
+                            </p:selectOneMenu>
+                            <h:outputLabel value="Unidad:" for="unidadanalisis" />
+                            <p:selectOneMenu id="unidadanalisis" value="#{servicios.analisisActual.idunidadanalisis.idunidadanilisis}" required="true" requiredMessage="Unidad requerida" >
+                             <f:selectItem itemLabel="--Seleccionar--"  /> 
+                             <f:selectItems  value="#{servicios.comboUnidadanalisis}" /> 
+                            </p:selectOneMenu>
+                            <h:outputLabel value="SubTotal:" for="subtotalanalisis" />
+                            <p:inputText id="subtotalanalisis" value="#{servicios.analisisActual.subtotalanalisis}" onkeydown="SoloNumeros(event)" title="Subtotalanalisis" required="true" requiredMessage="Subtotal requerido."/>
+                            <h:outputLabel value="Porcentaje Descuento:" for="descuentoporcentajeanalisis" />
+                            <p:inputText id="descuentoporcentajeanalisis" value="#{servicios.analisisActual.descuentoporcentajeanalisis}" onkeydown="SoloNumeros(event)" title="Descuentoporcentajeanalisis" />
+                            <h:outputLabel value="Empleado:" for="idempleado" />
+                            <p:selectOneMenu id="idempleado" value="#{servicios.analisisActual.idempleado}" required="true" requiredMessage="Empleado requerido" >
+                                 <f:selectItem itemLabel="--Seleccionar--"  /> 
+                                 <f:selectItems  value="#{produccion.comboEmpleado}" /> 
+                            </p:selectOneMenu>
+                            <h:outputLabel value="Lotes:" for="lotesanalisis" />
+                            <p:inputText id="lotesanalisis" value="#{servicios.analisisActual.lotesanalisis}" title="Lotesanalisis" />
+                            <h:outputLabel value="Desde:" for="desdeanalisis" />
+                            <p:calendar locale="es" id="desdeanalisis" pattern="yyyy/MM/dd" value="#{servicios.analisisActual.desdeanalisis}" showOn="button" />
+                            <h:outputLabel value="Hasta:" for="hastaanalisis" />
+                            <p:calendar locale="es" id="hastaanalisis" pattern="yyyy/MM/dd" value="#{servicios.analisisActual.hastaanalisis}" showOn="button"  />
+                            
+                            
+                              <h:outputLabel value="Estado:" for="estadoanalisis" />
+                            <p:selectOneMenu id="estadoanalisis" value="#{servicios.analisisActual.estadoanalisis}" required="true" requiredMessage="Estado requerido">
+                                <f:selectItem itemLabel="Activo" itemValue="AC" /> 
+                                <f:selectItem itemLabel="Inactivo" itemValue="IN" /> 
+                            </p:selectOneMenu > 
+                            <f:facet name="footer">
+                                <p:commandButton value="Guardar" icon="ui-icon-disk" action="#{servicios.guardarAnalisis()}" ajax="false" />
+                            </f:facet>
+                        </p:panelGrid>
+                    </h:form>
+                </f:view>
+
+            </ui:define>
+
+        </ui:composition>
+
+    </body>
+</html>

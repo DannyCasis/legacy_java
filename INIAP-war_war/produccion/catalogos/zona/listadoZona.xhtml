@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+    <body>
+
+        <ui:composition template="./../../../template.xhtml">
+
+            <ui:define name="content">
+                <f:view>
+                    <h1><h:outputText value="Listado de Zonas"/></h1><br/>
+                    <p:confirmDialog   message="Esta Seguro??" header="Confirmacion" widgetVar="dialogoConfirma" >
+                        <h:form>
+                            <p:commandButton value="Si" actionListener="#{ubicacion.eliminarZona()}" oncomplete="dialogoConfirma.hide()" update=":forma:tabla :growl" />
+                            <p:commandButton value="No" onclick="dialogoConfirma.hide();" type="button" />
+                        </h:form>
+                    </p:confirmDialog>
+                    <h:form id="forma">    
+                        <p:dataTable id="tabla" style="font-size: 12px" value="#{ubicacion.zonas}" var="item" rowKey="#{item.idzona}" selectionMode="single" selection="#{ubicacion.zonaActual}">
+                            <f:facet name="header">
+                                <p:commandButton icon="ui-icon-document" value="Nuevo" action="#{ubicacion.showNuevoZona()}" ajax="false" />
+                            </f:facet>
+                            <p:column sortBy="#{item.idzona}" filterMatchMode="contains" filterBy="#{item.descripcionzona}">
+                                <f:facet name="header">
+                                    <h:outputText value="Nombre"/>
+                                </f:facet>
+                                <h:outputText value="#{item.descripcionzona}"/>
+                            </p:column>
+                            <p:column styleClass="centro" >
+                                <f:facet name="header">
+                                    <h:outputText value="Estado"/>
+                                </f:facet>
+                                <h:outputText value="#{item.estadoS}"/>
+                            </p:column>
+                            <p:column styleClass="centro" style="font-size: 10px; width: 5px" >
+                                <f:facet name="header">
+                                    <h:outputText value="Modificar/Eliminar"/>
+                                </f:facet>
+                                <p:commandButton title="Modificar" icon="ui-icon-pencil" action="#{ubicacion.showDetallesZona()}" >
+                                    <f:setPropertyActionListener value="#{item}" target="#{ubicacion.zonaActual}" />
+                                </p:commandButton>    
+                                <p:commandButton title="Eliminar" icon="ui-icon-trash" onclick="dialogoConfirma.show();" >
+                                    <f:setPropertyActionListener value="#{item}" target="#{ubicacion.zonaActual}" />
+                                </p:commandButton>    
+                            </p:column>
+                        </p:dataTable>
+                        <p:contextMenu for="tabla">
+                            <p:menuitem icon="ui-icon-trash" onclick="dialogoConfirma.show();" value="Eliminar" />
+                            <p:menuitem icon="ui-icon-pencil" ajax="false" value="Modificar" action="#{ubicacion.showDetallesZona()}" />
+                        </p:contextMenu>                        
+                    </h:form>
+                </f:view>
+            </ui:define>
+
+        </ui:composition>
+
+    </body>
+</html>

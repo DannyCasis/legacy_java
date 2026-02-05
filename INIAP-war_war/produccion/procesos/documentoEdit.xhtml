@@ -1,0 +1,568 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"      
+      xmlns:h="http://xmlns.jcp.org/jsf/html"      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"      
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:f="http://java.sun.com/jsf/core" >
+
+    <body>
+        <SCRIPT LANGUAGE="JavaScript">
+<!--
+document.oncontextmenu = function(){return false}
+function EliminarPegar(e) {
+return !(e.keyCode===86 && e.ctrlKey)
+}
+//-->
+</SCRIPT>
+        
+<f:metadata>
+    <f:viewParam name="numMenu" value="#{servicios.numMenu}"/>
+</f:metadata>
+        <ui:composition template="./../../template2.xhtml">
+
+            <ui:define name="content">
+                <f:view>  
+<p:dialog modal="true"   widgetVar="dialogoM" resizable="false" closable="false" draggable="false">
+                        <p:graphicImage url="#{seguridad.URLPrincipal}/resources/imagenes/load.gif" />                            
+                    </p:dialog>
+                    <p:ajaxStatus onstart="dialogoM.show()" oncomplete="dialogoM.hide()" />
+                    <p:dialog modal="true" style="left: -6px" header="Ingreso de archivos  (Tamaño máximo: 512Kb)"   widgetVar="adjunto" id="adjunto1" resizable="false" closable="true" draggable="false"  >
+    <h:form enctype="multipart/form-data">
+
+                    <p:fileUpload fileUploadListener="#{servicios.handleFileUpload}" style="width: 496px; display: block"
+                                  mode="advanced" label="Escoger" invalidFileMessage="Tipo de archivo no válido" invalidSizeMessage="Archivo muy grande. Tamaño máximo: 512Kb" cancelLabel="Cancelar" uploadLabel="Subir" previewWidth="80"  dragDropSupport="false" 
+                                  update=":growl :formDocs:tablaarchivos" sizeLimit="512000" allowTypes="/(\.|\/)(jpe?g|pdf|png|gif|jpg)$/" oncomplete="adjunto.hide()" />  
+
+    </h:form>
+</p:dialog>                    
+<p:dialog modal="true"   visible="false" showEffect="slide" hideEffect="slide" resizable="false" 
+          closable="true" header="ADJUNTOS"  
+          id="adj1" widgetVar="adj" width="550px" height="375px" style="top: 50px; left: 250px; font-size: 10px; color: white; text-align: center" >
+    <h:form style="position: relative; top:30px; left: -5px" id="formDocs">
+        <p:commandButton value="Subir Imagen" icon="ui-icon-newwin" oncomplete="adjunto.show()" 
+                         style="font-size: 12px" rendered="true" >                                                                           
+        </p:commandButton>
+        <p:dataTable value="#{servicios.listadoArchivos()}" var="archivo" id="tablaarchivos" rowIndexVar="rowIndex"
+                    style="position: relative; top:30px;font-size: 10px; width: 495px; height: 200px" editable="true">
+            <f:facet name="header">
+               <h:outputText value="Listado de documentos Escaneados"/>
+            </f:facet>
+            <p:column headerText="Nombre Archivo">
+               #{archivo}
+           </p:column>
+           <p:column  >
+                <p:commandButton title="Descargar" ajax="false" 
+                                onclick="PrimeFaces.monitorDownload(start, stop);" icon="ui-icon-arrowthick-1-s">
+                   <p:fileDownload value="#{servicios.obtenerArchivo(rowIndex)}" />
+                </p:commandButton>
+           </p:column>
+           <p:column rendered="true" >
+               <p:commandLink styleClass="ui-icon ui-icon-trash" title="Eliminar" update="tablaarchivos"
+                              actionListener="#{servicios.eliminarDocVisor(archivo)}"  />
+           </p:column>
+       </p:dataTable>
+    </h:form>
+</p:dialog>      
+<p:confirmDialog   message="Esta Seguro??" header="Confirmacion" widgetVar="dialogoConfirma" >
+    <h:form>
+        <p:commandButton value="Si" actionListener="#{servicios.eliminarDetCab()}" 
+                         oncomplete="dialogoConfirma.hide()" update=":forma:tabla :growl :forma:pnlt :forma:factdet" />
+        <p:commandButton value="No" onclick="dialogoConfirma.hide();" type="button" />
+    </h:form>
+</p:confirmDialog>
+<p:dialog hideEffect="slide" showEffect="slide"   modal="true" widgetVar="agregar" 
+          closable="true" resizable="false" height="580" width="850" >
+    <h:form id="formaDet">
+        <p:panelGrid columns="1" id="det" style="font-size: 11px" >
+            <h:panelGrid columns="4" styleClass="noBordersTd" id="pb" >
+                
+                <h:outputLabel value="Proceso " for="idproyecto" style="font-size: 11px"  />
+                <p:selectOneMenu id="idproyecto" value="#{servicios.idProceso}" style="width: 200px; font-size: 11px;" >
+                    <!-- TODO: update below reference to list of available items-->
+                    <p:ajax listener="#{servicios.cambiaProceso()}"  update="pb tablak pb2" onerror="PF('msjerror').show()" />
+                    <f:selectItem itemLabel="--Seleccionar--" itemValue="0"  />
+                    <f:selectItems value="#{servicios.comboProcesos}"/>
+                </p:selectOneMenu>
+                <h:outputLabel value="Especie: " for="idespecie" style="font-size: 11px"  />
+                <p:selectOneMenu id="idespecie" value="#{servicios.idEspecie}"  style="width: 200px; font-size: 11px;">
+                    <p:ajax update="idvariedad tablak pb2" listener="#{servicios.cargarKardex()}" onerror="PF('msjerror').show()"  />
+                    <f:selectItem itemLabel="--Seleccionar--" itemValue="0"  />
+                    <f:selectItems value="#{servicios.comboEspecieXProyecto}"/>
+                </p:selectOneMenu>
+                <h:outputLabel value="Variedad: " for="idvariedad" style="font-size: 11px"  />
+                <p:selectOneMenu id="idvariedad" value="#{servicios.idVariedad}"  style="width: 200px; font-size: 11px;"  >
+                    <p:ajax update="tablak pb2" listener="#{servicios.cargarKardex()}" onerror="PF('msjerror').show()"  />
+                    <f:selectItem itemLabel="--Seleccionar--" itemValue="0"  />
+                    <f:selectItems value="#{servicios.getComboVariedadXEspecie(servicios.idEspecie)}"/>
+                </p:selectOneMenu>
+
+                <h:outputLabel value="Tipo: " style="font-size: 11px"  />
+                <p:selectOneMenu id="tipo" value="#{servicios.detalle}"  style="width: 200px; font-size: 11px;"  >
+                    <p:ajax update="tablak pb2" listener="#{servicios.cargarKardex()}" onerror="PF('msjerror').show()"  />
+                    <f:selectItem itemLabel="--Seleccionar--" itemValue=""  />
+                    <f:selectItems value="#{servicios.comboNombre}"/>
+                </p:selectOneMenu>
+                
+                
+                
+            </h:panelGrid>
+            <p:dataTable id="tablak" value="#{servicios.kardex1}" var="kk" paginator="true" rows="10" 
+                         rowKey="#{kk.idkardex}"  selection="#{servicios.kardexActual}" selectionMode="single" >
+                <p:ajax event="rowSelect" update=":formaDet:pb2" />  
+                <p:column headerText="Categoría" >
+                    <h:outputText value="#{kk.idcategoria.descripcioncategoria}" rendered="#{kk.proceso eq 'SEMILLAS'}" />
+                </p:column>
+                <p:column headerText="Especie">
+                    #{kk.idvariedad.idespecie.nombrevulgarespece}
+                </p:column>
+                <p:column headerText="Variedad">
+                    #{kk.idvariedad.descripcionvariedad}
+                </p:column>
+                <p:column headerText="Detalle">
+                    #{kk.detalle}
+                </p:column>
+                <p:column headerText="Unidad">
+                    #{kk.unidad}
+                </p:column>
+                <p:column headerText="Cant. Disponible">
+                    <h:outputText value="#{kk.saldo}">
+                        <f:convertNumber
+                                    binding="#{numberConverter}"
+                                    type="number"
+                                    maxIntegerDigits="10"
+                                    maxFractionDigits="2"
+                                    groupingUsed="false" />
+                    </h:outputText>
+                </p:column>
+                <p:column headerText="Precio">
+                    <h:outputText value="#{kk.costo}">
+                    </h:outputText>
+                </p:column>
+            </p:dataTable>         
+            <h:panelGrid columns="4" styleClass="noBordersTd" id="pb2" >
+                <p:panelGrid columns="2" rendered="#{servicios.kardexActual ne null}" id="gg" >
+                    <p:panelGrid columns="2">
+                        <h:outputText value="Cantidad:" />
+                        <p:inputText onfocus="limpia(this);EliminarPegar(this)"  id="cantidad" style="width: 100px;" value="#{servicios.cantidadDec}"
+                                     onkeypress="return validateFloatKeyPress(this, event, 7, 2);" >
+                            <p:ajax update="@this :growl" listener="#{servicios.verificarCantidadKardex()}"  onerror="PF('msjerror').show()" />
+                            <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+                        </p:inputText>
+                        <h:outputText value="Valor:" />
+                        <h:panelGrid columns="4" styleClass="noBordersTd" >
+                            <p:inputText onfocus="limpia(this);"  id="costo" style="width: 100px;" value="#{servicios.costoDet}"
+                                         onkeypress="return validateFloatKeyPress(this, event, 7, 2);"  >
+                                <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+                            </p:inputText>
+                            <h:outputText value="" style="width: 10px; display: block" />
+                            <h:outputText value="IVA (#{servicios.valorivaInst}%)" />
+                            <p:selectBooleanCheckbox value="#{servicios.tieneIva}"   />
+                        </h:panelGrid>
+                        <h:outputText value="" style="width: 30px; display: block" />
+                        <h:outputText id="rango" value="#{servicios.valorMaximoKardexLetras()}" />
+                    </p:panelGrid>
+                    <p:commandButton value="Agregar" icon="ui-icon-plus" actionListener="#{servicios.agregarDetalleProduccion()}"  
+                                     update=":forma:tabla :growl det :forma:factdet :forma:pnlt formaDet:tablak"  />
+                </p:panelGrid>
+             </h:panelGrid>
+        </p:panelGrid>
+    </h:form>
+</p:dialog>
+<h:form id="forma1" style="width: 110%"  >
+    <p:commandButton icon="ui-icon-document" value="NUEVO DOCUMENTO" style="font-size: 15px; font-weight: bold"
+                             action="#{servicios.nuevaFactura()}" ajax="false" />
+    <h:outputLabel value="" style="height:  20px; display: block" />
+    <h:panelGrid columns="1" id="pnlest" > 
+        <f:facet name="header">
+            
+            <h:outputLabel value="Estación:"  />
+            <p:selectOneMenu id="idestacion" value="#{servicios.idEstacion}" style="width: 250px; font-size: 11px;"
+                            disabled="#{servicios.cabeceradocumentoActual.idcabeceradocumento ne null}" >
+               <p:ajax update=":forma:pnlt :forma:pnl2 " listener="#{servicios.cargarPuntosEst}" onerror="PF('msjerror').show()"  />
+               <f:selectItem itemLabel="Seleccionar" itemValue="0" />
+               <f:selectItems value="#{servicios.comboEstacion}"/>
+            </p:selectOneMenu>
+        </f:facet>
+    </h:panelGrid> 
+ </h:form>
+ <h:form id="forma" style="width: 110%"  >  
+    <p:remoteCommand name="actualizatabla" update="forma:pnlt forma:pnl2" autoRun="true" 
+                     actionListener="#{servicios.cargarDetalles()}" />
+    <h:panelGrid columns="1" id="pnlt" >       
+        <h:panelGrid id="msj"  columns="1" rendered="#{servicios.usuariosri eq null  and servicios.idEstacion ne null and servicios.idEstacion ne 0}" >             
+            <h:outputText value="NO EXISTEN PERMISOS DE FACTURACIÓN PARA SU USUARIO" 
+                           rendered="#{servicios.usuariosri eq null}" style="font-size: 12px; font-weight: bold" />
+            <h:outputText value="DEBE SOLICITARLOS AL ADMINISTRADOR DEL SISTEMA." 
+                           rendered="#{servicios.usuariosri eq null}" style="font-size: 12px; font-weight: bold" />
+        </h:panelGrid>       
+
+        <p:panelGrid id="fact" rendered="#{servicios.cabeceradocumentoActual!=null and servicios.idEstacion ne null and servicios.idEstacion ne 0 and servicios.usuariosri ne null}" style="min-width: 800px;font-size: 11px" >
+            <p:row>
+                <p:column>
+                    <p:panelGrid style="text-align: left;width: 100%;" >
+                        
+                        <p:row >
+                            <p:column >
+                                <h:outputLabel value="Cliente:"  />
+                            </p:column>
+                            <p:column >
+                                <p:commandLink  title="Otro Cliente"
+                                                rendered="#{!servicios.tieneDets and servicios.nombreCliente ne null and servicios.nombreCliente ne '' 
+                                                            and servicios.cabeceradocumentoActual.estadopagocabecera ne 'PA' and servicios.cabeceradocumentoActual.estadocabecera ne 'AN'}"
+                                                   styleClass="ui-icon ui-icon-person"  actionListener="#{servicios.limpiarCliente}" update="fact,factdet"  />
+                                <p:panelGrid id="panel0" columns="12" styleClass="sinbordesCliente">
+                                    <p:focus context="panel0"/>
+                                    <p:autoComplete  minQueryLength="3"  itemLabel="" size="50" id="autoC" rendered="#{!servicios.tieneDets}"
+                                                     readonly="#{servicios.cabeceradocumentoActual.estadopagocabecera eq 'PA' or servicios.cabeceradocumentoActual.estadocabecera eq 'AN'}"
+                                                     value="#{servicios.nombreCliente}" forceSelection="true" effect="fade" 
+                                                     completeMethod="#{servicios.completeClientes}"   >
+                                        <p:ajax event="itemSelect" update="saldo :forma:fact factdet  :forma:pnl2" listener="#{servicios.verificaProyecto}" onerror="PF('msjerror').show()"   />                                                        
+                                    </p:autoComplete>            
+                                    <h:outputText value="#{servicios.nombreCliente}" rendered="#{servicios.tieneDets}" />
+                                    <h:outputText value="#{servicios.saldo}"  id="saldo" />     
+                                    <h:outputText rendered="#{servicios.nombreCliente ne null and servicios.nombreCliente ne ''}" value="CI/RUC: #{servicios.clienteActual.codigocliente}"  id="datos" />  
+
+                                </p:panelGrid>
+                            </p:column>
+                        </p:row>
+                        <p:row >
+                            <p:column >
+                                <h:outputLabel value="Tipo de Documento:" for="idtipodocumento"  />
+                            </p:column>
+                            <p:column >
+                                <p:selectOneMenu id="idtipodocumento" value="#{servicios.tipodoc}" 
+                                                 disabled="#{servicios.tieneDets eq true}" >
+                                    <p:ajax update="saldo :forma:fact factdet" listener="#{servicios.cargarTipoDocNuevaFact()}" onerror="PF('msjerror').show()" />        
+                                    <f:selectItem itemLabel="Factura" itemValue="1" />
+                                    <f:selectItem itemLabel="Proforma" itemValue="2" />
+                                    <f:selectItem itemLabel="Dar de baja" itemValue="300" />
+                                </p:selectOneMenu>
+
+                            </p:column>
+                        </p:row> 
+                        <c:if test="#{servicios.tipodoc eq 300}">
+                            <p:row >
+                            <p:column >
+                                <h:outputLabel value="Motivo:"  />
+                            </p:column>
+                            <p:column >
+                                <p:selectOneMenu id="motivo" value="#{servicios.motivoBaja}" style="width: 180px; font-size: 11px;"   >
+                                    <f:selectItems  value="#{servicios.comboMotivos}" /> 
+                                </p:selectOneMenu>
+                            </p:column>
+                        </p:row> 
+
+                        </c:if>
+                            <p:row>
+                                <p:column>
+                                    <h:outputLabel value="Factura No. :" rendered="#{servicios.tipodoc eq 1}" />
+                                    <h:outputLabel value="Proforma No. :"  rendered="#{servicios.tipodoc eq 2}" />
+                                    <h:outputLabel value="Documento No. :"  rendered="#{servicios.tipodoc eq 300}" />
+                                </p:column>
+                                <p:column >
+                                    <p:panelGrid  >
+                                        <p:row> 
+                                            <p:column style="border: none;padding: 0px;width: 30px;" rendered="#{servicios.tipodoc eq 1}"  >
+
+                                                <p:selectOneMenu id="serie" value="#{servicios.idpuntoemision}" rendered="#{servicios.tipodoc eq 1}"
+                                                                 disabled="#{servicios.tieneDets}">
+                                                    <p:ajax update="pnlt" listener="#{servicios.cargarPuntoEmision()}"  onerror="PF('msjerror').show()" />
+                                                    <f:selectItem itemLabel="--Seleccionar--" itemValue="0"  />  
+                                                    <f:selectItems  value="#{servicios.comboSeriesEstacion}" /> 
+                                                </p:selectOneMenu>
+                                            </p:column>
+                                            <p:column style="border: none;padding: 0px;">
+                                                <p:inputText id="secuecialcabecera" value="#{servicios.cabeceradocumentoActual.secuecialcabecera}" title="Secuecialcabecera" 
+                                                             onkeypress="return isNumberKey(this);" rendered="#{!servicios.tieneDets}"
+                                                        readonly="#{servicios.cabeceradocumentoActual.estadopagocabecera eq 'PA' or servicios.cabeceradocumentoActual.estadocabecera eq 'AN' or servicios.tieneDets or servicios.tipodoc eq 300}"  >
+                                                    <f:convertNumber type="number" integerOnly="true" pattern="###############" />
+                                                    <p:ajax update="@this :growl" listener="#{servicios.verificarsecuencial()}" onerror="PF('msjerror').show()"  />
+                                                </p:inputText>
+                                                <h:outputText rendered="#{servicios.tieneDets}" value="#{servicios.cabeceradocumentoActual.secuecialcabecera}" />
+                                            </p:column>
+                                            <p:column style="border: none;padding: 0px;">
+                                                <h:outputLabel value="" style="width: 20px; display: block" rendered="#{servicios.tipodoc eq 300}" />
+
+                                            </p:column>
+                                            <p:column style="border: none;padding: 0px;">
+
+                                                <h:outputLabel value="Número de Acta:"  rendered="#{servicios.tipodoc eq 300}" />
+                                                <p:inputText id="codigo" value="#{servicios.cabeceradocumentoActual.numerointerno}" title="Número Interno" rendered="#{servicios.tipodoc eq 300}" size="50" maxlength="400" >
+
+                                                </p:inputText>
+                                            </p:column>
+                                        </p:row>
+                                    </p:panelGrid> 
+                                </p:column>
+                            </p:row>
+                        <c:if test="#{servicios.tipodoc eq 1}">
+                            <p:row rendered="false">
+                                <p:column>
+                                    <h:outputLabel value="Autorizacion SRI:" for="autorizacioncabecera" />
+                                </p:column>
+                                <p:column>
+                                    <p:inputText id="autorizacioncabecera" readonly="true" value="#{servicios.cabeceradocumentoActual.autorizacioncabecera}" title="Autorizacioncabecera" />
+                                </p:column>
+                            </p:row>
+                        </c:if>
+                        <p:row>
+                            <p:column>
+                                <h:outputLabel value="Fecha Emisión:" for="fechaemisioncabecera" />
+                            </p:column>
+                            <p:column>
+                                <p:calendar locale="es" id="fechaemisioncabecera" pattern="yyyy/MM/dd" value="#{servicios.cabeceradocumentoActual.fechaemisioncabecera}" showOn="button" 
+                                            rendered="#{!servicios.tieneDets}" maxdate="#{servicios.hoy}"
+                                            readonlyInput="true" />
+                                <h:outputText value="#{servicios.cabeceradocumentoActual.fechaemisioncabecera}" 
+                                              rendered="#{servicios.tieneDets}" style="width: 250px;"  >
+                                    <f:convertDateTime pattern="yyyy/MM/dd" />
+                                </h:outputText>
+                                <h:outputLabel value="Observaciones" rendered="#{servicios.tieneDets}" style="color: white" />
+                                <h:outputLabel value="Observaciones:" />
+                                <p:inputTextarea id="obs" cols="60" rows="2" maxlength="200" readonly="#{servicios.cabeceradocumentoActual.estadopagocabecera eq 'PA' or servicios.cabeceradocumentoActual.estadocabecera eq 'AN'}"
+                                             value="#{servicios.cabeceradocumentoActual.observacion}"
+                                             onblur="this.value=this.value.toUpperCase();  "/>
+                            </p:column>
+                        </p:row>
+                        <c:if test="#{servicios.tipodoc eq 1}">
+                            <p:row>
+                                <p:column>
+                                    <h:outputLabel value="Forma de Pago:" for="idformapgo" />
+                                </p:column>
+                                <p:column>
+                                    <p:selectOneMenu id="idformapgo" value="#{servicios.idFormaPago}" disabled="#{servicios.cabeceradocumentoActual.estadopagocabecera eq 'PA'or servicios.cabeceradocumentoActual.estadocabecera eq 'AN'}" >
+                                        <f:selectItems value="#{servicios.comboFormaPago}"/>
+                                    </p:selectOneMenu>
+                                </p:column>
+                            </p:row>
+                        </c:if>
+                    </p:panelGrid>
+                </p:column>
+            </p:row>
+        </p:panelGrid>
+    </h:panelGrid>   
+    <h:panelGrid columns="1" id="pnl2" >
+        <p:panelGrid id="factdet" style="min-width: 800px; font-size: 11px" 
+                     rendered="#{servicios.idEstacion ne null and servicios.idEstacion ne 0 and servicios.usuariosri ne null}"  >
+        <p:row>
+            <p:column >
+                <p:dataTable id="tabla" value="#{servicios.detallesActuales}" var="item" rowIndexVar="rowIndex" style="min-width: 590px;" editable="true" >
+                    <f:facet name="header">
+                        <p:row>
+                            <p:column colspan="2">
+                                <p:commandButton value="Agregar Detalle" icon="ui-icon-plus" update=":formaDet:det" actionListener="#{servicios.agregarDet}"
+                                oncomplete="agregar.show();" 
+                                rendered="#{servicios.nombreCliente ne null and servicios.nombreCliente ne '' and servicios.cabeceradocumentoActual.estadopagocabecera ne 'PA'and servicios.cabeceradocumentoActual.estadocabecera ne 'AN'}" />
+                            </p:column>
+                        </p:row>
+                    </f:facet>
+                    
+                    <p:ajax event="rowEdit" listener="#{servicios.onRowEdit}" update=":forma:tabla" onerror="PF('msjerror').show()"  />
+                    <p:ajax event="rowEditCancel" listener="#{servicios.onRowCancel}"  />
+                    
+                    <p:column headerText="Categoria">
+                        <h:outputText value="#{semilla.findCategoriaById(item.idcategoria)}" rendered="#{item.proceso eq 'SEMILLAS'}" />
+                    </p:column>
+                    <p:column headerText="Especie">
+                        #{semilla.findEspecieById(item.idvariedad)}
+                    </p:column>
+                    <p:column headerText="Variedad">
+                        #{semilla.findVariedadById(item.idvariedad)}
+                    </p:column>
+                    <p:column headerText="Descripción">
+                        #{item.descripcion}
+                    </p:column>
+                    <p:column headerText="Unidad">
+                        #{item.idkardex.unidad}
+                    </p:column>
+                    <p:column headerText="Cantidad" rendered="#{item.kardex eq null or !item.kardex}" >
+                        
+                        <p:cellEditor>
+                            <f:facet name="output"><h:outputText value="#{item.cantidaddetallecabecera}" >
+                                <f:convertNumber maxFractionDigits="7" minFractionDigits="2" /></h:outputText></f:facet>
+                            <f:facet name="input">
+                                <p:inputText onfocus="limpia(this);"  value="#{item.cantidaddetallecabecera}" style="width:100%"
+                                             onkeypress="return validateFloatKeyPress(this, event, 7, 2);" >
+                                    <p:ajax event="change" listener="#{servicios.onChangeValorCantidad}" update=":forma:factdet :growl"
+                                             onerror="PF('msjerror').show()" />
+                                    <f:attribute name="row" value="#{rowIndex}"/>
+                                    <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+                                </p:inputText>
+                            </f:facet>
+                        </p:cellEditor>
+                        
+                    </p:column>
+                    <p:column headerText="Cantidad" rendered="#{item.kardex ne null and item.kardex}" >
+                        <h:outputText value="#{item.cantidaddetallecabecera}" />
+                    </p:column>
+                    <p:column headerText="Valor Unitario" >
+                       
+                        
+                        <p:cellEditor>
+                            <f:facet name="output">
+                                <h:outputText value="#{item.valorunitariodetallecabecera}" >
+                                    <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+                                </h:outputText>
+                            </f:facet>
+                            <f:facet name="input">
+                                <p:inputText onfocus="limpia(this);"  value="#{item.valorunitariodetallecabecera}" style="width:100%"
+                                             onkeypress="return validateFloatKeyPress(this, event, 7, 2);" >
+                                    <p:ajax event="change" listener="#{servicios.onChangeValor}" update="tabla" onerror="PF('msjerror').show()"  />
+                                    <f:attribute name="row" value="#{rowIndex}"/>
+                                    <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+                                </p:inputText>
+                            </f:facet>
+                        </p:cellEditor>
+                    </p:column>
+                    <p:column headerText="SubTotal" >
+                        <h:outputText value="#{item.valortotaldetallecabecera}" id="subtot" >
+                            <f:convertNumber maxFractionDigits="2" minFractionDigits="2" />
+                        </h:outputText>
+                    </p:column>
+                    <p:column headerText="Valor IVA" style="text-align: right" >
+                        <h:outputText value="#{item.basegravadadetallecabecera}" id="ivadet">
+                            <f:convertNumber maxFractionDigits="2" minFractionDigits="2" />
+                        </h:outputText>
+                    </p:column>
+                    <p:column headerText="%IVA" style="text-align: right" >
+                        <h:outputText value="#{item.porcentaje}%" />
+                    </p:column>
+                    <p:column headerText="Total" >
+                        <h:outputText value="#{item.basegravadadetallecabecera.add(item.valortotaldetallecabecera)}" id="totalDet" > 
+                            <f:convertNumber maxFractionDigits="2" minFractionDigits="2" />
+                        </h:outputText>
+                    </p:column>
+                    <p:column headerText="Editar" width="4%" >
+                        <p:rowEditor rendered="#{item.idkardex ne null and item.idcabeceradocumento.estadopagocabecera ne 'PA'and item.idcabeceradocumento.estadocabecera ne 'AN'}"  />
+                    </p:column>
+                    <p:column style="width:4%" rendered="true" headerText="Eliminar" >  
+                        <p:commandButton title="Eliminar" icon="ui-icon-trash" onclick="dialogoConfirma.show();" 
+                                         rendered="#{item.idkardex ne null and item.idcabeceradocumento.estadopagocabecera ne 'PA'and item.idcabeceradocumento.estadocabecera ne 'AN'}" >
+                            <f:setPropertyActionListener value="#{item}" target="#{servicios.detallecabeceraActual}" />
+                        </p:commandButton>
+                    </p:column>   
+                    <f:facet name="footer">
+                        <p:panelGrid >
+                            <p:row>
+                                <p:column style="text-align: left;">
+                                    <h:outputText value="Subtotal IVA:" />                                                                
+                                </p:column>
+                                <p:column style="text-align: right">
+                                    <h:outputText id="totalbasegravadacabecera" style="text-align: right;" value="#{servicios.cabeceradocumentoActual.totalbasegravadacabecera}" >
+                                        <f:convertNumber maxFractionDigits="2" minFractionDigits="2" />
+                                    </h:outputText>                                                                
+                                </p:column>
+                            </p:row>                                                                                                                
+                            <p:row>
+                                <p:column style="text-align: left;">
+                                    <h:outputText value="Subtotal 0% IVA:" />                                                                
+                                </p:column>
+                                <p:column style="text-align: right">
+                                    <h:outputText id="totalbasecerocabecera" style="text-align: right;" value="#{servicios.cabeceradocumentoActual.totalbasecerocabecera}" >
+                                        <f:convertNumber maxFractionDigits="2" minFractionDigits="2" />
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>                                                                                                                
+                            <p:row>
+                                <p:column style="text-align: left;">
+                                    <h:outputText value="IVA:" />                                                                
+                                </p:column>
+                                <p:column style="text-align: right">
+                                    <h:outputText id="totalivacabecera" style="text-align: right;" value="#{servicios.cabeceradocumentoActual.totalivacabecera}">
+                                        <f:convertNumber maxFractionDigits="2" minFractionDigits="2" />
+                                    </h:outputText>
+                                </p:column>
+                            </p:row> 
+                            <p:row>
+                                <p:column style="text-align: left;">
+                                    <h:outputText value="Subtotal (Sin Dcto):" rendered="#{servicios.tipodoc ne 300}" />     
+                                    <h:outputText value="Subtotal:" rendered="#{servicios.tipodoc eq 300}" />     
+                                </p:column>
+                                <p:column style="text-align: right">
+                                    <h:outputText id="subtotalcabecera" style="text-align: right;"  value="#{servicios.cabeceradocumentoActual.subtotalcabecera}">
+                                        <f:convertNumber  maxFractionDigits="2" minFractionDigits="2" />
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>                                                                                                                   
+                            <c:if test="#{servicios.tipodoc ne 300}">
+                                <p:row>
+                                    <p:column style="text-align: left;">
+                                        <h:outputText value="Descuento:" />                                                                
+                                    </p:column>
+                                    <p:column style="text-align: right">
+                                        
+                                        <p:outputPanel>
+                                            <p:spinner id="ajaxSpinner" value="#{servicios.dsctoSpin}" stepFactor="0.01" size="6" maxlength="6"
+                                                       min="0.00" max="100.00">
+                                                <p:ajax update="tabla" process="@this" />
+                                            </p:spinner>
+                                            <p:inputText onfocus="limpia(this);"  id="ajaxSpinnerValue" style="width: 60px;text-align: right;" value="#{servicios.dscto}" 
+                                                    onkeypress="return validateFloatKeyPress(this, event, 7, 2);"    title="Descuentocabecera" readonly="#{servicios.cabeceradocumentoActual.estadopagocabecera eq 'PA'or servicios.cabeceradocumentoActual.estadocabecera eq 'AN'}" >
+                                               <p:ajax event="blur" update="tabla"  />
+                                               <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+                                           </p:inputText>
+                                        </p:outputPanel>
+                                    </p:column>
+                                </p:row>                                                                                                                
+                            </c:if>                                                                                                            
+                            <p:row>
+                                <p:column style="text-align: left;">
+                                    <h:outputText value="Total:" />                                                                
+                                </p:column>
+                                <p:column style="text-align: right">
+                                    <h:outputText id="totalcabecera" style="text-align: right;" value="#{servicios.cabeceradocumentoActual.totalcabecera}">
+                                        <f:convertNumber maxFractionDigits="2" minFractionDigits="2" />
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>                                                                                                                
+                        </p:panelGrid>
+                    </f:facet>
+                </p:dataTable>
+            </p:column>
+        </p:row>
+        <f:facet name="footer">
+            <p:row>
+                <p:column style="display:block; text-align:center">
+                    <p:commandButton value="Guardar" icon="ui-icon-disk" 
+                        rendered="#{servicios.nombreCliente ne null and servicios.nombreCliente ne '' and servicios.cabeceradocumentoActual.estadopagocabecera ne 'PA'and servicios.cabeceradocumentoActual.estadocabecera ne 'AN' and servicios.detallesActuales ne null}"
+                        action="#{servicios.guardarDocumento()}" update=":growl fact factdet"  />
+                    <p:commandButton value="Imprimir Proforma" icon="ui-icon-print" rendered="#{servicios.detallesActuales.size() > 0 and servicios.cabeceradocumentoActual.idtipofactura.idtipofactura eq 2}"
+                        onclick="#{servicios.cargarReporteProforma()}"
+                        oncomplete="window.open('#{servicios.reporte}','Reporte','width=1000,height=500,top=50,left=50,scrollbars=yes,toolbar=no,location=no,resizable=no'); return false;"/>
+                    <p:commandButton value="Imprimir Factura" icon="ui-icon-print" rendered="#{servicios.detallesActuales.size() > 0 and servicios.cabeceradocumentoActual.idtipofactura.idtipofactura eq 1}"
+                        onclick="#{servicios.cargarReporteFactura()}"
+                        oncomplete="window.open('#{servicios.reporte}','Reporte','width=1000,height=500,top=50,left=50,scrollbars=yes,toolbar=no,location=no,resizable=no'); return false;"/>
+                    <p:commandButton value="Imprimir Documento" icon="ui-icon-print" rendered="#{servicios.detallesActuales.size() > 0 and servicios.cabeceradocumentoActual.idtipofactura.idtipofactura eq 300}"
+                                     onclick="#{servicios.cargarReporteBajaDeStock()}"
+                                     oncomplete="window.open('#{servicios.reporte}','Reporte','width=1000,height=500,top=50,left=50,scrollbars=yes,toolbar=no,location=no,resizable=no'); return false;"/>
+                    <p:commandButton value="Adjuntos" icon="ui-icon-folder-open" rendered="#{servicios.detallesActuales.size() > 0 and servicios.tipodoc eq 300}"
+                                     onclick="adj.show()"  />
+                    <p:commandButton value="Cancelar" icon="ui-icon-cancel" action="#{servicios.cancelarFact()}" />
+                </p:column>
+            </p:row>
+        </f:facet>
+    </p:panelGrid>
+    </h:panelGrid>
+</h:form>
+<script type="text/javascript">
+function limpia(elemento)
+{
+    if(elemento.value === 0) {
+        elemento.value = "";
+    }
+    if(elemento.value === 0.00) {
+        elemento.value = "";
+    }
+    if(elemento.value === 0,00) {
+        elemento.value = "";
+    }
+}
+</script>
+                </f:view>
+            </ui:define>
+        </ui:composition>
+
+    </body>
+</html>

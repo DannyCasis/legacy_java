@@ -1,0 +1,330 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+<body>
+<ui:composition template="./../../template2.xhtml">
+    <ui:define name="content">
+    <p:confirmDialog   message="Esta Seguro??" header="Confirmacion" widgetVar="dialogoConfirma" >
+        <h:form>
+            <p:commandButton value="Si" actionListener="#{servicios.eliminarDetOrdentrabajo()}" 
+                             oncomplete="dialogoConfirma.hide()" update=":growl :forma:pnl2" />
+            <p:commandButton value="No" onclick="dialogoConfirma.hide();" type="button" />
+        </h:form>
+    </p:confirmDialog>
+    <p:dialog hideEffect="slide" showEffect="slide"   modal="true" widgetVar="agregar" 
+          closable="true" resizable="false" height="180" width="550" >
+        <h:form id="formaDet">
+            <p:panelGrid columns="1" id="det" style="font-size: 11px" >
+                <h:panelGrid columns="2" styleClass="noBordersTd" id="pb" >
+                    <h:outputLabel value="Tipo de Análisis:" for="cat" />
+                    <p:selectOneMenu id="cat" value="#{servicios.idcategoria}" required="false" requiredMessage="Ingrese Estación" >
+                        <p:ajax update="formaDet:tipos4"  onerror="PF('msjerror').show()"  />
+                        <f:selectItem itemLabel="--Seleccionar--" itemValue="0"  /> 
+                        <f:selectItems  value="#{servicios.comboCategorias}" /> 
+                    </p:selectOneMenu > 
+                    <h:outputLabel value="Sub Tipo:"  />
+                    <p:selectCheckboxMenu value="#{servicios.tiposAnalisisSel}" label="Sub Tipos de Análisis" style="width:250px"
+                                          id="tipos4"     filter="true" filterMatchMode="contains" panelStyle="width:250px" >
+                        <f:ajax event="change" listener="#{servicios.selectTipo()}" />
+                        <f:selectItems value="#{servicios.tiposAnalisisMap}" var="tipo" itemLabel="#{tipo.label}" itemValue="#{tipo.value}" />
+                    </p:selectCheckboxMenu>
+                </h:panelGrid> 
+                <f:facet name="footer">
+                    <h:panelGroup style="display:block; text-align:center">
+                        <p:commandButton value="Guardar" icon="ui-icon-disk" actionListener="#{servicios.agregarDetalleOrden()}"  
+                                 update=":growl :forma:pnl2"   />
+                        <p:commandButton icon="ui-icon-close" value="Cerrar" onclick="agregar.hide();" />
+                    </h:panelGroup>
+                </f:facet>
+                
+            </p:panelGrid>
+        </h:form>
+    </p:dialog>
+    <p:dialog modal="true" id="varSel"   widgetVar="recursos" resizable="false" 
+              header="Recursos - #{servicios.detalleOrdentrabajoActual.idtipoanalisis.nombre}" 
+                  closable="true" draggable="true" width="730px" height="400px" style="overflow-y: hidden; display: block" >
+        <h:form id="form3" style="overflow-y: hidden; display: block; width:100%" >
+            <p:dataTable id="tablarec" value="#{servicios.listadoRecursosDet}" var="recurso"   rowIndexVar="rowIndex" 
+                    style="position: relative; top:30px;font-size: 11px; width: 620px; height: 250px; display: block;overflow-y: auto; " 
+                    editable="true" scrollHeight="200px" >
+                <f:facet name="header">
+                    <h:outputText value="Listado de Recursos- #{servicios.detalleOrdentrabajoActual.idtipoanalisis.nombre}"/>        
+                </f:facet> 
+                <p:ajax event="rowEdit" listener="#{servicios.onRecursoDetEdit}" update="tablarec :growl" />
+                <p:ajax event="rowEditCancel" listener="#{servicios.onRecursoDetCancel}"  />
+                <p:column headerText="Recurso" style="width: 60%" >
+                    <h:outputText value="#{recurso.idrecursotipoanalisis.idrecurso.nombre}" />
+                </p:column>
+                <p:column headerText="Cantidad Inicial" style="width: 12%; text-align: right" >
+                    <h:outputText value="#{recurso.idrecursotipoanalisis.cantidad}" />
+                </p:column>
+                <p:column headerText="Cantidad" style="width: 15%; text-align: right" >
+                    <p:cellEditor rendered="#{recurso.idrecursotipoanalisis.cambiacantidad}">
+                        <f:facet name="output"><h:outputText value="#{recurso.cantidad}" /></f:facet>
+                        <f:facet name="input">
+                            <p:inputText onfocus="limpia(this);" value="#{recurso.cantidad}" style="width:50%"
+                                         onkeypress="return isNumberKey(this);" >
+                            </p:inputText>
+                        </f:facet>
+                    </p:cellEditor>
+                    <h:outputText value="#{recurso.cantidad}"
+                                  rendered="#{!recurso.idrecursotipoanalisis.cambiacantidad}" />
+                </p:column>
+                
+                <p:column headerText="Editable" style="width: 7%; text-align: center" >
+                    <h:outputText value="SI" rendered="#{recurso.idrecursotipoanalisis.cambiacantidad}" />
+                    <h:outputText value="NO" rendered="#{!recurso.idrecursotipoanalisis.cambiacantidad}" />
+                </p:column>
+                
+                <p:column headerText="Editar" style="width: 6%; text-align: center" >
+                    <p:rowEditor rendered="#{recurso.idrecursotipoanalisis.cambiacantidad}" />
+                </p:column>
+                <f:facet name="footer">
+                    <h:panelGroup style="display:block; text-align:center">
+                        <p:commandButton value="CERRAR" onclick="recursos.hide()" />
+                    </h:panelGroup>
+                </f:facet>
+            </p:dataTable>
+        </h:form>
+    </p:dialog>  
+    <p:dialog modal="true"   widgetVar="dialogoM" resizable="false" closable="false" draggable="false" >
+        <p:graphicImage url="#{seguridad.URLPrincipal}/resources/imagenes/load.gif" />                            
+    </p:dialog>
+        <p:ajaxStatus onstart="dialogoM.show()" oncomplete="dialogoM.hide()"  />
+        <h:form id="forma" style="width: 112%"  >  
+            <p:panelGrid columns="1" styleClass="noBordersTd noBordersTr" style="width: 100%; " id="pnlOT" >
+                <f:facet name="header">
+                    <h:panelGroup style="display:block; text-align:center">
+                        <h:outputLabel value="ORDEN DE TRABAJO"  />
+                    </h:panelGroup>
+                </f:facet>
+                <h:panelGrid columns="2" id="pnlest" style="min-width: 800px;font-size: 12px; font-size: 11px" > 
+                    <h:outputLabel value="Estación:*" style="font-size: 13px" />
+                    <h:panelGrid columns="12" style="height: 28px; display: block" >
+                        <h:outputText value="#{servicios.ordenActual.idlaboratorio.idestacion.nombreestacion}" 
+                                      style="width: 220px; display: block; font-size: 13px" />
+                        <h:outputLabel value="Laboratorio:*" style="font-size: 13px" />
+                        <h:outputText value="#{servicios.ordenActual.idlaboratorio.nombrelaboratorio}" 
+                                      style="width: 280px; display: block; font-size: 13px" />
+                        <h:outputLabel value="Código Proforma:" style="font-size: 13px" />
+                        <h:outputText value="#{servicios.ordenActual.codigo}" id="codigo" style="font-weight: bold; font-size: 13px"   />                        
+                    </h:panelGrid> 
+                    <h:outputLabel value="Cliente:*"  />
+                    <h:panelGrid columns="2" style="height: 28px; display: block" >
+                        <p:commandLink  title="Otro Cliente" rendered="false"
+                                               styleClass="ui-icon ui-icon-person"  actionListener="#{servicios.limpiarClienteOrden}" update="forma:pnlest"  />
+                        <p:panelGrid id="panel0" columns="12" styleClass="sinbordesCliente">
+                            
+                            <p:autoComplete  minQueryLength="3"  itemLabel="" size="50" id="autoC" 
+                                             readonly="#{servicios.ordenActual.estadoorden ne 'PEN'}"
+                                             value="#{servicios.nombreCliente}" forceSelection="true" effect="fade" 
+                                             completeMethod="#{servicios.completeClientes}"   >
+                                <p:ajax event="itemSelect" update="forma:pnlest forma:pnl2" listener="#{servicios.verificaCliente}"  />                                                        
+                            </p:autoComplete>            
+
+                            <h:outputText rendered="#{servicios.nombreCliente ne null and servicios.nombreCliente ne ''}" value="CI/RUC: #{servicios.clienteActual.codigocliente}"  id="datos" />  
+
+                        </p:panelGrid>
+                    </h:panelGrid>
+                    <h:outputLabel value="Fecha Inicio:" />
+                    <h:panelGrid columns="8" id="pnlFechas" style="height: 30px; display: block" >
+                        <h:outputText value="#{servicios.ordenActual.fechainicio}"  style="width: 150px; display: block"
+                                      rendered="#{servicios.ordenActual.estadoorden ne 'PEN'}" >
+                            <f:convertDateTime pattern="yyyy/MM/dd" />
+                        </h:outputText>
+                        <h:outputLabel value="Fecha Fin:"  style="width: 105px; display: block"  />
+                        <h:outputText value="#{servicios.ordenActual.fechafin}" 
+                                      rendered="#{servicios.ordenActual.estadoorden ne 'PEN'}" >
+                            <f:convertDateTime pattern="yyyy/MM/dd" />
+                        </h:outputText>
+                        <h:outputLabel value="Observaciones Proforma:" style="width: 105px; display: block"  />
+                        <h:outputText value="#{servicios.ordenActual.observaciones}" />
+                    </h:panelGrid>
+                    <h:outputLabel value="Factura No: " style="width: 105px; display: block"  />
+                    <h:panelGrid columns="8"    >
+                        <h:outputText value="#{servicios.ordenActual.numfactura}"  style="width: 150px; display: block" rendered="false" />
+                        
+                        <p:inputText id="numfactura" value="#{servicios.ordenActual.numfactura}" title="codigo" 
+                                     onblur="this.value=this.value.toUpperCase(); " style="vertical-align: top;"
+                                     size="24"  >
+                        </p:inputText>
+                        
+                        <h:outputLabel value="Fecha de Factura: " style="width: 105px; display: block"  />
+                        <h:outputText value="#{servicios.ordenActual.fechafactura}" rendered="false">
+                            <f:convertDateTime pattern="yyyy/MM/dd" />
+                        </h:outputText>
+                        
+                        <p:calendar locale="es" id="fechainicio" pattern="yyyy/MM/dd" 
+                                    value="#{servicios.ordenActual.fechafactura}" showOn="button"  
+                                     readonlyInput="true" >
+                            <p:ajax event="dateSelect" listener="#{servicios.cambioFecha}" update="forma:pnlFechas" />
+                        </p:calendar>
+                        
+                    </h:panelGrid>
+                    <h:outputLabel value="Observaciones al Finalizar:"   />
+                    <h:panelGrid columns="8"   >
+                        <h:outputText value="#{servicios.ordenActual.obsordenfin}" />
+                    </h:panelGrid>
+                </h:panelGrid>
+                <p:panelGrid columns="1" id="pnl2" style="font-size: 11px; border-color: gray; border: #00aca2; border-width: 2px" >
+                    <h:panelGrid columns="12"   id="pb" 
+                                 style="position: relative;top: -5px; border-color: gray; border: #00aca2; border-width: 2px"
+                            rendered="#{servicios.nombreCliente ne null and servicios.nombreCliente ne '' and servicios.ordenActual.estadoorden eq 'PEN'}">
+                        <h:outputLabel value="Tipo de Análisis:" for="cat" />
+                        <p:selectOneMenu id="cat" value="#{servicios.idcategoria}"  >
+                            <p:ajax update="tipos" onerror="PF('msjerror').show()"   />
+                            <f:selectItem itemLabel="--Seleccionar--" itemValue="0"  /> 
+                            <f:selectItems  value="#{servicios.comboCategorias}" /> 
+                        </p:selectOneMenu > 
+                        <h:outputLabel value="Sub Tipo:"  />
+                        <p:selectOneMenu id="tipos" value="#{servicios.idtipoanalisis}" >
+                            <p:ajax event="change" listener="#{servicios.selectTipo()}" onerror="PF('msjerror').show()"  />
+                            <f:selectItem itemLabel="--Seleccionar--" itemValue="0"  /> 
+                            <f:selectItems  value="#{servicios.tiposAnalisisMap}" /> 
+                        </p:selectOneMenu > 
+                        <h:outputLabel value="Método:"  />
+                        <p:selectOneMenu id="idmetodo" value="#{servicios.idmetodo}" >
+                            <f:selectItem itemLabel="--Seleccionar--" itemValue="0"  /> 
+                            <f:selectItems  value="#{servicios.comboMetodo}" /> 
+                        </p:selectOneMenu >
+                        <h:outputLabel value="Método Refencial:"  />
+                        <p:selectOneMenu id="idmetodorefencia" value="#{servicios.idmetodorefencia}" >
+                            <f:selectItem itemLabel="--Seleccionar--" itemValue="0"  /> 
+                            <f:selectItems  value="#{servicios.comboMetodoreferencia}" /> 
+                        </p:selectOneMenu >
+                        
+                        <p:commandButton value="Agregar" icon="ui-icon-plus" update="pnl2 :growl" 
+                                         actionListener="#{servicios.agregarDetalleOrdenTrabajo()}" ajax="false"   />
+                        
+                    </h:panelGrid>
+                    <p:dataTable id="tabla" value="#{servicios.detallesOrdenActuales}" var="item" rowIndexVar="rowIndex" 
+                                 style="width: 100%; font-size: 10px;position: relative;top:5px" editable="true"
+                                 scrollable="true" scrollHeight="400px">
+                        <f:facet name="header">
+                            <h:outputText value="Detalles" style="font-size: 12px" />  
+                        </f:facet>
+                        <p:ajax event="rowEdit" listener="#{servicios.onRowDetOrdenEdit}" update=":forma:tabla"  />
+                        <p:ajax event="rowEditCancel" listener="#{servicios.onRowDetOrdenCancel}"  />
+                        <p:column style="width:6%;text-align: center"  >  
+                            <f:facet name="header">
+                                <h:outputText value="Recursos" style="font-size: 9px" />  
+                            </f:facet>
+                            <p:commandButton   icon="ui-icon-search" actionListener="#{servicios.cargarRecDet(item)}"
+                                    rendered="#{servicios.ordenActual ne null and servicios.ordenActual.idordentrabajolab ne null and servicios.ordenActual.estadoorden ne 'FIN'}"      
+                                    title="VER RECURSOS" style="height: 22px; width: 22px"
+                                    update=":growl :form3:tablarec" oncomplete="recursos.show()"   >
+                                <f:setPropertyActionListener value="#{item}" target="#{servicios.detalleOrdentrabajoActual}" />
+                            </p:commandButton>
+                        </p:column> 
+                        <p:column headerText="Tipo de Análisis" style="width:14%;text-align: left"  >
+                            <h:outputText value="#{item.idtipoanalisis.idcategorialab.nombre}" />
+                        </p:column>
+                        <p:column headerText="Sub Tipo" style="width:14%;text-align: left" >
+                            <h:outputText value="#{item.idtipoanalisis.nombre}" />
+                        </p:column>
+                        <p:column headerText="Cantidad"  style="width:8%;text-align: right" >
+                            <p:cellEditor>
+                                <f:facet name="output"><h:outputText value="#{item.cantidaddetalle}" >
+                                    <f:convertNumber maxFractionDigits="7" minFractionDigits="0" /></h:outputText></f:facet>
+                                <f:facet name="input">
+                                    <p:inputText onfocus="limpia(this);"  value="#{item.cantidaddetalle}" style="width:100%"
+                                                 onkeypress="return validateFloatKeyPress(this, event, 7, 2);" >
+                                        <f:convertNumber maxFractionDigits="7" minFractionDigits="0" />
+                                    </p:inputText>
+                                </f:facet>
+                            </p:cellEditor>
+
+                        </p:column>
+                        <p:column headerText="Valor Unitario" style="width:12%;text-align: right"  >
+
+                            <p:cellEditor rendered="#{item.idtipoanalisis.modificaprecio}">
+                                <f:facet name="output"><h:outputText value="#{item.valorunitario}" >
+                                    <f:convertNumber maxFractionDigits="7" minFractionDigits="2" /></h:outputText></f:facet>
+                                <f:facet name="input">
+                                    <p:inputText onfocus="limpia(this);"  value="#{item.valorunitario}" style="width:100%"
+                                                 onkeypress="return validateFloatKeyPress(this, event, 7, 2);" >
+                                        <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+                                    </p:inputText>
+                                </f:facet>
+                            </p:cellEditor>
+                            <h:outputText value="#{item.valorunitario}" rendered="#{!item.idtipoanalisis.modificaprecio}" />
+                        </p:column>
+                        <p:column headerText="Valor Total"  style="width:12%;text-align: right"   >
+                            <h:outputText value="#{item.valortotal}" >
+                                <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+                            </h:outputText>
+                        </p:column>
+
+                        <p:column headerText="Método" style="width:12%;text-align: left"  >
+                            <h:outputText value="#{item.idmetodo.descripcionmetodo}" />
+                        </p:column>
+                        <p:column headerText="Método Referencial" style="width:12%;text-align: left"  >
+                            <h:outputText value="#{item.idmetodorefencia.descripcionmetodoref}" />
+                        </p:column>
+
+                        <f:facet name="footer">
+                            <p:panelGrid >
+                                <p:row>
+                                    <p:column style="width:53%;text-align: right">
+                                        <h:outputText value="SubTotal:" />                                                                
+                                    </p:column>
+                                    <p:column style="width:12%;text-align: right">
+                                        <h:outputText id="subtotal" style="text-align: right;" value="#{servicios.ordenActual.subtotal}">
+                                            <f:convertNumber maxFractionDigits="2" minFractionDigits="2" />
+                                        </h:outputText>
+                                    </p:column>
+                                    <p:column style="width:35%;text-align: right">
+
+                                    </p:column>
+                                </p:row>    
+                                <p:row>
+                                    <p:column style="width:53%;text-align: right">
+                                        <h:outputText value="IVA (#{servicios.valorivaInst}%)" />                                                           
+                                    </p:column>
+                                    <p:column style="width:12%;text-align: right">
+                                        <h:outputText id="iva" style="text-align: right;" value="#{servicios.ordenActual.iva}">
+                                            <f:convertNumber maxFractionDigits="2" minFractionDigits="2" />
+                                        </h:outputText>
+                                    </p:column>
+                                    <p:column style="width:35%;text-align: right">
+
+                                    </p:column>
+                                </p:row>          
+                                <p:row>
+                                    <p:column style="width:53%;text-align: right">
+                                        <h:outputText value="Total:" />                                                                
+                                    </p:column>
+                                    <p:column style="width:12%;text-align: right">
+                                        <h:outputText id="totalcabecera" style="text-align: right;" value="#{servicios.ordenActual.total}">
+                                            <f:convertNumber maxFractionDigits="2" minFractionDigits="2" />
+                                        </h:outputText>
+                                    </p:column>
+                                    <p:column style="width:35%;text-align: right">
+
+                                    </p:column>
+                                </p:row>                                                                                                                
+                            </p:panelGrid>
+                        </f:facet>
+                    </p:dataTable>
+                    <f:facet name="footer">
+                        <h:panelGroup style="display:block; text-align:center">
+                            <p:commandButton value="Guardar" icon="ui-icon-disk" 
+                                rendered="#{servicios.nombreCliente ne null and servicios.nombreCliente ne '' and servicios.ordenActual.estadoorden eq 'PEN'}"
+                                action="#{servicios.guardarOrdenTrabajo()}" update=":growl forma:pnlest" ajax="false"  />
+                            <p:commandButton value="Imprimir Proforma" icon="ui-icon-print" 
+                                             onclick="#{servicios.cargarReporteProformaLab()}" rendered="#{servicios.ordenActual.idordentrabajolab ne null}"
+                                oncomplete="window.open('#{servicios.reporte}','Reporte','width=1000,height=500,top=50,left=50,scrollbars=yes,toolbar=no,location=no,resizable=no'); return false;"/>
+                            <p:commandButton value="Volver al Listado" icon="ui-icon-arrowthick-1-w" action="#{servicios.cancelarOrden()}" />
+                        </h:panelGroup>
+                    </f:facet>
+                </p:panelGrid>
+            </p:panelGrid>   
+        </h:form>
+    </ui:define>
+</ui:composition>
+</body>
+</html>

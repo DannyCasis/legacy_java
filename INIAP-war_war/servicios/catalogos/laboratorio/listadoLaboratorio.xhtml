@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+    <body>
+    <ui:composition template="./../../../template.xhtml">
+        <ui:define name="content">
+            <f:view>
+                <h1><h:outputText value="Listado de Laboratorios "/></h1><br/>
+                <p:confirmDialog   message="Esta Seguro??" header="Confirmacion" widgetVar="dialogoConfirma" >
+                    <h:form>
+                        <p:commandButton value="Si" actionListener="#{servicios.eliminarLaboratorio()}" oncomplete="dialogoConfirma.hide()" update=":forma:tabla :growl" />
+                        <p:commandButton value="No" onclick="dialogoConfirma.hide();" type="button" />
+                    </h:form>
+                </p:confirmDialog>
+                <h:form id="forma" style="width: 110%;height: 100%; ">  
+                    <h:panelGrid style="font-size: 11px" columns="15" id="pnl1" >
+                        <h:outputText value="" style="display:block; width: 55px"/>
+                        <h:outputLabel value="Estación:" />
+                        <p:selectOneMenu id="idestacion" value="#{servicios.idEstacionB}" style="width: 250px; font-size: 11px;"  >
+                            <p:ajax update="tabla" />
+                            <f:selectItem itemLabel="--SELECCIONE--" itemValue="0" />
+                            <f:selectItems value="#{servicios.comboEstacion}"/>
+                        </p:selectOneMenu>  
+                        <h:outputLabel value="" style="width: 8px;display: block" />
+                        <h:outputLabel value="Estado:" />
+                        <p:selectOneMenu id="estado" value="#{servicios.estadoLab}" style="width: 150px; font-size: 11px;"  >
+                            <p:ajax update="tabla" />
+                            <f:selectItem itemLabel="TODOS" itemValue=""  />
+                            <f:selectItem itemLabel="ACTIVO" itemValue="AC" /> 
+                            <f:selectItem itemLabel="INACTIVO" itemValue="IN" /> 
+                        </p:selectOneMenu>  
+                        <h:outputLabel value="" style="width: 8px;display: block" />
+                    </h:panelGrid>  
+                    <p:dataTable id="tabla" value="#{servicios.laboratorios}" var="item" rowKey="#{item.idlaboratorio}" selectionMode="single" selection="#{servicios.laboratorioActual}">
+                        <f:facet name="header">
+                            <p:commandButton icon="ui-icon-document" value="Nuevo" action="#{servicios.showNuevoLaboratorio()}" ajax="false" />
+                        </f:facet>
+                        <p:column>
+                            <f:facet name="header">
+                                <h:outputText value="Subproceso"/>
+                            </f:facet>
+                            <h:outputText value="#{bpmn.getNombreSubproceso(item.idsubproceso)}"/>
+                        </p:column>
+                        <p:column>
+                            <f:facet name="header">
+                                <h:outputText value="Estación"/>
+                            </f:facet>
+                            <h:outputText value="#{item.idestacion.nombreestacion}"/>
+                        </p:column>
+                        <p:column  filterMatchMode="contains" filterBy="#{item.codlaboratorio}">
+                            <f:facet name="header">
+                                <h:outputText value="Código Laboratorio"/>
+                            </f:facet>
+                            <h:outputText value="#{item.codlaboratorio}"/>
+                        </p:column>
+                        <p:column sortBy="#{item.idlaboratorio}" 
+                                  filterMatchMode="contains" filterBy="#{item.nombrelaboratorio}">
+                            <f:facet name="header">
+                                <h:outputText value="Nombre Laboratorio"/>
+                            </f:facet>
+                            <h:outputText value="#{item.nombrelaboratorio}"/>
+                        </p:column>
+                        <p:column>
+                            <f:facet name="header">
+                                <h:outputText value="Estado"/>
+                            </f:facet>
+                            <h:outputText value="#{item.estadoS}"/>
+                        </p:column>
+                        <p:column styleClass="centro" style="font-size: 10px; width: 5px" >
+                            <f:facet name="header">
+                                <h:outputText value="Modificar/Eliminar"/>
+                            </f:facet>
+                            <p:commandButton title="Modificar" icon="ui-icon-pencil" action="#{servicios.showDetallesLaboratorio()}" >
+                                <f:setPropertyActionListener value="#{item}" target="#{servicios.laboratorioActual}" />
+                            </p:commandButton>    
+                            <p:commandButton title="Eliminar" icon="ui-icon-trash" onclick="dialogoConfirma.show();" >
+                                <f:setPropertyActionListener value="#{item}" target="#{servicios.laboratorioActual}" />
+                            </p:commandButton>    
+                        </p:column>
+                    </p:dataTable>
+                                         
+                </h:form>
+            </f:view>
+        </ui:define>
+    </ui:composition>
+    </body>
+</html>

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+    <body>
+
+        <ui:composition template="./../../../template.xhtml">
+
+            <ui:define name="content">
+                <f:view>
+                    <h1><h:outputText value="Recurso" /></h1><br/>
+                    <h:form>
+                        <p:panelGrid columns="2">
+                            <f:facet name="header">
+                                <h:outputText value="Crear/Editar"/>        
+                            </f:facet>     
+                            <h:outputLabel value="Nombre:*" for="nombre" />
+                            <p:inputText id="nombre" value="#{servicios.recursoActual.nombre}"  size="70"
+                                         onblur="this.value=this.value.toUpperCase();  "
+                                         title="Nombre" maxlength="200" />
+                            <h:outputLabel value="Descripción:*" for="descripcion" />
+                            <p:inputText id="descripcion" value="#{servicios.recursoActual.descripcion}"  size="70"
+                                         onblur="this.value=this.value.toUpperCase();  "
+                                         title="Descripción" maxlength="100" />
+                            <h:outputLabel value="Valor:*" for="valor" />
+                            <p:inputText id="valor" value="#{servicios.recursoActual.valor}" size="40"
+                                         onkeypress="return validateFloatKeyPress(this, event, 7, 2);"
+                                         title="Valor" maxlength="200" >
+                                <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+                            </p:inputText>
+                            
+                            <h:outputLabel value="Unidad:*" for="idunidad" />
+                            <p:selectOneMenu id="idunidad" value="#{servicios.idunidadmedida}"  rendered="true" >
+                                <f:selectItem itemLabel="--Seleccione--" itemValue="0" /> 
+                                <f:selectItems value="#{servicios.comboUnidadServicios}" />
+                            </p:selectOneMenu >
+                            
+                            <h:outputLabel value="Estado:*" for="estado" />
+                            <p:selectOneMenu id="estado" value="#{servicios.recursoActual.estado}" required="true" requiredMessage="Ingrese Estado" >
+                                <f:selectItem itemLabel="Activo" itemValue="true" /> 
+                                <f:selectItem itemLabel="Inactivo" itemValue="false" /> 
+                            </p:selectOneMenu >
+                            
+                            
+                            <f:facet name="footer">
+                                <h:panelGroup style="display:block; text-align:center">
+                                    <p:commandButton value="Guardar" icon="ui-icon-disk" action="#{servicios.guardarRecurso()}" ajax="false" update=":growl" />
+                                    <p:commandButton value="Cancelar" icon="ui-icon-cancel" action="listadoRecursos.xhtml?faces-redirect=true" ajax="false" />
+                                </h:panelGroup>
+                            </f:facet>
+                        </p:panelGrid>
+                    </h:form>
+                </f:view>
+
+            </ui:define>
+
+        </ui:composition>
+
+    </body>
+</html>

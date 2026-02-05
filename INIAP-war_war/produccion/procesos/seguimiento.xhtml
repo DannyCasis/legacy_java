@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:c="http://xmlns.jcp.org/jsp/jstl/core">
+
+    <body>
+        <ui:composition template="./../../template2.xhtml"> 
+            <ui:define name="content" >
+                <p:dialog modal="true"   widgetVar="dialogoM" resizable="false" closable="false" draggable="false" >
+                    <p:graphicImage url="#{seguridad.URLPrincipal}/resources/imagenes/load.gif" />                            
+                </p:dialog>
+                <p:ajaxStatus onstart="dialogoM.show()" oncomplete="dialogoM.hide()"  />
+                <h:form id="forma">
+                    <p:panelGrid columns="2" styleClass="sinbordes"  >
+                        <p:panelGrid columns="1" styleClass="sinbordesLibros"  >
+                            <f:facet name="header">
+                                <h:panelGrid columns="2">
+                                    <h:outputText value="Libros de Campo" style="color: #fff" />
+                                    <p:commandLink title="Actualizar" styleClass="ui-icon ui-icon-refresh"  update="treeLibros" actionListener="#{seguimiento.recargaNodos}"  />
+                                </h:panelGrid>
+                            </f:facet>
+                            <p:tree id="treeLibros" value="#{seguimiento.nodos}"  styleClass="sinbordesNodos" var="nodo" selectionMode="single" 
+                                    style="width: 250px;font-size: small; height: 420px;overflow: auto;display: block"  selection="#{seguimiento.seleccionado}" >
+                                <p:ajax event="select" update=":forma:detalle :growl" listener="#{seguimiento.onNodeSelect}" />
+                                <p:treeNode  expandedIcon="ui-icon-folder-open" collapsedIcon="ui-icon-folder-collapsed">  
+                                    <h:outputText value="#{nodo}" />  
+                                </p:treeNode>  
+                                <p:treeNode type="Libro" icon="ui-icon-clipboard" styleClass="nodos">  
+                                    <h:outputText value="#{nodo}" />  
+                                </p:treeNode>  
+                                <p:treeNode type="Labor" icon="ui-icon-gear" styleClass="nodos1">  
+                                    <h:outputText value="#{nodo}" />  
+                                </p:treeNode>  
+                                <p:treeNode type="Control" icon="ui-icon-image" styleClass="nodos2">  
+                                    <h:outputText value="#{nodo}" />  
+                                </p:treeNode>  
+                            </p:tree>
+                            
+                        </p:panelGrid>
+                        <p:panel id="detalle" styleClass="sinbordesDetalles">  
+                            <iframe src="#{seguimiento.obtenerDireccion()}" width="670" height="445" ></iframe>
+                        </p:panel>                        
+                    </p:panelGrid>
+                </h:form>
+            </ui:define>
+        </ui:composition>
+    </body>
+</html>

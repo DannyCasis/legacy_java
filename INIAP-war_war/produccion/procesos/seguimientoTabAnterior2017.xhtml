@@ -1,0 +1,763 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:c="http://xmlns.jcp.org/jsp/jstl/core">
+
+<body>
+<style type="text/css">
+    .ui-tabs {
+         background: burlywood;
+     }
+     .ui-tabs-left > .ui-tabs-nav {
+        height:470px !important;
+        width:250px !important;
+    }
+ </style>
+<script language="javascript">
+function changecolor (i)
+{
+i.fontcolor = red;
+}
+
+function ilumina(celda){
+        celda.style.backgroundColor="yellow";
+    }
+function limpia(elemento)
+{
+    if(elemento.value == 0) {
+        elemento.value = "";
+    }
+    if(elemento.value == 0.00) {
+        elemento.value = "";
+    }
+    if(elemento.value == 0,00) {
+        elemento.value = "";
+    }
+}
+</script>
+<ui:composition template="./../../template.xhtml">
+    <ui:define name="content">
+        <h1><h:outputText value="Seguimiento de Libro de Campo" style="font-size: 15px;"/></h1>
+
+<p:dialog modal="true"   widgetVar="dialogoM" resizable="false" closable="false" draggable="false">
+<p:graphicImage url="#{seguridad.URLPrincipal}/resources/imagenes/load.gif" />                            
+</p:dialog>
+<p:dialog id="dialogo" resizable="false" showEffect="fade"  hideEffect="fade" modal="true" closable="true" header="Ingresar Nuevo"  widgetVar="diagvar" >
+<iframe src="#{seguimiento.obtenerDireccionVariable()}" scrolling="yes" style="width: 850px; height: 450px;" ></iframe>                    
+</p:dialog>
+<p:dialog id="dialogover" resizable="false" showEffect="fade" hideEffect="fade" modal="true" closable="true" header="Ingresados"  widgetVar="diagvarver" >
+<iframe src="listadovariables.xhtml" scrolling="yes" style="width: 620px; height: 385px;" ></iframe>                    
+</p:dialog>
+<p:dialog id="dialogodoc" resizable="false" showEffect="fade" hideEffect="fade" modal="true" closable="true" header="Documentos"  widgetVar="diagvardoc" >
+<iframe src="documentos.xhtml" scrolling="yes" style="width: 550px; height: 275px;" ></iframe>                    
+</p:dialog>
+<p:dialog modal="true" id="varSel"   widgetVar="variedades" resizable="false" header="Variedades seleccionadas" 
+      closable="true" draggable="true" width="720px" height="350px" style="overflow-y: hidden; display: block" >
+<h:form id="form3" style="overflow-y: hidden; display: block" >
+    <p:dataTable value="#{seguimiento.listadoVariedades}" var="variedad" id="tablavariedades" rowIndexVar="rowIndex"
+                 style="position: relative; top:30px;font-size: 10px; width: 640px; height: 200px" editable="true">
+        <p:ajax event="rowEdit" listener="#{seguimiento.onRowEditVar}" update="tablavariedades" onerror="PF('msjerror').show()"  />
+        <p:ajax event="rowEditCancel" listener="#{seguimiento.onRowCancelVar}" onerror="PF('msjerror').show()"   />
+        <p:column headerText="Variedad">
+            #{variedad.descripcionvariedad}
+        </p:column>
+        <p:column headerText="Tipo de Cosecha">
+            #{variedad.tipocosecha.descripcion}
+        </p:column>
+        <p:column headerText="Rendimiento">
+            <p:cellEditor>
+                <f:facet name="output">
+                    <h:outputText value="#{variedad.rendimientoestimado}" >
+                        <f:convertNumber maxFractionDigits="7" minFractionDigits="0" />
+                    </h:outputText>
+                </f:facet>
+                <f:facet name="input">
+                    <p:inputText onfocus="limpia(this);"  value="#{variedad.rendimientoestimado}" style="width:100%"
+                                 onkeypress="return validateFloatKeyPress(this, event, 7, 0);" >
+                        <f:convertNumber maxFractionDigits="7" minFractionDigits="0" />
+                        <f:convertNumber maxFractionDigits="7" minFractionDigits="0" />
+                    </p:inputText>
+                </f:facet>
+            </p:cellEditor>
+        </p:column>
+        <p:column headerText="Unidad">
+            <h:outputText value="#{variedad.idunidad}" />
+        </p:column>
+        <p:column headerText="Porcentajes">
+            <p:cellEditor>
+                <f:facet name="output">
+                    <h:panelGrid columns="7" styleClass="noBordersTd"  >
+                        <h:outputText value="#{variedad.primertrimestre}%" />
+                        <h:outputText value="#{variedad.segundotrimestre}%" />
+                        <h:outputText value="#{variedad.tercertrimestre}%" />
+                        <h:outputText value="#{variedad.cuartotrimestre}%" />
+                    </h:panelGrid>
+                </f:facet>
+                <f:facet name="input">
+                    <h:panelGrid columns="15" styleClass="noBordersTd"  >
+                        <p:spinner id="primerTrimestrev" value="#{variedad.primertrimestre}" min="0" max="100" prefix="%" title="PRIMER TRIMESTRE" 
+                            style="font-size: 9px;" size="4" maxlength="4" />
+                        <p:spinner id="segundoTrimestrev" value="#{variedad.segundotrimestre}" min="0" max="100" prefix="%" title="SEGUNDO TRIMESTRE"
+                            style="font-size: 9px;" size="4" maxlength="4" />
+                        <p:spinner id="tercerTrimestrev" value="#{variedad.tercertrimestre}" min="0" max="100" prefix="%" title="TERCER TRIMESTRE"
+                            style="font-size: 9px;" size="4" maxlength="4" />
+                        <p:spinner id="cuartoTrimestrev" value="#{variedad.cuartotrimestre}" min="0" max="100" prefix="%" title="CUARTO TRIMESTRE"
+                            style="font-size: 9px;" size="4" maxlength="4" />
+                    </h:panelGrid>
+                </f:facet>
+            </p:cellEditor>
+        </p:column>
+        <p:column rendered="false" >
+            <p:rowEditor />
+        </p:column>
+    </p:dataTable>
+    <p:panelGrid columns="3" id="datosN2" styleClass="noBordersTd"
+                 style="width: 590px; font-size: 11px; border: none; border-width: 0px; display: block"> 
+    </p:panelGrid>
+</h:form>
+</p:dialog>    
+
+<p:dialog modal="true" id="varSel1"   widgetVar="variedades1" resizable="false" header="Selección de Especies - Variedades" 
+      closable="true" draggable="true" width="820px" height="350px" style="overflow-y: hidden; display: block" >
+<h:form id="formEsp" style="overflow-y: hidden; display: block" >
+    <p:dataTable value="#{seguimiento.listadoVariedades}" var="variedad" id="tablavariedades" rowIndexVar="rowIndex" rendered="#{seguimiento.plantas}"
+                  style="position: relative; top:30px;font-size: 10px; width: 100%; height: 200px" editable="true">
+        <p:ajax event="rowEdit" listener="#{seguimiento.onRowEdit}" update="tablavariedades" onerror="PF('msjerror').show()"  />
+        <p:ajax event="rowEditCancel" listener="#{seguimiento.onRowCancel}" onerror="PF('msjerror').show()"   />
+        <f:facet name="header">
+            <h:outputText value="Detalles de Variedades por Especie" style="font-size: 12px; color:white" />
+        </f:facet>
+        <p:column headerText="Especie" style="width: 200px; text-align: left" >
+            #{variedad.idespecie.nombrevulgarespece}
+        </p:column>
+        <p:column headerText="Presupuesto/planta $" style="width: 100px; text-align: right" >
+            <h:outputText value="#{variedad.idespecie.presupuesto}" >
+                <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+            </h:outputText>
+        </p:column>
+        <p:column headerText="Variedad" style="width: 200px; text-align: left" >
+            #{variedad.descripcionvariedad}
+        </p:column>
+        <p:column headerText="Producción Ciclo" style="width: 100px; text-align: right" >
+            <p:cellEditor>
+                <f:facet name="output">
+                    <h:outputText value="#{variedad.rendimientoestimado}" >
+                        <f:convertNumber maxFractionDigits="7" minFractionDigits="0" />
+                    </h:outputText>
+                </f:facet>
+                <f:facet name="input">
+                    <p:inputText onfocus="limpia(this);"  value="#{variedad.rendimientoestimado}" style="width:100%" >
+                    </p:inputText>
+                </f:facet>
+            </p:cellEditor>
+        </p:column>
+        <p:column headerText="Presupuesto / Variedad" style="width: 150px; text-align: right" >
+            <h:outputText value="#{seguimiento.obtenerPresupuestotal(variedad)}" >
+                <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+            </h:outputText> 
+        </p:column>
+        
+        <p:columnGroup type="footer">
+            <p:row>
+                <p:column colspan="3" footerText="TOTALES:" style="text-align: right" />
+                <p:column footerText="#{seguimiento.obtenerRendimientoTotal()}" style="text-align: right" />
+                <p:column footerText="#{seguimiento.obtenerPresupuestotalVariedades()}" style="text-align: right" />
+            </p:row>
+        </p:columnGroup>
+    </p:dataTable>
+    <p:panelGrid columns="3" id="datosN2" styleClass="noBordersTd"
+                 style="width: 590px; font-size: 11px; border: none; border-width: 0px; display: block"> 
+    </p:panelGrid>
+</h:form>
+</p:dialog>                                   
+
+
+<p:dialog modal="true" id="costosFijos"   widgetVar="costosF" resizable="false" header="Costos Fijos" 
+      closable="true" draggable="true" width="750px" height="400px" style="overflow-y: hidden; display: block" >
+<h:form id="form4" style="display: block; width: 100%; height: 100%" >
+    <p:panelGrid columns="4" id="datosN" styleClass="noBordersTd" rendered="#{!seguimiento.libroCerrado and seguimiento.noOperativo}"
+                 style="width: 100%; font-size: 11px; border: none; border-width: 0px; display: block"> 
+        <h:outputText value="Tipo de Costo:" style="width: 80px; display: block" />
+        
+        <p:selectOneMenu id="tipoC" value="#{seguimiento.tipoCosto}" style="width: 160px"   >
+            <f:selectItem itemLabel="--Seleccionar--" itemValue="0" />
+            <f:selectItem itemLabel="Servicios Básicos" itemValue="SB" />
+            <f:selectItem itemLabel="Herramientas y Equipos" itemValue="HE" />
+            <f:selectItem itemLabel="Infraestructura" itemValue="IN" />
+            <f:selectItem itemLabel="Otros" itemValue="OT" />
+        </p:selectOneMenu>
+        
+        <h:outputText value="Nombre Costo:" style="width: 80px; display: block" />
+        <p:inputText id="nombreCosto" value="#{seguimiento.nombreCosto}" size="30" maxlength="80" onblur="this.value=this.value.toUpperCase();  "
+                     style="text-transform: uppercase" onkeyup="v28(this.value, this.name);" />
+       
+        
+        <h:outputLabel value="Costo/ha: ($)" style="font-size: 11px; width: 100px; display: block" rendered="#{!seguimiento.plantas}" />
+        <h:outputLabel value="Costo/m²: ($)" style="font-size: 11px; width: 100px; display: block" rendered="#{seguimiento.plantas}" />
+        
+        <p:inputText onfocus="limpia(this);"  id="valor" onkeypress="return validateFloatKeyPress(this, event, 7, 2);"
+                     value="#{seguimiento.valorCosto}" size="10" maxlength="10" >
+            <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+        </p:inputText>
+        <h:outputLabel value="Costo/Lote: ($)" style="font-size: 11px; width: 100px; display: block"  />
+        <h:panelGrid columns="5" style="border-color: gray;"  >
+            <h:outputText value="#{seguimiento.totalCosto}" id="totalCosto" />
+            <h:outputText value="(ha totales Libro:" rendered="#{!seguimiento.plantas}" style="font-size: 11px; font-weight: bold; color: #00aca2" />
+            <h:outputText value="(m² totales Libro:" rendered="#{seguimiento.plantas}"  style="font-size: 11px; font-weight: bold; color: #00aca2" />
+            <h:outputText value="#{seguimiento.libroActual.idpoa.superficiehapoa})"   style="font-size: 11px; font-weight: bold; color: #00aca2" />
+        </h:panelGrid> 
+        <f:facet name="footer">
+            <h:panelGroup style="display:block; text-align:center">
+                <p:commandButton value="Agregar" icon="ui-icon-plus" actionListener="#{seguimiento.agregarCosto()}" 
+                                 update=":growl tablacostos datosN datosN3 "  >
+                </p:commandButton>
+            </h:panelGroup>
+        </f:facet>
+    </p:panelGrid>
+    <h:panelGrid columns="1" style="height: 80%" >
+        <p:dataTable value="#{seguimiento.listadoCostosfijos}" var="costo" id="tablacostos" rowIndexVar="rowIndex" scrollable="true"
+                     style="position: relative; top:10px;font-size: 10px; width: 100%; height: 90%;display: block" editable="true">
+            <p:ajax event="rowEdit" listener="#{seguimiento.onRowEditCosto}" update="tablacostos" onerror="PF('msjerror').show()"  />
+            <p:ajax event="rowEditCancel" listener="#{seguimiento.onRowCancelCosto}" onerror="PF('msjerror').show()"   />            
+            <p:column headerText="Nombre Costo" width="30%">
+                <p:cellEditor>
+                    <f:facet name="output"><h:outputText value="#{costo.nombre}" /></f:facet>
+                    <f:facet name="input">
+                        <p:inputText value="#{costo.nombre}" onblur="this.value=this.value.toUpperCase();  " />
+                    </f:facet>
+                </p:cellEditor>
+            </p:column>
+            <p:column width="20%">
+                <f:facet name="header">
+                    <h:outputLabel value="Costo/ha: ($)" style="font-size: 11px; " rendered="#{!seguimiento.plantas}" />
+                    <h:outputLabel value="Costo/m²: ($)" style="font-size: 11px; " rendered="#{seguimiento.plantas}" />
+                </f:facet> 
+                <p:cellEditor>
+                    <f:facet name="output"><h:outputText value="#{seguimiento.obtenerValorCosto(costo)}" >
+                                                <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+                                           </h:outputText>
+                    </f:facet>
+                    <f:facet name="input">
+                        <p:inputText onfocus="limpia(this);"  value="#{costo.valorha}" style="width:100%" onkeypress="return validateFloatKeyPress(this, event, 7, 2);" >
+                            <p:ajax event="change" listener="#{seguimiento.onChangeCostoha}" update="totcos" onerror="PF('msjerror').show()"  />
+                            <f:attribute name="row" value="#{rowIndex}"/>
+                            <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+                        </p:inputText>
+                    </f:facet>
+                </p:cellEditor>
+            </p:column>
+            <p:column width="30%">
+                <f:facet name="header">
+                    <h:outputLabel value="Costo/Lote: ($)" style="font-size: 11px; "  />
+                </f:facet>
+                <h:outputText value="#{costo.total}" id="totcos" >
+                    <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+                </h:outputText>
+            </p:column>
+            <p:column headerText="Editar" width="10%" >
+                <p:rowEditor />
+            </p:column>
+            <p:column headerText="Eliminar" width="10%">
+                <p:commandLink styleClass="ui-icon ui-icon-trash"  actionListener="#{seguimiento.eliminarCosto(costo)}" update="tablacostos" />
+            </p:column>
+        </p:dataTable>
+    </h:panelGrid>
+    <p:panelGrid columns="3" id="datosN3" styleClass="noBordersTd" style="width: 590px; font-size: 11px; border: none; border-width: 0px; display: block"> 
+    </p:panelGrid>
+</h:form>
+</p:dialog>                 
+
+
+
+<p:dialog id="vars"  modal="true"   widgetVar="detsLibro" resizable="false" closable="false" draggable="false">
+<h:form id="formadets">
+
+<p:panelGrid columns="1" id="pnlTodo" style="font-size: 11px">
+    <f:facet name="header">
+        <h:outputText value="Información de Libro" style="font-size: 12px; color:white" />
+    </f:facet> 
+    <p:panelGrid columns="4" style="width: 100%" styleClass="noBordersTd">
+        <h:outputLabel value="Estación:" rendered="true" />
+        <h:outputText rendered="true" value="#{seguimiento.libroActual.idestacion.nombreestacion}" style="font-size: 11px;" />
+        <h:outputText value="" style="width: 50px; display: block" rendered="#{seguimiento.libroActual.codigolibrocampo eq null or seguimiento.libroActual.codigolibrocampo eq ''}" />
+        <h:outputLabel value="Código Libro: " for="codigo" style="font-size: 11px" rendered="#{seguimiento.libroActual.codigolibrocampo ne null and seguimiento.libroActual.codigolibrocampo ne ''}"  />
+        <h:outputLabel value="#{seguimiento.libroActual.codigolibrocampo}" id="codigo" style="font-size: 11px; font-weight: bold"  />
+        <h:outputLabel value="Proceso:" rendered="true" />
+        <h:outputText rendered="true" value="#{seguimiento.subprocesoActual.idproceso.nombreproceso}" style="font-size: 11px;" />
+        <h:outputLabel value="Subproceso:" rendered="true" />
+        <h:outputText rendered="true" value="#{seguimiento.libroActual.idpoa.idproyecto.descripcion}" style="font-size: 11px;" />
+
+    </p:panelGrid>
+    <p:panelGrid columns="4" style="width: 100%" styleClass="noBordersTd" > 
+
+
+
+        <h:outputLabel value="Lote:" rendered="#{!seguimiento.plantas}" />
+        <h:outputLabel value="Invernadero:" rendered="#{seguimiento.plantas}" />
+        <h:outputText value="#{seguimiento.lotesS}" style="width: 250px; display: block; font-size: 11px" 
+                      rendered="true" />
+
+        <h:outputLabel value="Ubicación geográfica: " style="font-size: 11px"  />
+        <h:outputText value="#{seguimiento.coordenadasLoteS}" style="font-weight: normal" />
+
+        <h:outputLabel value="Superficie Lote (ha): " style="font-size: 11px"  rendered="#{!seguimiento.plantas}" />
+        <h:outputLabel value="Área Invernadero (m²):" style="font-size: 11px"  rendered="#{seguimiento.plantas}" />
+        <h:outputText value="#{seguimiento.libroActual.idpoa.superficiehapoa}" style="font-weight: normal" >
+            <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+        </h:outputText>
+        <h:outputLabel value="Área útil del Invernadero (m²):" rendered="#{seguimiento.plantas}" />
+        <h:outputText rendered="#{seguimiento.plantas}" value="#{seguimiento.libroActual.areautilvivero}" style="font-size: 11px;" >
+            <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+        </h:outputText>
+
+        <h:outputText value="" style="width: 50px; display: block" rendered="#{seguimiento.perennes}" />
+        <h:outputText value="" style="width: 50px; display: block" rendered="#{seguimiento.perennes}" />
+
+
+        <h:outputLabel value="Bodega:"  style="font-size: 11px" rendered="#{seguimiento.semillas}"  />
+        <h:outputText value="#{seguimiento.libroActual.idbodega.descripcionbodega}"
+                      style="font-size: 11px;" rendered="#{seguimiento.semillas}" />
+
+
+        <h:outputLabel value="Especie:" rendered="#{!seguimiento.plantas}" />
+        <h:outputText rendered="#{!seguimiento.plantas}" value="#{seguimiento.libroActual.idvariedad.idespecie.nombrevulgarespece}" style="font-size: 11px;" />
+        <h:outputLabel value="Variedad:" rendered="#{seguimiento.semillas}" />
+        <h:outputText rendered="#{seguimiento.semillas}" value="#{seguimiento.libroActual.idvariedad.descripcionvariedad}" style="font-size: 11px;" />
+
+
+        <h:outputLabel value="Variedad/es:" rendered="#{seguimiento.perennes}" />
+        <p:commandButton title="Seleccionar Variedad/es" icon="ui-icon-check" onclick="variedades.show()" 
+                         rendered="#{seguimiento.perennes}"  />
+
+
+        <h:outputLabel value="Cantidad de Semilla Siembra kg/ha:*" for="cantidadsiembraha" style="font-size: 11px" rendered="#{!seguimiento.deshabilitado and seguimiento.semillas}" />
+        <p:inputText onfocus="limpia(this);"  id="cantidadsiembraha" onkeydown="SoloNumeros(event);" value="#{seguimiento.cantidadSiembraha}" 
+                     title="CantidadsiembraHa" required="false" disabled="#{seguimiento.deshabilitado}" rendered="#{!seguimiento.deshabilitado and seguimiento.semillas}" >
+            <p:ajax event="blur" listener="#{seguimiento.onChangeValorCantSiembra1}" update="cantidadsiembra" onerror="PF('msjerror').show()"  />
+        </p:inputText>
+        <h:outputLabel value="Cantidad de Semilla Siembra kg/ha:" rendered="#{seguimiento.deshabilitado and seguimiento.semillas and !seguimiento.machohembra}" />
+        <h:outputText rendered="#{seguimiento.deshabilitado and seguimiento.semillas and !seguimiento.machohembra}" value="#{seguimiento.cantidadSiembraha}" style="font-size: 11px;" >
+            <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+        </h:outputText>
+        <h:outputLabel value="Cantidad de Semilla Siembra kg/lote: "  style="font-size: 11px" rendered="#{seguimiento.semillas and !seguimiento.machohembra}"  />
+        <h:outputText id="cantidadsiembra" value="#{seguimiento.libroActual.cantidadsiembralote}" 
+                      style="font-weight: normal" rendered="#{seguimiento.semillas and !seguimiento.machohembra}" >
+            <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+        </h:outputText>
+
+           <h:outputLabel value="Cantidad de Semilla Hembra kg/ha:" for="cantidadSemillasHembra" style="font-size: 11px" rendered="#{seguimiento.semillas and seguimiento.machohembra}"  />
+            <p:inputText onfocus="limpia(this);"  id="cantidadSemillasHembra" onkeydown="SoloNumeros(event);" value="#{seguimiento.cantidadSemillasHembra}" 
+                         title="Cantidad de Semilla Siembra Hembra" disabled="#{seguimiento.deshabilitado}" rendered="#{!seguimiento.deshabilitado}" />
+            <h:outputText rendered="#{seguimiento.machohembra}" value="#{seguimiento.cantidadSemillasHembra}" style="font-size: 11px;" >
+                <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+            </h:outputText>
+            <h:outputLabel value="Cantidad de Semilla Hembra kg/lote:"  style="font-size: 12px; width: 100px; display: block" rendered="#{seguimiento.semillas and seguimiento.machohembra}" />
+            <h:outputText value="#{seguimiento.calcularSiembraHembraLote()}" id="siembraHembraLote" style="font-weight: normal" rendered="#{seguimiento.semillas and seguimiento.machohembra}" >
+                <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+            </h:outputText>
+            <h:outputLabel value="Cantidad de Semilla Macho kg/ha:" for="cantidadSemillasMacho" style="font-size: 11px" rendered="#{seguimiento.semillas and seguimiento.machohembra}"  />
+            <p:inputText onfocus="limpia(this);"  id="cantidadSemillasMacho" onkeydown="SoloNumeros(event);" value="#{seguimiento.cantidadSemillasMacho}" 
+                         title="Cantidad de Semilla Siembra Macho" disabled="#{seguimiento.deshabilitado}" rendered="#{!seguimiento.deshabilitado}" />
+            <h:outputText rendered="#{seguimiento.machohembra}" value="#{seguimiento.cantidadSemillasMacho}" style="font-size: 11px;" >
+                <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+            </h:outputText>
+            
+            <h:outputLabel value="Cantidad de Semilla Macho kg/lote:"  style="font-size: 12px; width: 100px; display: block" rendered="#{seguimiento.semillas and seguimiento.machohembra}" />
+            <h:outputText value="#{seguimiento.calcularSiembraMachoLote()}" id="siembraMachoLote" style="font-weight: normal" rendered="#{seguimiento.semillas and seguimiento.machohembra}" >
+                <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+            </h:outputText>
+        
+        <h:outputLabel value="Plantas x ha:*" for="platasxha" style="font-size: 11px" 
+                       rendered="#{!seguimiento.deshabilitado and !seguimiento.plantas}" />
+        <p:inputText onfocus="limpia(this);" id="platasxha" onkeypress="return isNumberKey(this);" value="#{seguimiento.plantasXha}" title="Plantasxha" 
+                     required="false" requiredMessage="Plantas requerido" disabled="#{seguimiento.deshabilitado}" 
+                     rendered="#{!seguimiento.deshabilitado and !seguimiento.plantas}" >
+            <p:ajax event="blur" listener="#{seguimiento.onChangeValorPlantasHa}" update="platasxlote" onerror="PF('msjerror').show()"  />
+        </p:inputText>
+        <h:outputLabel value="Plantas x ha:" rendered="#{seguimiento.deshabilitado and !seguimiento.plantas}" />
+        <h:outputText rendered="#{seguimiento.deshabilitado and !seguimiento.plantas}" value="#{seguimiento.plantasXha}" style="font-size: 11px;" >
+            <f:convertNumber maxFractionDigits="7" minFractionDigits="0" />
+        </h:outputText>
+
+        <h:outputLabel value="Plantas x lote: " style="font-size: 11px" rendered="#{!seguimiento.plantas}"  />
+        <h:outputText id="platasxlote" value="#{seguimiento.libroActual.plantasporhalote}" style="font-weight: normal" rendered="#{!seguimiento.plantas}" >
+            <f:convertNumber maxFractionDigits="7" minFractionDigits="0" />
+        </h:outputText>
+        
+        
+        
+        
+        <h:outputLabel value="Rendimiento Estimado Semilla kg/ha:*" for="productividadpoa" style="font-size: 11px; width: 100px; display: block" 
+                       rendered="#{!seguimiento.deshabilitado and seguimiento.semillas}" />
+        
+        <p:inputText onfocus="limpia(this);"  id="productividadpoa" onkeydown="SoloNumeros((event);" value="#{seguimiento.libroActual.idpoa.productividadpoa}" 
+                     title="Productividadpoa" required="false" requiredMessage="Productividad requerida"
+                     disabled="#{seguimiento.deshabilitado}" rendered="#{!seguimiento.deshabilitado and !seguimiento.plantas}" >
+            <p:ajax event="blur" listener="#{seguimiento.onChangeValor1}" update="rend" onerror="PF('msjerror').show()"  />
+        </p:inputText>
+        <h:outputLabel value="Rendimiento Estimado Semilla kg/ha:" rendered="#{seguimiento.deshabilitado and seguimiento.semillas}" />
+        <h:outputText rendered="#{seguimiento.deshabilitado and seguimiento.semillas}" value="#{seguimiento.libroActual.idpoa.productividadpoa}" style="font-size: 11px;" >
+            <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+        </h:outputText>
+
+
+        <h:outputLabel value="Rendimiento Estimado Semilla kg/lote:"  style="font-size: 11px; width: 100px; display: block" rendered="#{seguimiento.semillas}" />
+        <h:outputText value="#{seguimiento.calcularRendimiento()}" id="rend" style="font-weight: normal" rendered="#{seguimiento.semillas}" >
+            <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+        </h:outputText>
+
+
+
+        <h:outputLabel value="Capacidad de Producción (PLANTAS):" rendered="#{seguimiento.plantas}" />
+        <h:outputText rendered="#{seguimiento.plantas}" value="#{seguimiento.libroActual.idpoa.productividadpoa}" style="font-size: 11px;" >
+            <f:convertNumber maxFractionDigits="7" minFractionDigits="0" />
+        </h:outputText>
+
+        <h:outputLabel value="Especies - Variedades:" rendered="#{seguimiento.plantas}"
+                       style="font-size: 11px;width: 140px; display: block"/>
+        <p:commandButton title="Seleccionar" icon="ui-icon-check" onclick="variedades1.show()" disabled="#{!seguimiento.tieneCapacidadProduccion}"
+                         rendered="#{seguimiento.plantas}" id="btnEspVar"   />
+
+
+
+        <h:outputLabel value="Producción Ciclo (PLANTAS):" rendered="#{seguimiento.plantas}" />
+        <h:outputText rendered="#{seguimiento.plantas}" value="#{seguimiento.libroActual.produccionanual}" style="font-size: 11px;" >
+            <f:convertNumber maxFractionDigits="7" minFractionDigits="0" />
+        </h:outputText>
+
+
+        
+        
+
+        
+        
+        <h:outputLabel value="Presupuesto $/ha:*" for="presupuestopoa" style="font-size: 11px" 
+                       rendered="#{!seguimiento.deshabilitado and !seguimiento.plantas}" />
+        <p:inputText id="presupuestopoa" onkeydown="SoloNumeros((event);" value="#{seguimiento.presupuestoPorHa}" 
+                     title="Presupuestopoa" required="false" requiredMessage="Presupuesto requerido" 
+                     disabled="#{seguimiento.deshabilitado}" rendered="#{!seguimiento.deshabilitado and !seguimiento.plantas}" >
+            <p:ajax event="blur" listener="#{seguimiento.onChangeValorPresupuesto}" update="pres" onerror="PF('msjerror').show()"  />
+        </p:inputText>
+        <h:outputLabel value="Presupuesto $/ha:" rendered="#{seguimiento.deshabilitado and !seguimiento.plantas}" />
+        <h:outputText rendered="#{seguimiento.deshabilitado and !seguimiento.plantas}" value="#{seguimiento.presupuestoPorHa}" style="font-size: 11px;" >
+            <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+        </h:outputText>
+        <h:outputLabel value="Presupuesto $/lote:" style="font-size: 11px" rendered="#{!seguimiento.plantas}"  />
+        <h:outputLabel value="Presupuesto $/invernadero:" style="font-size: 11px" rendered="#{seguimiento.plantas}"  />
+        <h:outputText value="#{seguimiento.libroActual.idpoa.presupuestopoa}" id="pres" style="font-weight: normal" >
+            <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+        </h:outputText>
+
+
+        
+        
+        <h:outputLabel value="Categoria a obtener:" rendered="#{seguimiento.semillas}" />
+        <h:outputText rendered="#{seguimiento.semillas}" value="#{seguimiento.libroActual.idcategoria.descripcioncategoria}" style="font-size: 11px;" />
+        <h:panelGrid columns="3" style="width: 100%" styleClass="noBordersTd" rendered="#{seguimiento.plantas}" >    
+            <h:outputText value="Ciclo: *" style="width: 100px; display: block" rendered="#{!seguimiento.deshabilitado and seguimiento.plantas}" />
+            <h:outputText value="Ciclo: " style="width: 100px; display: block" rendered="#{seguimiento.deshabilitado and seguimiento.plantas}" />
+            <h:outputText value="desde" style="width: 15px; display: block" rendered="#{seguimiento.plantas}" />
+        </h:panelGrid> 
+        <h:panelGrid columns="3" style="width: 100%" styleClass="noBordersTd" rendered="#{seguimiento.plantas}" >                
+
+            <h:outputText rendered="#{seguimiento.plantas}" value="#{seguimiento.libroActual.fechainiciclo}" style="font-size: 11px;" >
+                <f:convertDateTime pattern="yyyy-MM-dd" />
+            </h:outputText>
+            <h:outputText value="hasta" style="width: 15px; display: block" rendered="#{seguimiento.plantas}" />
+            <p:calendar locale="es" id="fechaFin2" showButtonPanel="true" showOn="button" immediate="true" 
+                        mindate="#{seguimiento.libroActual.fechainiciclo}" size="10"
+                    pattern="yyyy-MM-dd" value="#{seguimiento.libroActual.fechafinciclo}" style="width:100%; font-size: 10px" 
+                    rendered="#{!seguimiento.deshabilitado and seguimiento.plantas}" >
+                <p:ajax event="dateSelect" listener="#{seguimiento.cambioFechaFinCiclo}" update="fechaFin2" onerror="PF('msjerror').show()"  />
+            </p:calendar>
+            <h:outputText rendered="#{seguimiento.deshabilitado and seguimiento.plantas}" value="#{seguimiento.libroActual.fechafinciclo}" style="font-size: 11px;" >
+                <f:convertDateTime pattern="yyyy-MM-dd" />
+            </h:outputText>
+        </h:panelGrid>
+        <h:outputLabel value="Responsable de Lote:" rendered="true" />
+        <h:outputText rendered="true" value="#{seguimiento.libroActual.idempleado.apellidoempleado}, #{seguimiento.libroActual.idempleado.nombreempleado}" style="font-size: 11px;" />
+        <h:outputLabel value="Fecha inicial ciclo:" rendered="#{seguimiento.semillas}" />
+        <h:outputLabel value="Fecha registro/inicio:" rendered="#{seguimiento.perennes}" />
+        <h:outputText rendered="#{!seguimiento.plantas}" value="#{seguimiento.libroActual.fechainiciclo}" style="font-size: 11px;" >
+            <f:convertDateTime pattern="yyyy-MM-dd" />
+        </h:outputText>
+        
+        <h:outputLabel value="Fecha de siembra:*" style="font-size: 11px" rendered="#{!seguimiento.deshabilitado and seguimiento.semillas}"  />
+        <p:calendar locale="es" id="fechasiembra" showButtonPanel="true" showOn="button" immediate="true" mindate="#{seguimiento.libroActual.fechainiciclo}" size="10" maxdate="#{seguimiento.libroActual.fechafinciclo}"
+                    pattern="yyyy-MM-dd" value="#{seguimiento.libroActual.fechasiembra}" style="width:100%" rendered="#{!seguimiento.deshabilitado and seguimiento.semillas}" >
+            <p:ajax event="dateSelect" listener="#{seguimiento.cambioFechaSiembra}" update="fechasiembra,fechacosecha" onerror="PF('msjerror').show()"  />
+        </p:calendar>        
+        
+        <h:outputLabel value="Fecha de siembra:" rendered="#{seguimiento.deshabilitado and seguimiento.semillas}" />
+        <h:outputText rendered="#{seguimiento.deshabilitado and seguimiento.semillas}" value="#{seguimiento.libroActual.fechasiembra}" style="font-size: 11px;" >
+            <f:convertDateTime pattern="yyyy-MM-dd" />
+        </h:outputText>
+        
+        
+        <h:outputLabel value="Fecha de cosecha:*" style="font-size: 11px" rendered="#{!seguimiento.deshabilitado and seguimiento.semillas}"  />
+        <p:calendar locale="es" id="fechacosecha" showButtonPanel="true" showOn="button" immediate="true" mindate="#{seguimiento.libroActual.fechasiembra}" size="10" maxdate="#{seguimiento.libroActual.fechafinciclo}"
+                    pattern="yyyy-MM-dd" value="#{seguimiento.libroActual.fechacosecha}" style="width:100%" rendered="#{!seguimiento.deshabilitado and seguimiento.semillas}" >
+            <p:ajax event="dateSelect" listener="#{seguimiento.cambioFecha}" update="fechacosecha" onerror="PF('msjerror').show()"  />
+        </p:calendar>
+        
+        <h:outputLabel value="Fecha de cosecha:" rendered="#{seguimiento.deshabilitado and seguimiento.semillas}" />
+        <h:outputText rendered="#{seguimiento.deshabilitado and seguimiento.semillas}" value="#{seguimiento.libroActual.fechacosecha}" style="font-size: 11px;" >
+            <f:convertDateTime pattern="yyyy-MM-dd" />
+        </h:outputText>
+        <h:outputLabel value="Fecha final ciclo:*" for="fechaFin" style="font-size: 11px" 
+                       rendered="#{!seguimiento.deshabilitado and seguimiento.semillas}"  />
+        <p:calendar locale="es" id="fechaFin" showButtonPanel="true" showOn="button" immediate="true" mindate="#{seguimiento.libroActual.fechainiciclo}" size="10"
+                    pattern="yyyy-MM-dd" value="#{seguimiento.libroActual.fechafinciclo}" style="width:100%" 
+                    rendered="#{!seguimiento.deshabilitado and seguimiento.semillas}" >
+            <p:ajax event="dateSelect" listener="#{seguimiento.cambioFechaFinCiclo}" update="fechaFin" onerror="PF('msjerror').show()"  />
+        </p:calendar>
+        <h:outputLabel value="Fecha final ciclo:" rendered="#{seguimiento.deshabilitado and seguimiento.semillas}" />
+        <h:outputText rendered="#{seguimiento.deshabilitado and seguimiento.semillas}" value="#{seguimiento.libroActual.fechafinciclo}" style="font-size: 11px;" >
+            <f:convertDateTime pattern="yyyy-MM-dd" />
+        </h:outputText>
+        
+        
+        
+    </p:panelGrid>
+    
+</p:panelGrid>
+    <h:panelGroup style="display:block; text-align:center">
+        <p:commandButton value="Guardar" icon="ui-icon-disk" actionListener="#{seguimiento.guardarLibroModificado}" update=":growl" rendered="#{!seguimiento.deshabilitado}" />
+        <p:commandButton icon="ui-icon-close" value="Cerrar" oncomplete="detsLibro.hide();"   />
+    </h:panelGroup>
+</h:form>
+</p:dialog>
+
+
+<p:dialog modal="true"   visible="false" showEffect="slide" hideEffect="slide" resizable="false" 
+          closable="false" header="INGRESO DE RECURSOS - #{seguimiento.controlActual.idproducto.nombrerequisito}"   
+          id="ingresoAct1" widgetVar="ingresoAct" width="1060px" height="505px" style="top: 50px; left: 250px; font-size: 10px; color: white; text-align: center" >
+    <f:facet name="header">
+        <h:outputText value="#{seguimiento.controlActual.idproducto.idactividad.nombreactividad} - #{seguimiento.controlActual.idproducto.nombrerequisito}" style="font-size: 12px; color: white" />
+    </f:facet> 
+    <h:form id="formai"  style="position: relative; top:-11px; border: none; border-width: 0px; height: 100%" > 
+        <p:panelGrid columns="1" styleClass="noBordersTd noBordersTr" style="font-size: 10px;width: 100%;height: 500px" id="pnlrecs" > 
+            
+            <h:panelGrid columns="6" style="border-color: gray;height: 12px;display: block" id="ff"  >
+                <h:outputText value="Especie:"   style="font-size: 10px; font-weight: bold; color: #00aca2" />
+                <h:outputText value="#{seguimiento.labelEsps}"   style="font-size: 10px; color: #00aca2" />
+                <h:outputText value="Variedad:"   style="font-size: 10px; font-weight: bold; color: #00aca2" />
+                <h:outputText value="#{seguimiento.labelVars}"   style="font-size: 10px; color: #00aca2" />
+                <h:outputText value="Tipo de Cosecha:"   style="font-size: 10px; font-weight: bold; color: #00aca2" 
+                              rendered="#{seguimiento.perennes}" />
+                <h:outputText value="#{seguimiento.labeltiposCosecha}"   style="font-size: 10px; color: #00aca2"
+                              rendered="#{seguimiento.perennes}" />
+            </h:panelGrid>    
+            
+            
+            <p:tabView style="overflow: auto; font-size: 10px;background:none; height: 440px;display: block;width: 100%">
+                <p:tab title="Recursos">
+                    <h:panelGrid columns="1" cellpadding="10" style="width: 100%; " id="kk">
+                        
+                        <p:selectOneRadio id="recurso" value="#{seguimiento.recurso}"  layout="grid" columns="5">
+                            <p:ajax listener="#{seguimiento.cargarRecurso()}" update="ifr" onerror="PF('msjerror').show()"  />
+                            <f:selectItems value="#{seguimiento.recursos}" var="c" itemLabel="#{recurso}" itemValue="#{recurso}"/>
+                            
+                        </p:selectOneRadio>
+                    </h:panelGrid>
+                    <h:panelGrid id="ifr"  style="width: 100%; ">
+                        <iframe src="#{seguimiento.obtenerDirVariable2()}" scrolling="no" style="width: 100%; height: 330px;" ></iframe>   
+                    </h:panelGrid>
+                </p:tab>
+                <p:tab title="Siguiente Actividad" rendered="#{!seguimiento.libroCerrado}">
+                    <h:panelGrid columns="2" cellpadding="10">
+                        <h:outputText value="Actividad:" />
+                        <p:selectOneMenu id="act" value="#{seguimiento.idActiv}" style="width: 160px" 
+                                         rendered="#{seguimiento.libroActual ne null and seguimiento.libroActual.idlibrocampo ne 0}"  >
+                            <p:ajax update="control" listener="#{seguimiento.cargarSubacts}" onerror="PF('msjerror').show()"  />
+                            <f:selectItem itemLabel="--Seleccionar--" itemValue="0" />
+                            <f:selectItems value="#{seguimiento.comboActividades}"/>
+                        </p:selectOneMenu>
+                    </h:panelGrid>
+                    <h:outputText value="Subactividades" />
+                    <p:selectOneRadio id="control" value="#{seguimiento.control}"  layout="grid" columns="3">
+                        <p:ajax update="control" onerror="PF('msjerror').show()"  />
+                        <f:selectItems value="#{seguimiento.controlesS}" var="c" itemLabel="#{control}" itemValue="#{control}"/>
+                    </p:selectOneRadio>
+                    <p:commandButton value="Guardar Siguiente Actividad" icon="ui-icon-disk" actionListener="#{seguimiento.guardarIngresoDiario}" update=":growl,:forma:pnltotal"  />
+                </p:tab>
+            </p:tabView>
+            <f:facet name="footer">
+                <h:panelGroup style="display:block; text-align:center">
+                    <p:commandButton icon="ui-icon-close" value="Cerrar" actionListener="#{seguimiento.verificarCierre()}"
+                                     oncomplete="ingresoAct.hide();" update=":forma:pnltotal :growl"   />
+                </h:panelGroup>
+            </f:facet>
+        </p:panelGrid>
+    </h:form>
+</p:dialog>
+<h:form id="forma" style="width: 110%">
+    <p:ajaxStatus onstart="dialogoM.show()" oncomplete="dialogoM.hide()" />
+    <h:panelGrid columns="13" style="width: 100%; font-size: 11px" styleClass="noBordersTd" id="pnl1">
+        <h:outputText value="" style="width: 120px; display: block" />
+        <h:outputText value="SELECCIONAR LIBRO:" style="width: 140px; display: block; font-weight: bold" />
+        <h:panelGrid columns="1" styleClass="noBordersTd" >
+            <p:selectOneRadio id="filtro" value="#{seguimiento.estadoLibro}" 
+                              style="font-size: 8px; width: 10px;" columns="1" >
+                <p:ajax update=":formadets, :forma, pnl1" listener="#{seguimiento.cargarEstados()}" onerror="PF('msjerror').show()"  />
+                <f:selectItem itemLabel="Abiertos" itemValue="PE" />
+                <f:selectItem itemLabel="Cerrados" itemValue="CU" />
+            </p:selectOneRadio>
+        </h:panelGrid>
+        <h:outputText value="Libro de Campo:" style="width: 95px; display: block"/>
+        <p:selectOneMenu id="libro" value="#{seguimiento.libroActual.idlibrocampo}" style="width: 300px;font-size: 10px" filter="true" filterMatchMode="contains"  >
+            <p:ajax update=":formadets, :forma, pnl1, pnltotal " 
+                    listener="#{seguimiento.cargarDatosLibro1}"   onerror="PF('msjerror').show()"  />
+            <f:selectItem itemLabel="--Seleccionar--" itemValue="0" />
+            <f:selectItems value="#{seguimiento.comboLibros}" />
+        </p:selectOneMenu> 
+        <h:outputText value="Año:" style="width: 30px; display: block" rendered="#{seguimiento.perennes}" />
+
+        <p:selectOneMenu id="anio" value="#{seguimiento.anioActual}" style="width: 60px" 
+                         rendered="#{seguimiento.perennes}"  >
+            <p:ajax update=":formadets, :forma, pnl1" listener="#{seguimiento.cargarDatosLibro1}" onerror="PF('msjerror').show()"  />
+            <f:selectItems value="#{seguimiento.comboAños}"/>
+        </p:selectOneMenu>  
+
+        <h:outputText value="" style="width: 30px; display: block" rendered="#{seguimiento.perennes}" />
+        <h:outputText value="" style="width: 30px; display: block" rendered="#{!seguimiento.perennes}" />
+        <h:outputText value="" style="width: 60px; display: block" rendered="#{!seguimiento.perennes}" />
+        <h:outputText value="" style="width: 30px; display: block" rendered="#{!seguimiento.perennes}" />
+
+        <p:commandButton title="Portada de Libro" icon="ui-icon-document" action="#{seguimiento.cargarDatosLibro(false)}" oncomplete="detsLibro.show()" 
+                         disabled="#{seguimiento.libroActual.idlibrocampo eq 0}"
+                         update=":formadets, pnltotal :vars :varSel1 :varSel" />
+       
+         <p:commandButton title="Reporte Libro" icon="ui-icon-arrowthickstop-1-e"  id="btnImp" rendered="true"
+                         disabled="#{seguimiento.libroActual.idlibrocampo eq 0}"
+                         onclick="window.open('#{seguimiento.urlRep}')"  />
+        
+        <p:commandButton title="Costos Fijos" icon="ui-icon-clipboard" onclick="costosF.show()" action="#{seguimiento.inicializarCosto()}"
+                         disabled="#{seguimiento.libroActual.idlibrocampo eq 0}" update=":form4"  />
+        <p:commandLink title="Actualizar " styleClass="ui-icon ui-icon-refresh" action="#{seguimiento.cargarDatosLibro1()}"
+                       update=":formadets, :forma" disabled="#{seguimiento.libroActual.idlibrocampo eq 0 or seguimiento.libroActual.estadolibrocampo eq 'CU'}" />
+    </h:panelGrid>
+    <p:panelGrid columns="1" style="width: 101%;font-size: 11px; " 
+                 rendered="#{seguimiento.libroActual.idlibrocampo ne 0}" id="pnltotal" >
+        <f:facet name="header">
+            <h:outputText value="ACTIVIDADES" style="font-size: 12px; color: white" />
+        </f:facet>     
+        <p:tabView value="#{seguimiento.actividadesLibro}" var="act" id="actividades3"  effect="fade"  rendered="true"
+                     activeIndex="#{seguimiento.tabActivo}" dynamic="true" styleClass="ui-tabs-left ui-tabs-nav" orientation="left" 
+                     style="overflow: auto; font-size: 10px;background:none; height: 450px;width: 101%;display: block;left: -8px; top: -4px; ">
+            <p:ajax event="tabChange" update="actividades3" listener="#{seguimiento.inicializar()}" onerror="PF('msjerror').show()"  />
+            <p:tab title="#{act.nombreactividad}" id="act1" titleStyleClass="completed" disabled="false" titleStyle="font-size:9px"   >
+                <h:panelGrid columns="2" styleClass="panelDatosActividad" id="pnlAct" 
+                             style="position: relative; top:-5px;width: 100%; display: block">
+                    <h:panelGrid columns="2" style="width: 100%; display: block">
+                        <h:outputText value="Actividad:" style="font-weight: bold" />
+
+                        <h:outputText value="#{act.nombreactividad}" style="font-weight: bold;width: 250px; display: block"  />
+
+                        <h:outputText value="#{act.detallelibro.estadodetallelibro.equals('CU')?'Cumplido por:':'Encargado/s:'}"/>
+
+                        <h:outputText value="#{act.detallelibro.idempleado.apellidoempleado} #{act.detallelibro.idempleado.nombreempleado}" />
+
+                    </h:panelGrid>
+                    <h:panelGrid columns="3" style="width: 100%; display: block">
+                        <h:outputText value="Observaciones:" />
+                        <h:panelGrid columns="3" styleClass="panelDatosActividad" id="btns" style="width: 100%; display: block">
+                            <p:inputTextarea cols="35" rows="2" value="#{act.detallelibro.observacionesdetallelibro}" rendered="#{!seguimiento.libroCerrado}"
+                                             maxlength="100" onkeyup="v28(this.value, this.name);" style="text-transform: uppercase" /><br/>
+                            <h:outputText value="#{act.detallelibro.observacionesdetallelibro}" rendered="#{seguimiento.libroCerrado}" />
+                            <p:commandButton title="Guardar" icon="ui-icon-disk" actionListener="#{seguimiento.guardarDet(act.detallelibro)}" 
+                                        update=":growl,pnlAct, :forma:pnltotal, actividades3" rendered="#{!seguimiento.libroCerrado}" />
+
+                            
+                            <p:commandButton value="Habilitar" icon="ui-icon-folder-open" actionListener="#{seguimiento.habilitarAct(act.detallelibro)}" 
+                                         update=":growl,pnlAct, actividades3 panelCon :forma:pnltotal" rendered="#{act.detallelibro.estadodetallelibro eq 'CU'}" />
+                        </h:panelGrid>
+                    </h:panelGrid>
+                </h:panelGrid>
+                <p:panelGrid styleClass="panelDatosActividad" id="panelCon" columns="1" style="width: 100%">
+                    <f:facet name="header">
+                        <h:outputText value="Subactividades" style="font-size: 11px; color: white" />
+                    </f:facet> 
+                    <h:panelGrid columns="6" rendered="#{seguimiento.plantas}" >
+                        <h:outputText value="Especie:" style="font-size: 10px;font-weight: bold" rendered="#{seguimiento.plantas}" />
+
+                        <h:outputText id="lblesp" value="#{seguimiento.labelEsps}" style="font-size: 10px" rendered="#{seguimiento.plantas}" />
+                        <p:selectCheckboxMenu id="idespecie" value="#{seguimiento.selectedEspecies}" label="..." 
+                                              panelStyle="width:250px" rendered="#{seguimiento.plantas and !seguimiento.unaEspecie}"
+                            panelStyleClass="without-selectall">
+                            <p:ajax update="lblesp pnlV" listener="#{seguimiento.checkEspecies}" onerror="PF('msjerror').show()"  />
+                            <f:selectItems value="#{seguimiento.especiesS}" id="g2"/>
+                        </p:selectCheckboxMenu>   
+                        <h:panelGrid columns="6" id="pnlV" >
+                            <h:outputText value="Variedad:" style="font-size: 10px;font-weight: bold" rendered="#{seguimiento.plantas}" />
+
+                            <h:outputText id="lblvar" value="#{seguimiento.labelVars}" style="font-size: 10px" rendered="#{seguimiento.plantas}" />
+                            <p:selectCheckboxMenu id="idvariedad" value="#{seguimiento.selectedVariedades}" label="..." 
+                                                  panelStyle="width:250px" rendered="#{seguimiento.plantas and seguimiento.idEspecie ne 0 and !seguimiento.unaVariedad}"
+                                panelStyleClass="without-selectall" >
+                                <p:ajax  update="lblvar" listener="#{seguimiento.checkVariedades}" onerror="PF('msjerror').show()"  />
+                                <f:selectItems value="#{seguimiento.variedadesS}" id="g" />
+                            </p:selectCheckboxMenu>                  
+                        </h:panelGrid>
+                    </h:panelGrid>                        
+                    <h:panelGrid columns="5" rendered="#{seguimiento.perennes}" >
+                        <h:outputText value="Variedad:" style="font-size: 10px" rendered="#{seguimiento.perennes}" />
+                        <h:outputText id="lblvar2" value="#{seguimiento.labelVars}" style="font-size: 10px" rendered="#{seguimiento.perennes}" />
+                        <p:selectCheckboxMenu id="idvariedadP" value="#{seguimiento.selectedVariedades}" label="..." 
+                            panelStyle="width:250px;" rendered="#{seguimiento.perennes and seguimiento.idEspecie ne 0 and !seguimiento.unaVariedad}"
+                            panelStyleClass="without-selectall">
+                            <p:ajax update="lblvar2 pnlT" listener="#{seguimiento.checkVariedades}" onerror="PF('msjerror').show()"  />
+                            <f:selectItems value="#{seguimiento.variedadesS}" />
+                        </p:selectCheckboxMenu>  
+                        <h:panelGrid columns="6" id="pnlT" >
+                            <h:outputText value="Tipo de Cosecha:" style="font-size: 10px" rendered="#{seguimiento.perennes}" />
+                            <h:outputText id="lbltip" value="#{seguimiento.labeltiposCosecha}" style="font-size: 10px" rendered="#{seguimiento.perennes}" />
+                            <p:selectCheckboxMenu id="idTipoCosP" value="#{seguimiento.selectedTiposCosecha}" label="..." 
+                                                  panelStyle="width:250px" rendered="#{seguimiento.perennes and seguimiento.idVariedad ne 0 and !seguimiento.unTipoCosecha}"
+                                panelStyleClass="without-selectall">
+                                <p:ajax update="lbltip" listener="#{seguimiento.checkTiposCos()}" onerror="PF('msjerror').show()"  />
+                                <f:selectItems value="#{seguimiento.tiposCosechaS}" />
+                            </p:selectCheckboxMenu> 
+                        </h:panelGrid>
+                    </h:panelGrid>
+
+                    <p:dataGrid var="control" value="#{act.controlProdList}" columns="5"  rows="25" paginator="false" id="controles"
+                                style="font-size: 7px">
+                        <p:panel style="text-align:center;width: 120px" styleClass="#{control.estadoControl}"  >
+                            <h:panelGrid columns="1" style="width:100%; "  >  
+                                <p:commandLink id="ajax" actionListener="#{seguimiento.cargaDatosControl(control,act)}" 
+                                               oncomplete="ingresoAct.show()" update=":ingresoAct1 :formai:ff" >
+                                    <h:outputText value="#{control.idproducto.nombrerequisito}"  style="font-size: 8px" />
+                                </p:commandLink>                                    
+                            </h:panelGrid>
+                        </p:panel>
+                    </p:dataGrid>
+                    <br/>
+
+                    <h:panelGrid columns="12"  rendered="true" id="prueba">
+                        <h:outputText value="Sin Actividades" />
+                        <p:panel style="width: 30px; height: 10px; border-color: gray; background: white; "  />
+                        <h:outputText value="" style="width: 30px; display: block"  />
+                        <h:outputText value="Actividades realizadas" />
+                        <p:panel style="width: 30px; height: 10px; border-color: gray; background: sandyBrown" />
+                        <h:outputText value="" style="width: 30px; display: block"  />
+                        <h:outputText value="Última Actividad" />
+                        <p:panel style="width: 30px; height: 10px; border-color: gray; background: yellow"  />
+                        <h:outputText value="" style="width: 30px; display: block"  />
+                        <h:outputText value="Siguiente Actividad" />
+                        <p:panel style="width: 30px; height: 10px; border-color: gray; background: springGreen" />
+                        <h:outputText value="" style="width: 30px; display: block"  />
+                    </h:panelGrid>                                     
+                </p:panelGrid>
+            </p:tab>
+        </p:tabView>
+    </p:panelGrid>
+</h:form>
+</ui:define>
+</ui:composition>
+</body>
+</html>

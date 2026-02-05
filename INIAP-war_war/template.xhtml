@@ -1,0 +1,351 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:recursos="http://xmlns.jcp.org/jsf/composite/componentes"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"> 
+
+
+    
+    <h:head>
+        <meta http-equiv='Content-Type' content='text/html; charset=UTF-8' />
+        <link rel='stylesheet' type='text/css' media='all' href='#{seguridad.URLPrincipal}/resources/css/default.css' />
+        <link rel='stylesheet' type='text/css' media='all' href='#{seguridad.URLPrincipal}/resources/css/cssLayout.css' />
+        <link rel='stylesheet' type='text/css' media='all' href='#{seguridad.URLPrincipal}/resources/css/menu.css' />
+        <script type="text/javascript" src="#{seguridad.URLPrincipal}/resources/js/funciones.js"></script> 
+
+        <link rel="shortcut icon" href="http://www.iniap.gob.ec/wp-content/themes/institucion/favicon.ico" type="image/x-icon" />
+
+
+        <title>Instituto Nacional de Investigaciones Agropecuarias</title>
+    </h:head>
+    <style type="text/css">
+        .ui-growl {
+             right: 40%;
+             top: 50%;
+         }
+     </style>
+    <h:body>
+        <center>
+            <div id="top">
+                <div id='page' class='hfeed' style='z-index:1'>
+                    <div style=''>
+                        <img alt='Ecuador Ama la Vida' width='488' height='301' style='position:absolute; margin-left:-630px; margin-top:-35px; z-index:-3; width:488px; height:301px;' src='#{seguridad.URLPrincipal}/resources/imagenes/ecuador_ama_la_vida.jpg' />
+                        
+                        <img alt='Instituo Nacional Autonomo de Investigaciones Agropecuarias' src='#{seguridad.URLPrincipal}/resources/imagenes/LOGO-INIAP.jpg' style='width:217px; height:80px; position:absolute; margin-left:240px; z-index:-3; margin-top:-25px;'/>
+                    </div>
+                    <div style="color: white">
+                        <p:clock pattern="yyyy-MM-dd HH:mm:ss" />
+                    </div>
+                    <div id='contenidomenu'>
+                        <p:growl id="growl" showDetail="true" sticky="true" />
+                        
+                        <h:form>
+                            <p:remoteCommand name="rc" actionListener="#{seguridad.logout()}" />
+                            <p:idleMonitor onactive="if(#{seguridad.usuarioActual != null}) {rc();sessionTimeOutDialog.show();}" timeout="#{seguridad.institucionActual.timeout}"  />
+                            <p:dialog header="SESIÓN CADUCADA" widgetVar="sessionTimeOutDialog"
+                             modal="true" closable="false" width="400" visible="false">
+                                 <h:outputText value="La sesión ha caducado, por favor pulse sobre el siguiente botón para acceder de nuevo a la Aplicación!" />
+                                 <br/>
+                                 <p:commandButton action="#{seguridad.logout()}" value="Ingresar de nuevo" />
+                            </p:dialog>
+                        </h:form>
+                        <p:dialog id="loginDialog" modal="true" closable="false" hideEffect="explode" showEffect="blind" resizable="false"  header="Login" widgetVar="login" >
+                            
+                        </p:dialog>
+        <p:dialog id="errord" modal="true" closable="true" hideEffect="explode" 
+                  showEffect="blind" resizable="false"  header="Error" widgetVar="msjerror" >
+            <h:panelGroup layout="block" styleClass="ui-message-error ui-widget ui-corner-all">
+                <h:outputText value="Se perdió la comunicación con el Servidor." /><br />
+                <h:outputText value="Por favor contactar con el Administrador de la red o Actualizar la página." /><br />
+            </h:panelGroup>
+        </p:dialog>                        
+                        <p:dialog id="cambioDialog" modal="true" closable="false" hideEffect="explode" showEffect="blind" resizable="false" header="Cambiar contraseña" widgetVar="chpass"
+                                  visible="#{seguridad.cambia == 2}" >
+                            <h:form >
+                                <h:panelGrid columns="1" style="font-size: 11px" id="as">
+                                    <h:panelGroup style="display:block; text-align:center">
+                                        <p:graphicImage url="#{seguridad.URLPrincipal}/resources/imagenes/cambio.gif" width="50" height="50" />
+                                    </h:panelGroup>
+                                    <h:outputLabel value="" style="width: 50px;height: 15px;display: block" />
+                                    <h:outputLabel value="" style="width: 50px;height: 15px;display: block" />
+                                    
+                                    <h:panelGrid columns="1" rendered="#{seguridad.cambioExito}" >
+                                        <h:outputLabel value="PRESIONE EL SIGUIENTE BOTÓN Y SE LE " style="font-weight: bold; font-size: 11px" />
+                                        <h:outputLabel value="REDIRECCIONARÁ A LA PANTALLA DE LOGIN" style="font-weight: bold; font-size: 11px" />
+                                        <h:outputLabel value="" style="width: 50px;height: 15px;display: block" />
+                                        <f:facet name="footer">
+                                            <h:panelGroup style="display:block; text-align:center">
+                                                <p:commandButton value="LOGIN" icon="ui-icon-check" action="#{seguridad.logout()}" rendered="#{seguridad.cambioExito}"  /> 
+                                            </h:panelGroup>
+                                        </f:facet>
+                                    </h:panelGrid>
+                                    <h:panelGrid columns="2" rendered="#{!seguridad.cambioExito}" >
+                                        <h:outputLabel for="passActual" value="Contraseña Actual:" />
+                                        <p:password id="passActual" value="#{seguridad.passAnterior}" >
+                                            <p:focus />
+                                        </p:password>
+                                        <h:outputLabel for="passwordNuevo" value="Nueva:" />
+                                        <p:password  id="passwordNuevo" value="#{seguridad.passNueva}" />
+                                        <h:outputLabel for="passwordNuevoC" value="Verifica:" />
+                                        <p:password  id="passwordNuevoC" value="#{seguridad.passConfirma}" />
+                                        <h:outputText value="" style="width: 30px; height: 20px; display: block" />
+                                        <f:facet name="footer">
+                                            <h:panelGroup style="display:block; text-align:center">
+                                                <p:commandButton value="Aceptar" icon="ui-icon-check" actionListener="#{seguridad.cambiaPwd()}" update=":growl as" /> 
+                                                <p:commandButton value="Cancelar" icon="ui-icon-close" type="button" onclick="chpass.hide()" rendered="#{seguridad.cambia != 2}" />
+                                            </h:panelGroup>
+                                        </f:facet>
+                                    </h:panelGrid>
+                                </h:panelGrid>
+                            </h:form>
+                        </p:dialog>
+                        <p:dialog id="cerrar" modal="true" closable="false" hideEffect="explode" showEffect="blind" resizable="false" header="Cambiar contraseña" widgetVar="cerrarD"
+                                  visible="#{seguridad.cambia == 2}" >
+                            <h:form >
+                                <h:panelGrid columns="1" style="font-size: 11px">
+                                    <h:panelGroup style="display:block; text-align:center">
+                                        <p:graphicImage url="#{seguridad.URLPrincipal}/resources/imagenes/cambio.gif" width="50" height="50" />
+                                    </h:panelGroup>
+                                    <h:outputLabel value="" style="width: 50px;height: 15px;display: block" />
+                                    <h:outputLabel value="PRESIONE EL BOTÓN ACEPTAR Y SE LE" style="font-weight: bold; font-size: 11px" />
+                                    <h:outputLabel value="REDIRECCIONARÁ A LA PANTALLA DE LOGIN." style="font-weight: bold; font-size: 11px" />
+                                    <h:outputLabel value="" style="width: 50px;height: 15px;display: block" />
+                                    <h:panelGrid columns="2">
+                                        
+                                        <h:outputText value="" style="width: 30px; height: 20px; display: block" />
+                                        <f:facet name="footer">
+                                            <h:panelGroup style="display:block; text-align:center">
+                                                <p:commandButton value="Aceptar" icon="ui-icon-check" action="#{seguridad.logout()}"  /> 
+                                                
+                                            </h:panelGroup>
+                                        </f:facet>
+                                    </h:panelGrid>
+                                </h:panelGrid>
+                            </h:form>
+                        </p:dialog>
+                        <p:dialog id="timeOut1" modal="true" closable="false" hideEffect="explode" showEffect="blind" resizable="false" header="Time Out (Tiempo máximo de sesión para Usuarios)" widgetVar="timeOut"
+                                  visible="false" >
+                            <h:form >
+                                <h:panelGrid columns="2" style="font-size: 11px">
+                                    <p:graphicImage url="#{seguridad.URLPrincipal}/resources/imagenes/hourglass.png" width="100" height="100" />
+                                    <h:panelGrid columns="1">
+                                        <h:outputLabel for="filtro" value="Time Out:" />
+                                        <p:selectOneRadio id="filtro" value="#{seguridad.timeOut}" columns="2">
+                                            <f:selectItem itemLabel="30min." itemValue="30" />
+                                            <f:selectItem itemLabel="1h." itemValue="60" />
+                                            <f:selectItem itemLabel="1:30h." itemValue="180" />
+                                            <f:selectItem itemLabel="2h." itemValue="240" />
+                                        </p:selectOneRadio>
+                                        <h:outputText value="" style="width: 30px; height: 20px; display: block" />
+                                        <f:facet name="footer">
+                                            <h:panelGroup style="display:block; text-align:center">
+                                                <p:commandButton value="Aceptar" icon="ui-icon-check" actionListener="#{seguridad.cambiaTimeOut()}" oncomplete="timeOut.hide()"  update=":growl" /> 
+                                                <p:commandButton value="Cancelar" icon="ui-icon-close" type="button" onclick="timeOut.hide()"  />
+                                            </h:panelGroup>
+                                        </f:facet>
+                                    </h:panelGrid>
+                                </h:panelGrid>
+                            </h:form>
+                        </p:dialog>
+                        <p:dialog id="fechasAnt1" modal="true" closable="false" hideEffect="explode" showEffect="blind" resizable="false" header="Usar Fechas Anteriores" widgetVar="fechasAnt"
+                                  visible="false" >
+                            <h:form >
+                                <h:panelGrid columns="2" style="font-size: 11px">
+                                    <p:graphicImage url="#{seguridad.URLPrincipal}/resources/imagenes/fecha.png" width="100" height="100" />
+                                    <h:panelGrid columns="1">
+                                        <h:outputLabel for="filtro1" value="Usa fechas anteriores:" />
+                                        <h:panelGrid columns="2">
+                                            <h:outputText value="" style="width: 40px; display: block" />
+                                            <p:selectOneRadio id="filtro1" value="#{seguridad.fechaAnt}" columns="2">
+                                                <f:selectItem itemLabel="SI" itemValue="SI" />
+                                                <f:selectItem itemLabel="NO" itemValue="NO" />
+                                            </p:selectOneRadio>
+                                        </h:panelGrid>
+                                        <h:outputText value="" style="width: 30px; height: 20px; display: block" />
+                                        <f:facet name="footer">
+                                            <h:panelGroup style="display:block; text-align:center">
+                                                <p:commandButton value="Aceptar" icon="ui-icon-check" actionListener="#{seguridad.usarFechasAnt()}" oncomplete="fechasAnt.hide()"  update=":growl" /> 
+                                                <p:commandButton value="Cancelar" icon="ui-icon-close" type="button" onclick="fechasAnt.hide()"  />
+                                            </h:panelGroup>
+                                        </f:facet>
+                                    </h:panelGrid>
+                                </h:panelGrid>
+                            </h:form>
+                        </p:dialog>
+                        
+                        <p:dialog id="iva1" modal="true" closable="false" hideEffect="explode" showEffect="blind" resizable="false" 
+                                  header="VALOR DE IVA" widgetVar="iva"
+                                  visible="false" >
+                            <h:form >
+                                <h:panelGrid columns="2" style="font-size: 11px">
+                                    <p:graphicImage url="#{seguridad.URLPrincipal}/resources/imagenes/iva.png" />
+                                    <h:panelGrid columns="2">
+                                        <h:outputLabel  value="%IVA:" style="font-size: 14px" />
+                                        <p:inputText value="#{seguridad.valorivaInst}" size="6" onkeypress="return validateFloatKeyPress(this, event, 6, 2);" >
+                                            <f:convertNumber maxFractionDigits="2" minFractionDigits="2" />
+                                        </p:inputText>
+                                        <h:outputText value="" style="width: 30px; height: 20px; display: block" />
+                                        <f:facet name="footer">
+                                            <h:panelGroup style="display:block; text-align:center">
+                                                <p:commandButton value="Guardar" icon="ui-icon-check" actionListener="#{seguridad.guardarIva()}"  update=":growl" /> 
+                                                <p:commandButton value="Cerrar" icon="ui-icon-close" type="button" onclick="iva.hide()"  />
+                                            </h:panelGroup>
+                                        </f:facet>
+                                    </h:panelGrid>
+                                </h:panelGrid>
+                            </h:form>
+                        </p:dialog>
+                        
+                        <p:dialog id="correo1" modal="true" closable="false" hideEffect="explode" showEffect="blind" resizable="false" 
+                                  header="PARÁMETROS DE CORREO" widgetVar="correo"
+                                  visible="false" >
+                            <h:form >
+                                <h:panelGrid columns="2" style="font-size: 11px">
+                                    <p:graphicImage url="#{seguridad.URLPrincipal}/resources/imagenes/mail.png" />
+                                    <h:panelGrid columns="2" id="c">
+                                        <h:outputLabel  value="Nombre de Servidor de Correo:" style="font-size: 14px" />
+                                        <p:inputText value="#{seguridad.servidorCorreo}" size="50" style="font-size: 13px" />
+                                        <h:outputLabel  value="Puerto de Salida de Correo:" style="font-size: 14px" />
+                                        <p:inputText value="#{seguridad.puertoCorreo}" size="50" style="font-size: 13px" />
+                                        <h:outputLabel  value="Nombre de Cuenta de Correo:" style="font-size: 14px" />
+                                        <p:inputText value="#{seguridad.cuentaCorreo}" size="50" style="font-size: 13px" />
+                                        <h:outputLabel  value="Password de Cuenta de Correo:" style="font-size: 14px" />
+                                        <p:inputText value="#{seguridad.claveCorreo}" size="50" style="font-size: 13px" />
+                                        <h:outputText value="" style="width: 30px; height: 20px; display: block" />
+                                        <f:facet name="footer">
+                                            <h:panelGroup style="display:block; text-align:center">
+                                                <p:commandButton value="Guardar" icon="ui-icon-check" actionListener="#{seguridad.guardarCorreo()}"  update=":growl c" /> 
+                                                <p:commandButton value="Cerrar" icon="ui-icon-close" type="button" onclick="correo.hide()"  />
+                                            </h:panelGroup>
+                                        </f:facet>
+                                    </h:panelGrid>
+                                </h:panelGrid>
+                            </h:form>
+                        </p:dialog>
+                        
+                    </div>
+                    <p:outputPanel autoUpdate="true" style='margin-top:-45px; ' >
+                            <!--                            <recursos:menu id="menuGeneral" />-->
+                             
+                        <c:if test="#{seguridad.autentificado}">
+                            <recursos:menuPF id="menuGeneralPF" /> 
+                            <h:form >
+                                
+                                <p:commandButton value="Salir" icon="ui-icon-power" action="#{seguridad.logout()}" title="Salir del Sistema"
+                                           style="position: relative;top: -30px;right: -350px;font-weight: bold; z-index: 100; font-size: 10px"      />
+                                <h:outputText value="Usuario: #{seguridad.obtenerNombreUsuario()}" 
+                                          style="position: relative;top: -30px;right: -400px;font-weight: bold; color: white;z-index: 100; font-size: 9px" />
+                            </h:form>
+
+
+                        </c:if>
+                    </p:outputPanel>
+                    
+                </div>
+            </div>
+            <div>
+                <div id="contenido" class="center_content" style="top: -50px; " >
+                    <script type="text/javascript">
+                        PrimeFaces.locales['es'] = {
+                            closeText: 'Cerrar',
+                            prevText: 'Anterior',
+                            nextText: 'Siguiente',
+                            monthNames: ['Enero','Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'],
+                            monthNamesShort: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun','Jul','Ago','Sep','Oct','Nov','Dic'],
+                            dayNames: ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'],
+                            dayNamesShort: ['Dom','Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab'],
+                            dayNamesMin: ['D','L','M','X','J','V','S'],
+                            weekHeader: 'Semana',
+                            firstDay: 1,
+                            isRTL: false,
+                            showMonthAfterYear: false,
+                            yearSuffix: '',
+                            timeOnlyTitle: 'Sólo hora',
+                            timeText: 'Tiempo',
+                            hourText: 'Hora',
+                            minuteText: 'Minuto',
+                            secondText: 'Segundo',
+                            currentText: 'Fecha actual',
+                            ampm: false,
+                            month: 'Mes',
+                            week: 'Semana',
+                            day: 'Día',
+                            allDayText : 'Todo el día'
+                        };
+                    </script>
+                    <c:if test="#{seguridad.autentificado}">
+                        <ui:insert name="content">Content</ui:insert>
+                    </c:if>
+                    <p:outputPanel autoUpdate="true"  >
+                        <c:if test="#{!seguridad.autentificado}">
+                            <h:form style='margin-top:220px; '  >
+                                <p:panelGrid columns="2" >
+                                    <f:facet name="header">
+                                        <h:outputText value="Ingreso al Sistema" />
+                                    </f:facet>
+                                    <h:panelGrid columns="2" width="90%" styleClass="noBordersTd" >
+                                        <p:graphicImage url="#{seguridad.URLPrincipal}/resources/imagenes/login.gif" />
+                                        <h:panelGrid columns="2">
+                                            <h:outputLabel for="username" value="Usuario:" />
+                                            <p:inputText id="username" value="#{seguridad.nombre}">
+                                                <p:focus />
+                                            </p:inputText>
+                                            <h:outputLabel for="password" value="Password:" />
+                                            <p:password  id="password" value="#{seguridad.password}" />
+                                            <f:facet name="footer">
+                                                <h:panelGroup style="display:block; text-align:center">
+                                                    <p:commandButton value="Aceptar" icon="ui-icon-check" actionListener="#{seguridad.autentifica}" 
+                                                                 oncomplete="handleLoginRequest(xhr, status, args); " update=":growl :cambioDialog" /> 
+                                                </h:panelGroup>
+                                            </f:facet>
+                                        </h:panelGrid>
+                                    </h:panelGrid>
+                                </p:panelGrid>
+                            </h:form>    
+                        </c:if>
+                    </p:outputPanel>
+                </div>
+            </div>
+            <div id="bottom" style="left: 10px;margin-top: -100px" >
+                <img src='#{seguridad.URLPrincipal}/resources/imagenes/img_line_ecuador_logo.png' width="960" height="52" />
+                <div class="base_foo">
+                    <div class="logo1"><img src="#{seguridad.URLPrincipal}/resources/imagenes/LOGO-INIAP.jpg" alt="Instituto Nacional de Investigaciones Agropecuarias" width="180"/></div>
+                    <div class="logo2">
+                        <img src="#{seguridad.URLPrincipal}/resources/imagenes/ecuadoramalavida_logo.png" alt="Ecuador ama la vida"/>
+                    </div>
+                    <div class="logradouro">
+                        <p>
+                            Eloy Alfaro N30-350 y Amazonas                <br/>
+                            Quito - Ecuador                <br/> Tel&eacute;fono:
+                            593-2 256 5939                <br/> <a href="http://www.iniap.gob.ec/web/contacto/">Contacto</a> 
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </center>
+        <script type="text/javascript">
+            function handleLoginRequest(xhr, status, args) {
+                if (args.validationFailed || !args.loggedIn) {
+                    jQuery('#loginDialog').effect("shake", {times: 3}, 700);
+                } else {
+                    login.hide();
+                }
+                if (args.validationFailed || args.intentos) {
+                    login.hide();
+                }
+            }
+            function handleCambioRequest(xhr, status, args) {
+                if (args.validationFailed || !args.cambioIn) {
+                    jQuery('#cambioDialog').effect("shake", {times: 3}, 700);
+                } else {
+                    chpass.hide();
+                }
+            }
+        </script>
+    </h:body>
+
+</html>

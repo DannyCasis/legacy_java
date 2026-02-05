@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+    <body>
+        <ui:composition template="./../../../template.xhtml">
+            <ui:define name="content">
+                <f:view>
+                    <h1><h:outputText value="Lote"/></h1><br/>
+                    <h:form>
+                        <h:outputText rendered="false" value="#{ubicacion.estacionLote.idparroquia.idcanton.idprovincia.idzona.descripcionzona} / #{ubicacion.estacionLote.idparroquia.idcanton.idprovincia.provinciadescripcion} / #{ubicacion.estacionLote.idparroquia.idcanton.descripcioncanton} / #{ubicacion.estacionLote.idparroquia.descripcionparroquia} / #{ubicacion.estacionLote.nombreestacion}"/>
+                        <h:panelGrid id="pnltodo" >
+                        <p:panelGrid columns="4" id="pnlLotenuevo" style="font-size: 12px" styleClass="noBordersTd">
+                            <f:facet name="header">
+                                <h:outputText value="Crear/Editar"/>        
+                            </f:facet>   
+                            <h:outputLabel value="Tipo de Lote:" for="tipoLote" />
+                            <p:selectOneRadio id="tipoLote" value="#{ubicacion.tipoLote}" style="font-size: 12px; width: 50px;  "   >
+                                <p:ajax update="pnltodo" />
+                                <f:selectItem itemLabel="Interno" itemValue="IN" />
+                                <f:selectItem itemLabel="Externo" itemValue="EX" />
+                            </p:selectOneRadio>
+                            
+                            <h:outputLabel value="Estación: *" id="est" rendered="#{ubicacion.tipoLote eq 'EX' and ubicacion.idprovincia ne 0}" />
+                            <p:selectOneMenu id="idestacion2" value="#{ubicacion.idestacion2}" rendered="#{ubicacion.tipoLote eq 'EX' and ubicacion.idprovincia ne 0}" style="width: 165px;" >
+                                <p:ajax listener="#{ubicacion.cambiaEstacion()}" />
+                                <f:selectItems value="#{ubicacion.comboEstacionProv}"/>
+                            </p:selectOneMenu> 
+                            
+                            <h:outputText value="" style="width: 30px; display: block" 
+                                          rendered="#{ubicacion.tipoLote eq 'EX' and ubicacion.idprovincia eq 0}" />
+                            <h:outputText value="" style="width: 30px; display: block" 
+                                          rendered="#{ubicacion.tipoLote eq 'EX' and ubicacion.idprovincia eq 0}" />
+                            
+                            <h:outputText value="" style="width: 30px; display: block" rendered="#{ubicacion.tipoLote eq 'IN'}" />
+                            <h:outputText value="" style="width: 30px; display: block" rendered="#{ubicacion.tipoLote eq 'IN'}" />
+                            <h:outputLabel value="Estación: *" for="idestacion" rendered="#{ubicacion.tipoLote eq 'IN'}" />
+                            <p:selectOneMenu id="idestacion" value="#{ubicacion.idestacion}" rendered="#{ubicacion.tipoLote eq 'IN'}" style="width: 165px;" >
+                                <p:ajax listener="#{ubicacion.cambiaEstacion()}" />
+                                <f:selectItems value="#{servicios.comboEstacion}"/>
+                            </p:selectOneMenu> 
+                            
+                            
+                            
+                            <h:outputText value="Provincia: *" rendered="#{ubicacion.tipoLote eq 'EX'}" />
+                            <p:selectOneMenu id="cboprovincia" value="#{ubicacion.idprovincia}"  rendered="#{ubicacion.tipoLote eq 'EX'}"  >
+                                <!-- TODO: update below reference to list of available items-->
+                                <p:ajax update="pnltodo" />
+                                <f:selectItem itemLabel="--Seleccionar--" />
+                                <f:selectItems value="#{ubicacion.comboProvincia}" />
+                            </p:selectOneMenu>  
+                            <h:outputText value="Canton:" rendered="#{ubicacion.tipoLote eq 'EX'}" />
+                            <p:selectOneMenu id="cbocanton" value="#{ubicacion.idcanton}"  rendered="#{ubicacion.tipoLote eq 'EX'}"  >
+                                <!-- TODO: update below reference to list of available items-->
+                                <p:ajax update="cboparroquia" />
+                                <f:selectItem itemLabel="--Seleccionar--" />
+                                <f:selectItems value="#{ubicacion.comboCantonXProvincia}" />
+                            </p:selectOneMenu>                            
+                            <h:outputText value="Parroquia:" rendered="#{ubicacion.tipoLote eq 'EX'}" />
+                            <p:selectOneMenu id="cboparroquia" value="#{ubicacion.idparroquia}"  rendered="#{ubicacion.tipoLote eq 'EX'}"  >
+                                <f:selectItem itemLabel="--Seleccionar--" />
+                                <f:selectItems value="#{ubicacion.comboParroquiaXCanton}" />
+                            </p:selectOneMenu>   
+                            
+                            <h:outputLabel value="Latitud Geo.: *" for="lat" />  
+                            <h:panelGrid columns="5" >
+                                <p:inputText id="lat"  value="#{ubicacion.loteActual.latitudgeo}" title="Latitud Geográfica" maxlength="18" size="17"
+                                             onkeypress="return validateFloatKeyPress(this, event, 7, 2);"  />
+                                <h:outputText value="°"   />
+                                <h:outputLabel value="Longitud Geo.: *" for="longitud" style="width: 105px; display: block" />
+                                <p:inputText id="longitud" value="#{ubicacion.loteActual.longitudgeo}" title="Longitud Geográfica" maxlength="18" size="17"
+                                             onkeypress="return validateFloatKeyPress(this, event, 7, 2);"  />
+                                <h:outputLabel value="°"   />
+                            </h:panelGrid> 
+                            <h:outputLabel value="Proceso: *"  style="width: 150px;display: block" />
+                            <p:selectOneMenu id="idproceso" value="#{ubicacion.idproceso}" style="width: 165px;"  >
+                                <p:ajax update="pnltodo" />
+                                <f:selectItems value="#{ubicacion.comboProcesos}"/>
+                            </p:selectOneMenu> 
+                            <h:outputText value="" style="width: 30px; display: block" />
+                            <h:outputText value="" style="width: 30px; display: block" />
+                            <h:outputLabel value="Número: *" for="numerolote" />
+                            <p:inputText id="numerolote" style="text-transform: uppercase" value="#{ubicacion.loteActual.numerolote}" 
+                                         title="Numerolote" size="35" onblur="this.value=this.value.toUpperCase();  " />
+                            <h:outputLabel value="Nombre: *" for="nombrelote" />
+                            <p:inputText id="nombrelote" style="text-transform: uppercase" value="#{ubicacion.loteActual.nombrelote}" 
+                                         title="Nombrelote"  size="35" onblur="this.value=this.value.toUpperCase();  " />
+                      
+                            <h:outputLabel value="Hectareas Totales: *" rendered="#{ubicacion.idproceso ne 2}" id="et1" />
+                            <h:outputLabel value="m² Totales: *" rendered="#{ubicacion.idproceso eq 2}" id="et2"  />
+                            
+                            <p:inputText id="hectareaslote" value="#{ubicacion.loteActual.hectareaslote}" title="Hectareaslote"
+                                         onkeypress="return validateFloatKeyPress(this, event, 7, 4);"  >
+                                <f:convertNumber maxFractionDigits="7" minFractionDigits="4" />
+                                <p:ajax update="@this :growl hectareasdisp" listener="#{ubicacion.verificarSuperf()}" />
+                            </p:inputText>
+                            
+                            <h:outputLabel value="Hectareas Disponibles: *" rendered="#{ubicacion.idproceso ne 2}" id="et3"
+                                           style="width: 100px; display: block"/>
+                            <h:outputLabel value="m² Disponibles: *"  rendered="#{ubicacion.idproceso eq 2}" id="et4"  
+                                           style="width: 100px; display: block"/>
+                            
+                            <h:panelGrid columns="5" >
+                                <p:outputLabel id="hectareasdisp" value="#{ubicacion.loteActual.hadisponible}" title="Hectareaslote" >
+                                    <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+                                </p:outputLabel>
+                                <h:outputLabel value="Estado:" for="estadolote" />
+                                <p:selectOneMenu id="estadolote" value="#{ubicacion.loteActual.estadolote}" required="true" >
+                                    <!-- TODO: update below reference to list of available items-->
+                                    <f:selectItem itemLabel="Activo" itemValue="AC" />
+                                    <f:selectItem itemLabel="Inactivo" itemValue="IN" />
+                                </p:selectOneMenu> 
+                            </h:panelGrid>
+                            <f:facet name="footer">
+                                <h:panelGroup style="display:block; text-align:center">
+                                    <p:commandButton value="Guardar" icon="ui-icon-disk" action="#{ubicacion.guardarLote()}" ajax="false" />
+                                    <p:commandButton value="Cancelar" icon="ui-icon-cancel" action="#{ubicacion.cancelarGuardarLote()}" />
+                                </h:panelGroup>
+                            </f:facet>
+                        </p:panelGrid>
+                        </h:panelGrid>
+                    </h:form></f:view>
+
+            </ui:define>
+
+        </ui:composition>
+
+    </body>
+</html>

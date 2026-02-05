@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+    <body>
+
+        <ui:composition template="./../../../template.xhtml">
+
+            <ui:define name="content">
+                <f:view>
+                    <h1><h:outputText value="Listado de Recursos "/></h1><br/>
+                    <p:confirmDialog   message="Esta Seguro??" header="Confirmacion" widgetVar="dialogoConfirma" >
+                        <h:form>
+                            <p:commandButton value="Si" actionListener="#{servicios.eliminarRecurso()}" oncomplete="dialogoConfirma.hide()" update=":forma:tabla :growl" />
+                            <p:commandButton value="No" onclick="dialogoConfirma.hide();" type="button" />
+                        </h:form>
+                    </p:confirmDialog>
+                    <h:form id="forma">    
+                        <p:dataTable id="tabla" value="#{servicios.recursos}" var="item" rowKey="#{item.idrecurso}" 
+                                     selectionMode="single" selection="#{servicios.recursoActual}">
+                            <f:facet name="header">
+                                <p:commandButton icon="ui-icon-document" value="Nuevo" action="#{servicios.showNuevoRecurso()}" ajax="false" />
+                            </f:facet>
+                            <p:column filterMatchMode="contains" filterBy="#{item.nombre}">
+                                <f:facet name="header">
+                                    <h:outputText value="Nombre"/>
+                                </f:facet>
+                                <h:outputText value="#{item.nombre}"/>
+                            </p:column>
+                            <p:column>
+                                <f:facet name="header">
+                                    <h:outputText value="Descripción"/>
+                                </f:facet>
+                                <h:outputText value="#{item.descripcion}"/>
+                            </p:column>
+                            <p:column>
+                                <f:facet name="header">
+                                    <h:outputText value="Valor"/>
+                                </f:facet>
+                                <h:outputText value="#{item.valor}">
+                                    <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+                                </h:outputText>
+                            </p:column>
+                            <p:column>
+                                <f:facet name="header">
+                                    <h:outputText value="Estado"/>
+                                </f:facet>
+                                <h:outputText value="#{item.estadoS}"/>
+                            </p:column>
+                            <p:column styleClass="centro" style="font-size: 10px; width: 5px" >
+                                <f:facet name="header">
+                                    <h:outputText value="Modificar/Eliminar"/>
+                                </f:facet>
+                                <p:commandButton title="Modificar" icon="ui-icon-pencil" action="#{servicios.showDetallesRecurso()}" >
+                                    <f:setPropertyActionListener value="#{item}" target="#{servicios.recursoActual}" />
+                                </p:commandButton>    
+                                <p:commandButton title="Eliminar" icon="ui-icon-trash" onclick="dialogoConfirma.show();" >
+                                    <f:setPropertyActionListener value="#{item}" target="#{servicios.recursoActual}" />
+                                </p:commandButton>    
+                            </p:column>
+                        </p:dataTable>
+                    </h:form>
+
+                </f:view>
+
+            </ui:define>
+
+        </ui:composition>
+
+    </body>
+</html>

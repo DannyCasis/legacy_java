@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
+<body>
+    <ui:composition template="./../../template.xhtml">
+        <ui:define name="content">
+            <h:form style="width: 112%">
+                <p:dialog modal="true"   widgetVar="dialogoM" resizable="false" closable="false" draggable="false">
+                    <p:graphicImage url="#{seguridad.URLPrincipal}/resources/imagenes/load.gif" />                            
+                </p:dialog>
+                <p:ajaxStatus onstart="dialogoM.show()" oncomplete="dialogoM.hide()" />
+                <h1>Usuarios / Reseteo de claves</h1><br/>
+                <p:dataTable id="tabla" var="item" value="#{seguridad.empleadosUsu}" rowKey="#{item.id}" 
+                             style="font-size: 11px"  paginatorPosition="bottom" paginator="true" rows="10" >
+                    <p:column  filterMatchMode="contains" filterBy="#{item.empleado.idestacionDefecto.nombreestacion}">
+                        <f:facet name="header">
+                            <h:outputText value="Estación"/>
+                        </f:facet>
+                        <h:outputText value="#{item.empleado.idestacionDefecto.nombreestacion}" style="color: #{item.estado?'#000000':'#FF0000'}"/>
+                    </p:column> 
+                    <p:column  filterMatchMode="contains" filterBy="#{item.empleado.nombreempleado}#{item.empleado.apellidoempleado}">
+                        <f:facet name="header">
+                            <h:outputText value="Nombre de Empleado"/>
+                        </f:facet>
+                        <h:outputText value="#{item.empleado.apellidoempleado} #{item.empleado.nombreempleado}" style="color: #{item.estado?'#000000':'#FF0000'}"/>
+                    </p:column>
+                    <p:column sortBy="#{item.username}" filterMatchMode="contains" filterBy="#{item.username}">
+                        <f:facet name="header">
+                            <h:outputText value="Nombre de Usuario"/>
+                        </f:facet>
+                        <h:outputText value="#{item.username}" style="color: #{item.estado?'#000000':'#FF0000'}"/>
+                    </p:column>
+                    <p:column styleClass="centro" filterMatchMode="contains" filterBy="#{item.perfil.nombre}}">
+                        <f:facet name="header">
+                            <h:outputText value="Perfil"/>
+                        </f:facet>
+                        <h:outputText value="#{item.perfil.nombre}" style="color: #{item.estado?'#000000':'#FF0000'}"/>
+                    </p:column>
+                    <p:column styleClass="centro" >
+                        <f:facet name="header">
+                            <h:outputText value="Mail"/>
+                        </f:facet>
+                        <h:outputText value="#{item.empleado.emailempleado}" style="color: #{item.estado?'#000000':'#FF0000'}"/>
+                    </p:column>
+                    <p:column styleClass="centro" >
+                        <f:facet name="header">
+                            <h:outputText value="Estado"/>
+                        </f:facet>
+                        <h:outputText value="#{item.estadoS}" style="color: #{item.estado?'#000000':'#FF0000'}"/>
+                    </p:column>
+                    <p:column styleClass="centro" style="font-size: 10px; width: 5px" >
+                        <f:facet name="header">
+                            <h:outputText value="Modificar/Inactivar"/>
+                        </f:facet>
+                        <p:commandButton title="Modificar" icon="ui-icon-pencil" action="#{seguridad.showDetallesUsuarioR()}" >
+                            <f:setPropertyActionListener value="#{item}" target="#{seguridad.usuarioReset}" />
+                        </p:commandButton>   
+                    </p:column>
+                    <p:column width="50" styleClass="centro" >
+                        <f:facet name="header">
+                            <h:outputText value="Reseteo de Clave"/>
+                        </f:facet>
+                        <p:commandButton icon="ui-icon-key" title="Reset" actionListener="#{seguridad.reseteaClave(item.id)}" update=":growl tabla" />
+                    </p:column>
+                </p:dataTable>
+            </h:form>
+        </ui:define>
+    </ui:composition>
+</body>
+</html>

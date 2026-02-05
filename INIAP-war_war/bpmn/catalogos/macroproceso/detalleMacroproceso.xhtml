@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+    <body>
+
+        <ui:composition template="./../../../template.xhtml">
+
+            <ui:define name="content">
+                <f:view>
+                    <h1><h:outputText value="Macro Proceso"/></h1><br/>
+                    <h:form>
+                        <p:panelGrid columns="2" style="font-size: 11px">
+                            <f:facet name="header">
+                                <h:outputText value="Crear/Editar"/>        
+                            </f:facet>     
+                            <h:outputLabel value="Nombre:" for="nombremacroproceso" />
+                            <p:inputText id="nombremacroproceso" style="text-transform: uppercase" size="51" maxlength="50"
+                                         value="#{bpmn.macroprocesoActual.nombremacroproceso}" title="Nombremacroproceso" />
+                            <h:outputLabel value="Tipo:" for="tipo" />
+                            <p:selectOneMenu id="tipo" value="#{bpmn.macroprocesoActual.tipo}" required="true" requiredMessage="Tipo requerido">
+                                <f:selectItem itemLabel="Producción" itemValue="PR" /> 
+                                <f:selectItem itemLabel="Servicios" itemValue="SE" /> 
+                            </p:selectOneMenu>
+                            <h:outputLabel value="Estado:" for="estado" />
+                            <p:selectOneMenu id="estado" value="#{bpmn.macroprocesoActual.estado}" required="true" requiredMessage="Estado requerido">
+                                <f:selectItem itemLabel="Activo" itemValue="AC" /> 
+                                <f:selectItem itemLabel="Inactivo" itemValue="IN" /> 
+                            </p:selectOneMenu>
+                            <f:facet name="footer">
+                                <h:panelGroup style="display:block; text-align:center">
+                                <p:commandButton value="Guardar" icon="ui-icon-disk" action="#{bpmn.guardarMacroproceso()}" ajax="false" />
+                                <p:commandButton value="Cancelar" icon="ui-icon-cancel" action="listadoMacroproceso.xhtml?faces-redirect=true" ajax="false" />
+                                </h:panelGroup>
+                            </f:facet>
+                        </p:panelGrid>
+                    </h:form>
+                </f:view>
+
+
+            </ui:define>
+
+        </ui:composition>
+
+    </body>
+</html>

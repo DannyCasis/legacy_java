@@ -1,0 +1,89 @@
+
+html, body, div, span, applet, object, iframe,
+h1, h2, p, blockquote,
+a, abbr, acronym, address, big, cite, code,
+del, dfn, em, font, ins, kbd, q, s, samp,
+small, strike, strong, sub, sup, tt, var,
+dl, dt, dd, ol, ul, li,
+fieldset, form, label, legend,
+table, caption, tbody, tfoot, thead, tr, th, td {
+    border: 0;
+    font-family: inherit;
+    font-size: 100%;
+    font-style: inherit;
+    font-weight: inherit;
+    margin: 0;
+    outline: 0;
+    padding: 0;
+}
+:focus {/* remember to define focus styles! */
+    outline: 0;
+}
+#page {
+    margin: 2em auto;
+    max-width: 960px;
+    min-width: 320px;
+}
+
+body {
+    background-color: #ffffff;
+    font-size: 12px;
+    font-family: Verdana, "Verdana CE",  Arial, "Arial CE", "Lucida Grande CE", lucida, "Helvetica CE", sans-serif;
+    color: #000000;  
+    margin: 10px;
+}
+
+h1 {
+    font-family: Arial, "Arial CE", "Lucida Grande CE", lucida, "Helvetica CE", sans-serif;
+    border-bottom: 2px solid #AFAFAF; 
+    font-size:  18px;
+    font-weight: bold;
+    margin: 0px;
+    padding: 0px;
+    color: darkorange;
+}
+h2 {
+    padding-left: 1em; 
+    padding-top: 1em;
+    font-size: 14px;
+    font-family: Arial, "Arial CE", "Lucida Grande CE", lucida, "Helvetica CE", sans-serif;
+    border-bottom: 1px solid #AFAFAF; 
+    font-weight: bold;
+    color: darkorange;
+}
+h3 {
+    padding-bottom: 0;
+    padding-top: 0;
+    padding-left: 2em; 
+    font-size: 12px;
+    font-family: Arial, "Arial CE", "Lucida Grande CE", lucida, "Helvetica CE", sans-serif;
+    font-weight: bold;
+    color: #00aca2;
+}
+h4 {
+    padding-bottom: 0;
+    padding-top: 0;
+    padding-left: 3em; 
+    font-size: 11px;
+    font-family: Arial, "Arial CE", "Lucida Grande CE", lucida, "Helvetica CE", sans-serif;
+    font-weight: bold;
+    color: #747474;
+}
+
+pre {
+    padding: 0;
+    background-color: #cccccc;
+    border-bottom: #00aca2 thin solid;
+}
+
+a:link, a:visited {
+    color: #045491;
+    font-weight : bold;
+    text-decoration: none;
+}
+
+a:link:hover, a:visited:hover  {
+    color: #045491;
+    font-weight : bold;
+    text-decoration : underline;
+}

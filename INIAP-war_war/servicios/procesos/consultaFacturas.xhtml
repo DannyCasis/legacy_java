@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:p="http://primefaces.org/ui">
+
+    <body>
+
+        <ui:composition template="./../../template.xhtml">
+
+            <ui:define name="content">
+                <f:view>
+                    <h1><h:outputText value="Consulta de Facturas / Proformas"/></h1><br/>                  
+                    <p:dialog modal="true"   showEffect="slide" hideEffect="slide" closable="true" resizable="false" header="Detalles" widgetVar="detalle">
+                        <p:dataTable id="tablaDet" value="#{servicios.detallesActuales}" var="item" >
+                            <p:column headerText="No. de Muestras">
+                                #{item.cantidaddetallecabecera}
+                            </p:column>
+                            <p:column headerText="Analisis">
+                                #{item.idanalisis.descripcionanalisis}
+                            </p:column>
+                            <p:column headerText="Valor Unitario">
+                                #{item.valorunitariodetallecabecera}
+                            </p:column>
+                            <p:column headerText="Valor Total" >
+                                <h:outputText value="#{item.valortotaldetallecabecera}">
+                                    <f:convertNumber maxFractionDigits="2" minFractionDigits="2" />
+                                </h:outputText>
+                            </p:column>
+                        </p:dataTable>
+                    </p:dialog>
+                    <h:form>
+                        <p:panelGrid id="rec" >
+                            <p:row>
+                                <p:column>
+                                    <h:outputLabel value="Cliente:" for="idcliente" />                                        
+                                </p:column>
+                                <p:column>
+                                    <p:autoComplete id="idcliente" minQueryLength="2"    
+                                                    value="#{servicios.nombreCliente}" forceSelection="true" effect="fade"    
+                                                    completeMethod="#{produccion.complete}" required="true" requiredMessage="Cliente requierido">
+                                    </p:autoComplete>
+                                </p:column>
+                                <p:column >
+                                    <p:commandButton icon="ui-icon-search" value="Buscar" update="recuperaTabla" />
+                                </p:column>
+                            </p:row>
+                            <p:row>
+                                <p:column colspan="3" >
+                                    <p:dataTable id="recuperaTabla" value="#{servicios.recuperaFactura()}" var="item" rowStyleClass='#{item.estadocabecera.equals("AN")?"diferente":""}'>
+                                        <p:column headerText="No. Prof./Fact.">
+                                            <h:outputText value="#{item.establecimientocabecera}-#{item.puntoemisioncabecera}-#{item.secuecialcabecera}" />
+                                        </p:column>
+                                        <p:column headerText="Fecha">
+                                            <h:outputText value="#{item.fechaemisioncabecera}"  >
+                                                <f:convertDateTime dateStyle="medium" />
+                                            </h:outputText>                                                
+                                        </p:column>
+                                        <p:column headerText="Descuento">
+                                            <h:outputText value="#{item.descuentocabecera}"  >
+                                                <f:convertNumber minFractionDigits="2" maxFractionDigits="2" />
+                                            </h:outputText>                                                
+                                        </p:column>
+                                        <p:column headerText="Valor">
+                                            <h:outputText value="#{item.totalcabecera}"  >
+                                                <f:convertNumber minFractionDigits="2" maxFractionDigits="2" />
+                                            </h:outputText>                                                
+                                        </p:column>
+                                        <p:column >
+                                            <p:commandButton id="detalles" disabled='#{item.estadocabecera.equals("AN")}' actionListener="#{servicios.asignaRecuperaFactura(item)}" icon="ui-icon-search" update=":tablaDet" oncomplete="detalle.show();" title="Detalles" />  
+                                        </p:column>
+                                        <p:column >                                                
+                                            <p:commandButton id="pagar" disabled='#{item.estadocabecera.equals("AN")}' actionListener="#{servicios.pagarFactura(item)}" icon="ui-icon-check" update="recuperaTabla" title="Pagar" />                                                  
+                                        </p:column>
+                                        <p:column >                                                
+                                            <p:commandButton id="anular" disabled='#{item.estadocabecera.equals("AN")}' actionListener="#{servicios.anularFactura(item)}" icon="ui-icon-close" onclick="return confirm('Esta seguro');" update="recuperaTabla" title="Anular" />                                                  
+                                        </p:column>
+                                        <p:column >                                                
+                                            <p:commandButton id="activar" disabled='#{!item.estadocabecera.equals("AN")}' actionListener="#{servicios.activarFactura(item)}" icon="ui-icon-refresh" onclick="return confirm('Esta seguro');" update="recuperaTabla" title="Activar" />                                                  
+                                        </p:column>
+                                    </p:dataTable>
+                                </p:column>
+                            </p:row>
+                        </p:panelGrid>                        
+                    </h:form>
+                </f:view>
+            </ui:define>
+
+        </ui:composition>
+
+    </body>
+</html>

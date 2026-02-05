@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+    <body>
+
+        <ui:composition template="./../../templateReportes.xhtml">
+            <ui:define name="tituloRep">
+                <h1><h:outputText value="Reporte de Costos" style="font-size: 16px"/></h1>
+            </ui:define>
+            <ui:define name="filtrosRep">
+                <h:panelGrid columns="7" style="margin-bottom:10px; font-size: 11px" cellpadding="5" id="pnlrep">
+                    <h:outputText value="" style="display:block; width: 80px"/>
+                    <h:outputLabel value="Estación:" for="idestacion" />
+                    <p:selectOneMenu id="idestacion" value="#{reportes.idEstacion}" style="width: 125px; font-size: 11px;"  >
+                        <p:ajax update="idlibro" />
+                        <f:selectItem itemLabel="TODAS" itemValue="0" rendered="#{!reportes.soloUnaEstacion}" />
+                        <f:selectItems value="#{reportes.comboEstacion}"/>
+                    </p:selectOneMenu>
+                    <h:outputLabel value="Libro de Campo:" for="idlibro" style="font-size: 11px; width: 100px; display: block" />
+                    <p:selectOneMenu id="idlibro" value="#{reportes.idLibroCampo}" style="width: 125px; font-size: 11px;"   >
+                        <p:ajax update="pnlrep" />
+                        <f:selectItem itemLabel="TODOS" itemValue="0" />
+                        <f:selectItems value="#{reportes.comboLibrosEstacion}"/>
+                    </p:selectOneMenu>
+                    <h:outputText value="" style="display:block; width: 50px"/>
+                    <h:outputText value="" style="display:block; width: 80px"/>
+                    <h:outputText value="" style="display:block; width: 50px"/>
+                    
+                    <h:outputLabel value="Especie: " for="idespecie" style="font-size: 11px" rendered="#{reportes.idLibroCampo eq 0}"   />
+                    <p:selectOneMenu id="idespecie" value="#{reportes.idEspecie}"  style="width: 125px; font-size: 11px;"
+                                     rendered="#{reportes.idLibroCampo eq 0}" >
+                        <!-- TODO: update below reference to list of available items-->
+                        <p:ajax update="idespecie" />
+                        <f:selectItem itemLabel="TODAS" itemValue="0"  />
+                        <f:selectItems value="#{reportes.comboEspecieXProyecto}"/>
+                    </p:selectOneMenu>
+                    <h:outputText value="" style="display:block; width: 50px"/>
+                    <p:commandButton icon="ui-icon-search" value="Reporte" title="Ejecutar Reporte" action="#{reportes.cargarReporteCostos}" 
+                                     oncomplete="initReport();" ajax="false" update="repIf" />
+                    <h:outputText value="" style="display:block; width: 150px"/>
+                </h:panelGrid>  
+            </ui:define>
+        </ui:composition>
+    </body>
+</html>

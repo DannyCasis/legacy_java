@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+<body>
+    <ui:composition template="./../../../template.xhtml">
+        <ui:define name="content">
+            <f:view>
+                <h1><h:outputText value="Bodega"/></h1><br/>
+                <h:form>
+                    <p:panelGrid columns="2" style="font-size: 12px" >
+                        <f:facet name="header">
+                            <h:outputText value="Crear/Editar"/>        
+                        </f:facet>     
+                        <h:outputLabel value="Estación: *" for="idestacion" />
+                        <p:selectOneMenu id="idestacion" value="#{produccion.idEstacion}" 
+                                         disabled="#{produccion.bodegaActual.idbodega ne 0}"  >
+                            <p:ajax listener="#{produccion.cambiaEstacion()}" />
+                            <f:selectItem itemLabel="--Seleccionar--" itemValue="0" /> 
+                            <f:selectItems value="#{servicios.comboEstacion}"/>
+                        </p:selectOneMenu>
+                        <h:outputLabel value="Descripción: *" for="descripcionbodega" />
+                        <p:inputText id="descripcionbodega" style="text-transform: uppercase" size="40" maxlength="40"
+                                     onblur="this.value=this.value.toUpperCase();  "
+                                     value="#{produccion.bodegaActual.descripcionbodega}" title="Descripción" />
+                        <h:outputLabel value="Tipo:" for="tipobodega" />
+                        <p:selectOneMenu id="tipobodega" value="#{produccion.bodegaActual.tipobodega}"  >
+                            <f:selectItem itemLabel="Climatizada" itemValue="CL" />
+                            <f:selectItem itemLabel="Ambiente" itemValue="AM" />
+                        </p:selectOneMenu>                            
+                        <h:outputLabel value="Estado:" for="estadobodega" />
+                        <p:selectOneMenu id="estadobodega" value="#{produccion.bodegaActual.estadobodega}"  >
+                            <f:selectItem itemLabel="Activo" itemValue="AC" />
+                            <f:selectItem itemLabel="Inactivo" itemValue="IN" />
+                        </p:selectOneMenu>     
+                        <f:facet name="footer">
+                            <h:panelGroup style="display:block; text-align:center">
+                                <p:commandButton value="Guardar" icon="ui-icon-disk" action="#{produccion.guardarBodega()}" ajax="false" />
+                                <p:commandButton value="Cancelar" icon="ui-icon-cancel" action="listadoBodega.xhtml?faces-redirect=true" ajax="false" />
+                            </h:panelGroup>
+                        </f:facet>
+                    </p:panelGrid>
+                </h:form></f:view>
+        </ui:define>
+    </ui:composition>
+</body>
+</html>

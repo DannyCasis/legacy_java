@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+    <body>
+
+        <ui:composition template="./../../../template.xhtml">
+
+            <ui:define name="content">
+                <f:view>
+                    <h1><h:outputText value="Listado de Costos de Venta de Semillas"/></h1><br/>
+                    <p:confirmDialog   message="Esta Seguro??" header="Confirmacion" widgetVar="dialogoConfirma" >
+                        <h:form>
+                            <p:commandButton value="Si" actionListener="#{costos.eliminarCostoSemilla()}" oncomplete="dialogoConfirma.hide()" update=":forma:tabla :growl" />
+                            <p:commandButton value="No" onclick="dialogoConfirma.hide();" type="button" />
+                        </h:form>
+                        
+                    </p:confirmDialog>
+                    <h:form id="forma" style="width: 112%" >    
+                        <p:dataTable id="tabla" value="#{costos.costossemillasList}" var="item" rowKey="#{item.idcostosemilla}" 
+                                 style="font-size: 12px"    selectionMode="single" selection="#{costos.costosemillaActual}">
+                            <f:facet name="header">
+                                <p:commandButton icon="ui-icon-document" value="Nuevo" action="#{costos.showNuevoCostoSemilla()}" ajax="false" />
+                            </f:facet>
+                            
+                            <p:column filterBy="#{item.idestacion.nombreestacion}" filterMatchMode="contains">
+                                <f:facet name="header">
+                                    <h:outputText value="Estación"/>
+                                </f:facet>
+                                <h:outputText value="#{item.idestacion.nombreestacion}"/>
+                            </p:column>
+                            <p:column filterBy="#{item.proyecto.descripcion}" filterMatchMode="contains">
+                                <f:facet name="header">
+                                    <h:outputText value="Proceso"/>
+                                </f:facet>
+                                <h:outputText value="#{item.proyecto.descripcion}"/>
+                            </p:column>
+                            <p:column filterBy="#{item.especie.nombrevulgarespece}" filterMatchMode="contains">
+                                <f:facet name="header">
+                                    <h:outputText value="Especie"/>
+                                </f:facet>
+                                <h:outputText value="#{item.especie.nombrevulgarespece}"/>
+                            </p:column>
+                            <p:column filterBy="#{item.variedad.descripcionvariedad}" filterMatchMode="contains">
+                                <f:facet name="header">
+                                    <h:outputText value="Variedad"/>
+                                </f:facet>
+                                <h:outputText value="#{item.variedad.descripcionvariedad}"/>
+                            </p:column>
+                            <p:column >
+                                <f:facet name="header">
+                                    <h:outputText value="Categoria"/>
+                                </f:facet>
+                                <h:outputText value="#{costos.obtenerCategoriaCostoSemilla(item.idcategoria)}"/>
+                            </p:column>
+                            <p:column>
+                                <f:facet name="header">
+                                    <h:outputText value="Unidad"/>
+                                </f:facet>
+                                <h:outputText value="#{costos.obtenerUnidadCostoSemilla(item.idunidad)}"/>
+                            </p:column>
+                            <p:column>
+                                <f:facet name="header">
+                                    <h:outputText value="Valor"/>
+                                </f:facet>
+                                <h:outputText value="#{item.valor}"/>
+                            </p:column>
+                            <p:column styleClass="centro" style="font-size: 10px; width: 5px" >
+                                <f:facet name="header">
+                                    <h:outputText value="Modificar/Eliminar"/>
+                                </f:facet>
+                                <p:commandButton title="Modificar" icon="ui-icon-pencil" action="#{costos.showDetallesCostoSemilla()}" >
+                                    <f:setPropertyActionListener value="#{item}" target="#{costos.costosemillaActual}" />
+                                </p:commandButton>    
+                                <p:commandButton title="Eliminar" icon="ui-icon-trash" onclick="dialogoConfirma.show();" >
+                                    <f:setPropertyActionListener value="#{item}" target="#{costos.costosemillaActual}" />
+                                </p:commandButton>    
+                            </p:column>
+                        </p:dataTable>
+                                             
+                    </h:form>
+
+                </f:view>
+
+            </ui:define>
+
+        </ui:composition>
+
+    </body>
+</html>
+
+
+

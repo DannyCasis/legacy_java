@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+<body>
+
+<ui:composition template="./../../../template.xhtml">
+
+    <ui:define name="content">
+        <f:view>
+                    <p:dialog modal="true"   widgetVar="dialogoM" resizable="false" closable="false" draggable="false">
+                            <p:graphicImage url="#{seguridad.URLPrincipal}/resources/imagenes/load.gif" />                            
+                        </p:dialog>
+                        <p:ajaxStatus onstart="dialogoM.show()" oncomplete="dialogoM.hide()" />
+        <p:dialog modal="true" id="varSel"   widgetVar="recursos" resizable="false" header="Selección de Recursos" 
+                  closable="true" draggable="true" width="730px" height="450px" style="overflow-y: hidden; display: block" >
+            <h:form id="form3" style="width:100%" >
+                <p:panelGrid columns="2" id="datosN" styleClass="noBordersTd" 
+                             style="width: 600px; font-size: 12px; border: none; border-width: 0px; display: block"> 
+                    <h:outputText value="Recurso:" style="width: 65px; display: block" />
+                    <p:selectOneMenu value="#{servicios.idRecurso}" id="var" style="width: 250px"  >
+                        <p:ajax update="datosN tablarec :growl" listener="#{servicios.verificaRecurso()}" />
+                        <f:selectItem itemLabel="--Seleccionar--" itemValue="0" />                                                                                                                                                                                  
+                        <f:selectItems value="#{servicios.comboRecursos}" />
+                    </p:selectOneMenu>
+                    <h:outputText value="Cantidad:" style="width: 65px; display: block" />
+                    <h:panelGrid columns="5" >
+                        <p:inputText onfocus="limpia(this);" value="#{servicios.cantidadRecurso}" 
+                                onkeypress="return isNumberKey(this);" >
+                        </p:inputText>
+                        <h:outputLabel value="" style="width:60px; display: block" />
+                        <h:outputText value="Modifica cantidad en proceso:"  />
+                        <p:selectBooleanCheckbox value="#{servicios.modificable}" id="modifica"  />
+                    </h:panelGrid>
+                    <f:facet name="footer">
+                        <h:panelGroup style="display:block; text-align:center">
+                            <p:commandButton value="Agregar" icon="ui-icon-plus" actionListener="#{servicios.agregarRecurso()}" 
+                                             update=":growl tablarec datosN "   >
+                            </p:commandButton>
+                        </h:panelGroup>
+                    </f:facet>
+                </p:panelGrid>
+                <p:dataTable id="tablarec" value="#{servicios.listadoRecursos}" var="recurso"   rowIndexVar="rowIndex" 
+                        style="position: relative; top:30px;font-size: 11px; width: 620px; " 
+                        editable="true" scrollable="true" scrollHeight="190"  >
+                    <f:facet name="header">
+                        <h:outputText value="Listado de Recursos"/>        
+                    </f:facet> 
+                    <p:ajax event="rowEdit" listener="#{servicios.onRecursoEdit}" update="tablarec :growl" />
+                    <p:ajax event="rowEditCancel" listener="#{servicios.onRecursoCancel}"  />
+                    <p:column headerText="Recurso" style="width: 40%" >
+                        #{recurso.idrecurso.nombre}
+                    </p:column>
+                    <p:column headerText="Unidad" style="width: 20%" >
+                        #{recurso.idrecurso.unidad}
+                    </p:column>
+                    <p:column headerText="Cantidad" style="width: 14%" >
+                        <p:cellEditor>
+                            <f:facet name="output"><h:outputText value="#{recurso.cantidad}" /></f:facet>
+                            <f:facet name="input">
+                                <p:inputText onfocus="limpia(this);" value="#{recurso.cantidad}" style="width:50%"
+                                             onkeypress="return isNumberKey(this);" >
+                                </p:inputText>
+                            </f:facet>
+                        </p:cellEditor>
+                    </p:column>
+                    <p:column headerText="Modifica cantidad en proceso" style="width: 12%" >
+                        <p:cellEditor>
+                            <f:facet name="output">
+                                <p:selectBooleanCheckbox value="#{recurso.cambiacantidad}" disabled="true" />
+                                <h:outputText value="SI" rendered="#{recurso.cambiacantidad}" />
+                                <h:outputText value="NO" rendered="#{!recurso.cambiacantidad}" />
+                            </f:facet>
+                            <f:facet name="input">
+                                <p:selectBooleanCheckbox value="#{recurso.cambiacantidad}"  />
+                            </f:facet>
+                        </p:cellEditor>
+                        
+                    </p:column>
+                    <p:column headerText="Editar" style="width: 7%" >
+                        <p:rowEditor />
+                    </p:column>
+                    <p:column headerText="Eliminar" style="width: 7%" >
+                        <p:commandButton id="eliminar" style="width: 18px; height: 18px"
+                                actionListener="#{servicios.eliminarRecurso(recurso)}" icon="ui-icon ui-icon-trash" 
+                                onclick="return confirm('Está seguro que desea Eliminar el Recurso?');" update="tablarec :growl" title="Eliminar Recurso" />        
+                    </p:column>
+                </p:dataTable>
+            </h:form>
+        </p:dialog>  
+        <h1><h:outputText value="Sub Tipo de Análisis"/></h1><br/>
+        <h:form id="forma">
+            <p:panelGrid columns="2">
+                <f:facet name="header">
+                    <h:outputText value="Crear/Editar"/>        
+                </f:facet>     
+                
+                <h:outputLabel value="Estación:*"  />
+                <p:selectOneMenu id="idestacion" value="#{servicios.idestacion}" style="width: 250px; font-size: 12px;"
+                                 disabled="#{servicios.tipoanalisisActual.idtipoanalisis ne null}" >
+                   <p:ajax update="forma:idlaboratorio cat" listener="#{servicios.cargarEstacionTipoAn}" />
+                   <f:selectItem itemLabel="Seleccionar" itemValue="0" />
+                   <f:selectItems value="#{servicios.comboEstacion}"/>
+                </p:selectOneMenu>
+                <h:outputLabel value="Laboratorio:*"  />
+                <p:selectOneMenu id="idlaboratorio" value="#{servicios.idlaboratorio}" style="width: 300px; font-size: 12px;"
+                                disabled="#{servicios.tipoanalisisActual.idtipoanalisis ne null}" >
+                    <p:ajax  listener="#{servicios.cargarLab}" update="cat" />
+                   <f:selectItem itemLabel="--Seleccionar--" itemValue="0" />
+                   <f:selectItems value="#{servicios.comboLaboratorio}"/>
+                </p:selectOneMenu>
+                
+                <h:outputLabel value="Tipo de Análisis:*" for="cat" />
+                <p:selectOneMenu id="cat" value="#{servicios.idcategoria}" required="false" requiredMessage="Ingrese Estación" >
+                    <p:ajax  listener="#{servicios.cargarCat}" 
+                                        oncomplete="document.getElementById('forma:nombre').focus();" />
+                    <f:selectItem itemLabel="--Seleccionar--" itemValue="0"  /> 
+                    <f:selectItems  value="#{servicios.comboCategorias}" /> 
+                </p:selectOneMenu > 
+                <h:outputLabel value="Nombre:*" for="nombre" />
+                <p:inputText id="nombre" value="#{servicios.tipoanalisisActual.nombre}" size="70"
+                             onblur="this.value=this.value.toUpperCase();  "
+                             title="Nombretipoanalisis" maxlength="200" />
+                <h:outputLabel value="Descripción:*" for="descripciontipoanalisis" />
+                <p:inputText id="descripciontipoanalisis" value="#{servicios.tipoanalisisActual.descripciontipoanalisis}"
+                             onblur="this.value=this.value.toUpperCase();  "
+                             title="Descripciontipoanalisis" maxlength="100" size="70" />
+                <h:outputLabel value="Valor:*" for="valor" />
+                <p:inputText id="valor" value="#{servicios.tipoanalisisActual.valor}" size="40"
+                             onkeypress="return validateFloatKeyPress(this, event, 7, 2);"
+                             title="Nombretipoanalisis" maxlength="200" >
+                    <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+                </p:inputText>
+                <h:outputLabel value="Estado:*" for="estadotipoanalisis" />
+                <p:selectOneMenu id="estadotipoanalisis" value="#{servicios.tipoanalisisActual.estado}" required="true" requiredMessage="Ingrese Estado" >
+                    <f:selectItem itemLabel="Activo" itemValue="true" /> 
+                    <f:selectItem itemLabel="Inactivo" itemValue="false" /> 
+                </p:selectOneMenu >
+                <h:outputLabel value="Recursos obligatorios:*" />
+                <h:panelGrid columns="5" styleClass="noBordersTd noBordersTr" >
+                    <p:selectBooleanCheckbox value="#{servicios.tipoanalisisActual.recursosobligatorios}" id="recursosobligatorios"  />
+                    <h:outputLabel value="" style="width:60px; display: block" />
+                    <h:outputLabel value="Cambio de Precio:*" />
+                    <p:selectBooleanCheckbox value="#{servicios.tipoanalisisActual.modificaprecio}" id="modificaprecio"  />
+                </h:panelGrid>
+                <h:outputLabel value="Recursos: " rendered="#{servicios.modificaTipoanalisis}" />
+                <p:commandButton title="Recursos" icon="ui-icon-search" actionListener="#{servicios.cargarRec()}"
+                                 value="VER RECURSOS"
+                                 onclick="recursos.show()" update=":growl :form3:datosN" rendered="#{servicios.modificaTipoanalisis}" />
+                <f:facet name="footer">
+                    <h:panelGroup style="display:block; text-align:center">
+                        <p:commandButton value="Guardar" icon="ui-icon-disk" action="#{servicios.guardarTipoanalisis()}" 
+                                         ajax="false" update=":growl" />
+                        <p:commandButton value="Volver al Listado" icon="ui-icon-arrowthick-1-w" action="listadoSubTipoAnalisis.xhtml?faces-redirect=true" ajax="false" />
+                    </h:panelGroup>
+                </f:facet>
+            </p:panelGrid>
+        </h:form>
+        </f:view>
+    </ui:define>
+</ui:composition>
+</body>
+</html>

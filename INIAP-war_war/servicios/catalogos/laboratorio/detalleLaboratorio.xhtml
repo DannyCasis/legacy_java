@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+    <body>
+
+        <ui:composition template="./../../../template.xhtml">
+
+            <ui:define name="content">
+                <f:view>
+                    <h1><h:outputText value="Laboratorios"/></h1><br/>
+                    <h:form enctype="multipart/form-data" >
+                        <h:panelGrid columns="2" id="pp2" style="width: 100%">
+                            <h:panelGrid id="profileImage" style="text-align: center;width: 100%" >
+                                <h:panelGrid columns="1" style="text-align: center;width: 100%" >
+                                    <p:graphicImage value="#{servicios.imagenLab}"   cache="false" width="280" height="280"  id="img" />  
+                                    <h:panelGrid columns="1" style="text-align: center;width: 50%" >
+                                        <p:fileUpload value="#{servicios.fileLab}" mode="simple" update="profileImage" label="Seleccionar Archivo" 
+                                                      allowTypes="/(\.|\/)(jpe?g|png|gif|jpg|pdf)$/" 
+                                                      invalidFileMessage="no es imagen" invalidSizeMessage="no es tamaño permitido" />
+                                        <p:commandButton value="Guardar Logo"
+                                                         icon="ui-icon-image" action="#{servicios.cargarImagen()}" 
+                                            update=":growl fimg:img" ajax="false" >
+                                        </p:commandButton>
+                                    </h:panelGrid>
+                                </h:panelGrid>
+                            </h:panelGrid>
+                        
+                            <p:panelGrid columns="2">
+                                <f:facet name="header">
+                                    <h:outputText value="Crear/Editar"/>        
+                                </f:facet>     
+                                <h:outputLabel value="Subproceso:" for="subproceso" />
+                                <p:selectOneMenu id="subproceso" value="#{servicios.laboratorioActual.idsubproceso}" disabled="true" required="false" requiredMessage="Subproceso requerido">
+                                    <f:selectItem itemLabel="--Seleccionar--" /> 
+                                    <f:selectItems value="#{bpmn.getComboSubProcesoXTipo('SE')}" /> 
+                                </p:selectOneMenu > 
+                                <h:outputLabel value="Estación:*" for="idestacion" />
+                                <p:selectOneMenu id="idestacion" value="#{servicios.laboratorioActual.idestacion.idestacion}" required="false" requiredMessage="Ingrese Estación" >
+                                    <p:ajax update="codlaboratorio" listener="#{servicios.cargarEstacionLab}" />
+                                    <f:selectItem itemLabel="--Seleccionar--" itemValue="0"  /> 
+                                    <f:selectItems  value="#{servicios.comboEstacion}" /> 
+                                </p:selectOneMenu >   
+                                <h:outputLabel value="Código Laboratorio:*" for="codlaboratorio" />
+                                <p:inputText id="codlaboratorio" value="#{servicios.laboratorioActual.codlaboratorio}" title="Codlaboratorio" maxlength="50" required="false" requiredMessage="Código requerido"/>
+                                <h:outputLabel value="Nombre Laboratorio:*" for="nombrelaboratorio" />
+                                <p:inputText id="nombrelaboratorio" value="#{servicios.laboratorioActual.nombrelaboratorio}" size="70"
+                                             onblur="this.value=this.value.toUpperCase();  "
+                                             title="Nombrelaboratorio" required="false" requiredMessage="Nombre requerido" maxlength="200"/>
+
+                                <h:outputLabel value="Nombre Departamento:*" for="nombredpto" />
+                                <p:inputText id="nombredpto" value="#{servicios.laboratorioActual.nombredpto}" size="70"
+                                             onblur="this.value=this.value.toUpperCase();  "
+                                             title="Nombre Departamento" maxlength="200" />
+                                
+                                <h:outputLabel value="Código:" for="cod" />
+                                <p:inputText id="cod" value="#{servicios.laboratorioActual.codigo}" size="70"
+                                             onblur="this.value=this.value.toUpperCase();  "
+                                             title="Nombre Departamento" maxlength="250" />
+
+                                <h:outputLabel value="Estado:" for="estadolaboratorio" />
+                                <p:selectOneMenu id="estadolaboratorio" value="#{servicios.laboratorioActual.estadolaboratorio}" required="false" requiredMessage="Estado requerido">
+                                    <f:selectItem itemLabel="Activo" itemValue="AC" /> 
+                                    <f:selectItem itemLabel="Inactivo" itemValue="IN" /> 
+                                </p:selectOneMenu > 
+                                <f:facet name="footer">
+                                    <h:panelGroup style="display:block; text-align:center">
+                                        <p:commandButton value="Guardar" icon="ui-icon-disk" action="#{servicios.guardarLaboratorio()}" 
+                                                         ajax="false" update=":growl" />
+                                        <p:commandButton value="Cancelar" icon="ui-icon-cancel" action="listadoLaboratorio.xhtml?faces-redirect=true   " ajax="false" />
+                                    </h:panelGroup>
+                                </f:facet>
+                            </p:panelGrid>
+                        </h:panelGrid>
+                    </h:form>
+                </f:view>
+
+            </ui:define>
+
+        </ui:composition>
+
+    </body>
+</html>

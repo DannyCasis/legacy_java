@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+    <body>
+
+        <ui:composition template="./../../../template.xhtml">
+
+            <ui:define name="content">
+                <f:view>
+                    <h1><h:outputText value="Variables por Producto"/></h1><br/>
+                    <h:form>
+                        <p:panelGrid columns="4" style="font-size: 11px" id="pnl" styleClass="noBordersTd">
+                            <f:facet name="header">
+                                <h:outputText value="Crear/Editar"/>        
+                            </f:facet> 
+                            <h:outputText value="Proceso: *" style="width: 100px; display: block"  />     
+                            <p:selectOneMenu id="cboproceso" value="#{bpmn.idproceso}" required="false" style="width: 200px" 
+                                             >
+                               <p:ajax listener="#{bpmn.cambiaProceso()}" update="pnl" />
+                               <f:selectItem itemLabel="--Seleccionar--" itemValue="0" />
+                               <f:selectItems value="#{bpmn.getComboProcesoXTipo('PR')}"/>
+                            </p:selectOneMenu>
+                            <h:outputText value="Sub Proceso: *" style="width: 100px; display: block" />                                
+                            <p:selectOneMenu id="idproyecto" value="#{bpmn.idsubproceso}" required="false" style="width: 200px">
+                                <p:ajax update="pnl"  />
+                                <f:selectItem itemLabel="--Seleccionar--" itemValue="0"  />
+                                <f:selectItems value="#{bpmn.comboSubProcesoXProceso}"/>
+                            </p:selectOneMenu>                 
+                            <h:outputText value="Actividad: *" style="width: 100px; display: block" />
+                            <p:selectOneMenu id="cboactividad" value="#{bpmn.idactividad}" style="width: 200px" >                                     
+                                <p:ajax update="pnl" />
+                                <f:selectItem itemLabel="--Seleccionar--"  itemValue="0"   />
+                                <f:selectItems value="#{bpmn.comboActividadXSubProceso}" />
+                            </p:selectOneMenu>  
+                            <h:outputText value="Control de Actividad: *" style="width: 140px; display: block"/>
+                            <p:selectOneMenu id="cboproducto" value="#{bpmn.idproducto}" style="width: 200px"  >    
+                                <p:ajax update="pnl" />
+                                <f:selectItem itemLabel="--Seleccionar--"  itemValue="0"   />
+                                <f:selectItems value="#{bpmn.comboProductoXActividad}" />
+                            </p:selectOneMenu>  
+                            
+                            
+                                
+                            <h:outputLabel value="Nombre: *" for="nombre" />
+                            
+                            
+                            <p:selectOneMenu id="nombre" value="#{bpmn.variablesproductoActual.nombre}" required="false" requiredMessage="Ingrese Tipo" >
+                                <p:ajax update="pnl" listener="#{bpmn.verificaComboNombre()}" /> 
+                                
+                                
+                                <f:selectItems value="#{bpmn.comboVariables}" />
+                                
+                            </p:selectOneMenu>
+                            
+                            
+                            <h:outputText value="" style="width: 50px; display: block" rendered="#{bpmn.variablesproductoActual.tipo ne 'combo'}" />
+                            <h:outputText value="" style="width: 50px; display: block" rendered="#{bpmn.variablesproductoActual.tipo ne 'combo'}" />
+                            
+                            
+                            <h:outputLabel value="Costo: " rendered="#{bpmn.variablesproductoActual.tipo ne 'combo'}" />
+                            <p:inputText id="total" onkeypress="return validateFloatKeyPress(this, event, 7, 2);"
+                                         value="#{bpmn.variablesproductoActual.valor}"
+                                         rendered="#{bpmn.variablesproductoActual.tipo ne 'combo'}" >
+                                <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+                            </p:inputText>
+                            
+                            <h:outputLabel value="Estado: *" for="estado" />
+                            <p:selectOneMenu id="estado" value="#{bpmn.variablesproductoActual.estado}" required="false" requiredMessage="Ingrese Estado" >
+                                <f:selectItem itemLabel="Activo" itemValue="AC" /> 
+                                <f:selectItem itemLabel="Inactivo" itemValue="IN" /> 
+                            </p:selectOneMenu>
+                            <f:facet name="footer">
+                                <h:panelGroup style="display:block; text-align:center">
+                                    <p:commandButton value="Guardar" icon="ui-icon-disk" action="#{bpmn.guardarVariableproducto()}" ajax="false" update=":growl"
+                                                     disabled="#{bpmn.idproducto eq 0}" />
+                                    <p:commandButton icon="ui-icon-document" value="Nuevo" action="#{bpmn.showNuevoVariableproducto()}" ajax="false" />
+                                    <p:commandButton value="Ir al Listado" icon="ui-icon-cancel" action="listadoVariableproducto.xhtml?faces-redirect=true" ajax="false" />
+                                </h:panelGroup>
+                            </f:facet>
+                        </p:panelGrid>
+                    </h:form></f:view>
+
+            </ui:define>
+
+        </ui:composition>
+
+    </body>
+</html>

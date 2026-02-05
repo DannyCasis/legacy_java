@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+    <body>
+
+        <ui:composition template="./../../../template.xhtml">
+
+            <ui:define name="content">
+                <f:view>
+                    <h1><h:outputText value="Equipos"/></h1><br/>
+                    <h:form>
+                        <p:panelGrid columns="2" id="pnlVar" style="font-size: 11px">
+                            <f:facet name="header">
+                                <h:outputText value="Crear/Editar"/>        
+                            </f:facet>     
+                            
+                            <h:outputLabel value="Nombre: *"  />
+                            <p:inputText value="#{semilla.equipoActual.nombre}" maxlength="100" size="50"
+                                         title="NombreEquipo" style="text-transform: uppercase"
+                                             id="descripcionEquipo" onblur="this.value=this.value.toUpperCase();  "   />
+                            
+                            <h:outputLabel value="Tipo:"  />
+                            <p:selectOneMenu id="tipo" value="#{semilla.equipoActual.tipo}" required="true"  style="width: 200px"  >
+                                <f:selectItem itemLabel="EQUIPO" itemValue="EQUIPO" />
+                                <f:selectItem itemLabel="HERRAMIENTA" itemValue="HERRAMIENTA" />
+                                <f:selectItem itemLabel="MAQUINARIA" itemValue="MAQUINARIA" />
+                            </p:selectOneMenu>      
+
+                            <f:facet name="footer">
+                                <h:panelGroup style="display:block; text-align:center">
+                                    <p:commandButton value="Guardar" icon="ui-icon-disk" action="#{semilla.guardarEquipo()}" ajax="false" disabled="false"  />
+                                    <p:commandButton value="Cancelar" icon="ui-icon-cancel" action="listadoEquipos.xhtml?faces-redirect=true" ajax="false" />
+                                </h:panelGroup>
+                            </f:facet>
+                        </p:panelGrid>
+                    </h:form>
+                </f:view>
+
+            </ui:define>
+
+        </ui:composition>
+
+    </body>
+</html>
+
+
+
+
+
+

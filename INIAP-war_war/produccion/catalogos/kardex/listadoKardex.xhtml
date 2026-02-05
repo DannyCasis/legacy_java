@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+    <body>
+        <ui:composition template="./../../../template.xhtml">
+            <ui:define name="content">
+                <f:view>
+                    <p:confirmDialog   message="Esta Seguro??" header="Confirmacion" widgetVar="dialogoConfirma" >
+                        <h:form>
+                            <p:commandButton value="Si" actionListener="#{adminKardex.eliminarKardex()}" oncomplete="dialogoConfirma.hide()" update=":forma:tabla :growl" />
+                            <p:commandButton value="No" onclick="dialogoConfirma.hide();" type="button" />
+                        </h:form>
+                    </p:confirmDialog>
+                    <h:form id="forma" style="width: 115%" >    
+                        <p:dialog modal="true"   widgetVar="dialogoM" resizable="false" closable="false" draggable="false">
+                            <p:graphicImage url="#{seguridad.URLPrincipal}/resources/imagenes/load.gif" />                            
+                        </p:dialog>
+                        <p:ajaxStatus onstart="dialogoM.show()" oncomplete="dialogoM.hide()" />
+                        
+                        <h:panelGrid style="font-size: 11px" columns="15" id="pnl1" >
+                            <h:outputText value="" style="display:block; width: 125px"/>
+                            <h:outputLabel value="Estación:" />
+                            <p:selectOneMenu id="idestacion" value="#{adminKardex.idEstacionB}" style="width: 150px; font-size: 11px;"  >
+                                <p:ajax update="pnl1 tabla" listener="#{adminKardex.cambiaEstacion}" onerror="PF('msjerror').show()"  />
+                                <f:selectItem itemLabel="--SELECCIONE--" itemValue="0" />
+                                <f:selectItems value="#{servicios.comboEstacion}"/>
+                            </p:selectOneMenu>  
+                            <h:outputLabel value="" style="width: 8px;display: block" />
+                            <h:outputLabel value="Proceso:" />
+                            <p:selectOneMenu id="proceso" value="#{adminKardex.idprocesoB}" style="width: 150px; font-size: 11px;"  >
+                                <p:ajax listener="#{adminKardex.cambiaProcesoB}" update="idespecie idvariedad tabla" onerror="PF('msjerror').show()"  />
+                                <f:selectItem itemLabel="TODOS" itemValue="0"  />
+                                <f:selectItem itemLabel="PERENNES" itemValue="3"  />
+                                <f:selectItem itemLabel="PLANTAS" itemValue="2"  />
+                                <f:selectItem itemLabel="SEMILLAS" itemValue="1"  />
+                            </p:selectOneMenu>  
+                            <h:outputLabel value="" style="width: 8px;display: block" />
+                            <h:outputLabel value="Especie: " for="idespecie" style="font-size: 11px"  />
+                            <p:selectOneMenu id="idespecie" value="#{adminKardex.idEspecieB}"  style="width: 115px; font-size: 11px;">
+                                <!-- TODO: update below reference to list of available items-->
+                                <p:ajax  listener="#{adminKardex.cambiaEspecieB}" update="idvariedad tabla" onerror="PF('msjerror').show()" />
+                                <f:selectItem itemLabel="TODAS" itemValue="0"  />
+                                <f:selectItems value="#{adminKardex.comboEspecieXProceso}"/>
+                            </p:selectOneMenu>
+                            <h:outputLabel value="Variedad: " for="idvariedad" style="font-size: 11px"  />
+                            <p:selectOneMenu id="idvariedad" value="#{adminKardex.idVariedadB}"  style="width: 115px; font-size: 11px;"  >
+                                <p:ajax update="tabla" />
+                                <f:selectItem itemLabel="TODAS" itemValue="0"  />
+                                <f:selectItems value="#{adminKardex.comboVariedadXEspecieB}"/>
+                            </p:selectOneMenu>
+                            <h:outputLabel value="" style="width: 30px;display: block" />
+                            <p:commandButton icon="ui-icon-document" value="Nuevo" action="#{adminKardex.showNuevoKardex()}" ajax="false" />
+                        </h:panelGrid>
+                        
+                        <p:dataTable id="tabla" value="#{adminKardex.kardex}" var="item" rowKey="#{item.idkardex}" 
+                                 paginatorPosition="bottom" paginator="true" rows="12"      style="font-size: 11px;width: 100%"
+                                     selectionMode="single" selection="#{adminKardex.kardexActual}">
+                            <f:facet name="header">
+                                <f:facet name="header">
+                                    <h:outputLabel value="Listado de Stock" style="color: white; font-size: 12px" /> 
+                                </f:facet>
+                            </f:facet>
+                            <p:column  >
+                                <f:facet name="header">
+                                    <h:outputText value="Estación"/>
+                                </f:facet>
+                                <h:outputText value="#{item.idestacion.nombreestacion}"/>
+                            </p:column>
+                            <p:column  >
+                                <f:facet name="header">
+                                    <h:outputText value="Proceso"/>
+                                </f:facet>
+                                <h:outputText value="#{item.idvariedad.idespecie.idproyecto.descripcion}"/>
+                            </p:column>
+                            <p:column  >
+                                <f:facet name="header">
+                                    <h:outputText value="Especie"/>
+                                </f:facet>
+                                <h:outputText value="#{item.idvariedad.idespecie.nombrevulgarespece}"/>
+                            </p:column>
+                            <p:column  >
+                                <f:facet name="header">
+                                    <h:outputText value="Variedad"/>
+                                </f:facet>
+                                <h:outputText value="#{item.idvariedad.descripcionvariedad}"/>
+                            </p:column>
+                            <p:column filterMatchMode="contains" filterBy="#{item.detalle}" >
+                                <f:facet name="header">
+                                    <h:outputText value="Detalle"/>
+                                </f:facet>
+                                <h:outputText value="#{item.detalle}"/>
+                            </p:column>
+                            <p:column>
+                                <f:facet name="header">
+                                    <h:outputText value="Categoría"/>
+                                </f:facet>
+                                <h:outputText value="#{item.idcategoria.descripcioncategoria}" 
+                                              rendered="#{item.idvariedad.idespecie.idproyecto.idproyecto eq 1}" >
+                                    <f:convertNumber maxFractionDigits="12" minFractionDigits="0" />
+                                </h:outputText>
+                            </p:column>
+                            <p:column style="text-align: right">
+                                <f:facet name="header">
+                                    <h:outputText value="Stock Actual"/>
+                                </f:facet>
+                                <h:outputText value="#{item.saldo}">
+                                    <f:convertNumber maxFractionDigits="12" minFractionDigits="0" />
+                                </h:outputText>
+                            </p:column>
+                            <p:column filterMatchMode="contains" filterBy="#{item.unidad}" >
+                                <f:facet name="header">
+                                    <h:outputText value="Unidad"/>
+                                </f:facet>
+                                <h:outputText value="#{item.unidad}"/>
+                            </p:column>
+                            <p:column rendered="false">
+                                <f:facet name="header">
+                                    <h:outputText value="Utilizado"/>
+                                </f:facet>
+                                <h:outputLabel value="SI"  rendered="#{item.utilizado}" />
+                                <h:outputLabel value="NO"  rendered="#{!item.utilizado}" />
+                            </p:column>
+                            <p:column styleClass="centro" style="font-size: 10px; width: 5%" headerText="Ver Detalles"  >
+                                <p:commandButton title="Ver" icon="ui-icon-search" action="#{adminKardex.showDetallesKardex()}" 
+                                                 style="width: 14px; height: 16px" rendered="#{item.utilizado}" >
+                                    <f:setPropertyActionListener value="#{item}" target="#{adminKardex.kardexActual}" />
+                                </p:commandButton>    
+                            </p:column>
+                            <p:column styleClass="centro" style="font-size: 10px; width: 5%" width="5%" >
+                                <f:facet name="header">
+                                    <h:outputText value="Modificar/Eliminar"/>
+                                </f:facet>
+                                <p:commandButton title="Modificar" icon="ui-icon-pencil" action="#{adminKardex.showDetallesKardex()}"
+                                                 rendered="#{!item.utilizado}" >
+                                    <f:setPropertyActionListener value="#{item}" target="#{adminKardex.kardexActual}" />
+                                </p:commandButton>    
+                                <p:commandButton title="Eliminar" icon="ui-icon-trash" onclick="dialogoConfirma.show();" 
+                                                 rendered="#{!item.utilizado}" >
+                                    <f:setPropertyActionListener value="#{item}" target="#{adminKardex.kardexActual}" />
+                                </p:commandButton>    
+                            </p:column>
+                        </p:dataTable>          
+                    </h:form>
+                </f:view>
+            </ui:define>
+        </ui:composition>
+    </body>
+</html>

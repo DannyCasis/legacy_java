@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+    <body>
+        <ui:composition template="./../../../template.xhtml">
+            <ui:define name="content">
+                <f:view> 
+                    <p:dialog modal="false" id="archivo"   widgetVar="cargaArchivo" resizable="false" header="Carga Manual de Lotes" 
+                        closable="false" draggable="true" width="650px" height="380px" style="overflow-y: hidden; display: block" >
+                      <h:form id="form" style="overflow-y: hidden; display: block" >
+                          <h:panelGrid id="ifr"  style="width: 100%; ">
+                              <iframe src="cargaManual.xhtml" scrolling="no" style="width: 100%; height: 330px;" ></iframe>   
+                              <f:facet name="footer">
+                                  <h:panelGroup style="display:block; text-align:center">
+                                      <p:commandButton icon="ui-icon-close" value="Cerrar" oncomplete="cargaArchivo.hide();"   />
+                                  </h:panelGroup>
+                              </f:facet>
+                          </h:panelGrid>
+                      </h:form>
+                    </p:dialog> 
+                    <h1><h:outputText value="Listado de Lotes"/></h1><br/>
+                    <p:dialog modal="true"   visible="false" showEffect="slide" hideEffect="slide" resizable="false" closable="false" header="Filtrar Parroquias" widgetVar="parametros" >
+                        <h:form>
+                            <p:panelGrid columns="2">
+                                <h:outputText value="Zona:"/>
+                                <p:selectOneMenu id="cbozona" value="#{ubicacion.idzona}" required="true" >
+                                    <!-- TODO: update below reference to list of available items-->
+                                    <p:ajax update="cboprovincia" />
+                                    <f:selectItem itemLabel="--Seleccionar--" />
+                                    <f:selectItems value="#{ubicacion.comboZona}" />
+                                </p:selectOneMenu>                            
+                                <h:outputText value="Provincia:"/>
+                                <p:selectOneMenu id="cboprovincia" value="#{ubicacion.idprovincia}" required="true" >
+                                    <!-- TODO: update below reference to list of available items-->
+                                    <p:ajax update="cbocanton" />
+                                    <f:selectItem itemLabel="--Seleccionar--" />
+                                    <f:selectItems value="#{ubicacion.comboProvinciaXZona}" />
+                                </p:selectOneMenu>                            
+                                <h:outputText value="Canton:"/>
+                                <p:selectOneMenu id="cbocanton" value="#{ubicacion.idcanton}" required="true" >
+                                    <!-- TODO: update below reference to list of available items-->
+                                    <p:ajax update="cboparroquia" />
+                                    <f:selectItem itemLabel="--Seleccionar--" />
+                                    <f:selectItems value="#{ubicacion.comboCantonXProvincia}" />
+                                </p:selectOneMenu>                            
+                                <h:outputText value="Parroquia:"/>
+                                <p:selectOneMenu id="cboparroquia" value="#{ubicacion.idparroquia}" required="true" >
+                                    <!-- TODO: update below reference to list of available items-->
+                                    <p:ajax update="cboestacion" />
+                                    <f:selectItem itemLabel="--Seleccionar--" />
+                                    <f:selectItems value="#{ubicacion.comboParroquiaXCanton}" />
+                                </p:selectOneMenu>                            
+                                <h:outputText value="Estación:"/>
+                                <p:selectOneMenu id="cboestacion" value="#{ubicacion.idestacion}" required="true" >
+                                    <!-- TODO: update below reference to list of available items-->
+                                    <p:ajax update="cboparroquia" />
+                                    <f:selectItem itemLabel="--Seleccionar--" />
+                                    <f:selectItems value="#{ubicacion.comboEstacionXParroquia}" />
+                                </p:selectOneMenu>                            
+                                <f:facet name="footer">
+                                    <p:commandButton icon="ui-icon-close" value="Filtrar" oncomplete="parametros.hide();"  update=":forma:tabla" />
+                                    <p:commandButton icon="ui-icon-cancel" value="Cancelar" oncomplete="parametros.hide();"  />
+                                </f:facet>
+                            </p:panelGrid>
+                        </h:form>
+                    </p:dialog>                    
+                    <p:confirmDialog   message="Esta Seguro??" header="Confirmacion" widgetVar="dialogoConfirma" >
+                        <h:form>
+                            <p:commandButton value="Si" actionListener="#{ubicacion.eliminarLote()}" oncomplete="dialogoConfirma.hide()" update=":forma:tabla :growl" />
+                            <p:commandButton value="No" onclick="dialogoConfirma.hide();" type="button" />
+                        </h:form>
+                    </p:confirmDialog>
+                    <h:form id="forma">    
+                        <p:dataTable id="tabla" value="#{ubicacion.listadoLotes}" var="item" rendered="#{ubicacion.idestacion!=null}" 
+                                     rowKey="#{item.idlote}" selectionMode="single" selection="#{ubicacion.loteActual}" style="font-size: 10px; width: 110%">
+                            <f:facet name="header">
+                                <p:commandButton icon="ui-icon-document" value="Nuevo Lote" action="#{ubicacion.showNuevoLote()}" ajax="false" rendered="true" style="font-size: 12px" />
+                                <p:commandButton icon="ui-icon-search" value="Filtrar" 
+                                                 actionListener="#{ubicacion.cargarTipo()}" rendered="false" />
+                                <p:commandButton value="Carga Manual" icon="ui ui-icon-calculator" actionListener="#{ubicacion.verCarga()}" style="font-size: 12px" 
+                                                 oncomplete="cargaArchivo.show()" update=":archivo" rendered="true"  />
+                                
+                                <h:panelGrid columns="8" styleClass="noBordersTd">
+                                    <p:selectOneRadio id="filtro" value="#{ubicacion.tipoLote}" style="font-size: 11px; width: 50px; color: white"   >
+                                        <p:ajax listener="#{ubicacion.cargarTipo()}" update="tabla" />
+                                        <f:selectItem itemLabel="Internos" itemValue="IN" />
+                                        <f:selectItem itemLabel="Externos" itemValue="EX" />
+                                    </p:selectOneRadio>
+                                    <h:outputText value="Estación:" style="font-size: 11px; width: 50px; color: white" />
+                                    <p:selectOneMenu id="estacion" value="#{ubicacion.idestacionB}"  >
+                                        <p:ajax listener="#{ubicacion.cargarTipo()}" update="tabla" />
+                                        <f:selectItem itemLabel="TODAS" itemValue="0"  />
+                                        <f:selectItems value="#{servicios.comboEstacion}" />
+                                    </p:selectOneMenu> 
+                                    <h:outputText value="Proceso:" style="font-size: 11px; width: 50px; color: white" />
+                                    <p:selectOneMenu id="proceso" value="#{ubicacion.idprocesoB}"  >
+                                        <p:ajax listener="#{ubicacion.cargarTipo()}" update="tabla" />
+                                        <f:selectItem itemLabel="TODOS" itemValue="0"  />
+                                        <f:selectItems value="#{ubicacion.comboProcesos}" />
+                                    </p:selectOneMenu>
+                                    <h:outputLabel value="Estado:" for="estado" />
+                                    <p:selectOneMenu id="estado" value="#{ubicacion.estado}" required="false" requiredMessage="Estado requerido" >
+                                        <p:ajax listener="#{ubicacion.cargarTipo()}" update="tabla" />
+                                        <f:selectItem itemLabel="Activo" itemValue="AC" /> 
+                                        <f:selectItem itemLabel="Inactivo" itemValue="IN" /> 
+                                    </p:selectOneMenu > 
+                                    <h:outputText value="" style="width: 80px; display: block" />
+                                </h:panelGrid>
+                            </f:facet>
+                            <p:column filterMatchMode="contains" filterBy="#{item.idestacion.nombreestacion}" 
+                                      rendered="true" >
+                                <f:facet name="header">
+                                    <h:outputText value="Estación"/>
+                                </f:facet>
+                                <h:outputText value="#{item.idestacion.nombreestacion}"/>
+                            </p:column>
+                            <p:column rendered="#{ubicacion.tipoLote eq 'EX'}" >
+                                <f:facet name="header">
+                                    <h:outputText value="Ubicación"/>
+                                </f:facet>
+                                <h:outputText value="#{item.ubicacion}"/>
+                            </p:column>
+                            <p:column filterMatchMode="contains" filterBy="#{item.latitudgeo}" >
+                                <f:facet name="header">
+                                    <h:outputText value="Latitud Geo."/>
+                                </f:facet>
+                                <h:outputText value="#{item.latitudgeo}°"/>
+                            </p:column>
+                            <p:column filterMatchMode="contains" filterBy="#{item.longitudgeo}" >
+                                <f:facet name="header">
+                                    <h:outputText value="Longitud Geo."/>
+                                </f:facet>
+                                <h:outputText value="#{item.longitudgeo}°"/>
+                            </p:column>
+                            <p:column filterMatchMode="contains" filterBy="#{item.idproceso.nombreproceso}" filterStyle="width: 60px" >
+                                <f:facet name="header">
+                                    <h:outputText value="Proceso"/>
+                                </f:facet>
+                                <h:outputText value="#{item.idproceso.nombreproceso}"/>
+                            </p:column>
+                            <p:column rendered="false">
+                                <f:facet name="header">
+                                    <h:outputText value="Número"/>
+                                </f:facet>
+                                <h:outputText value="#{item.numerolote}"/>
+                            </p:column>
+                            <p:column sortBy="#{item.idlote}" filterMatchMode="contains" filterBy="#{item.nombrelote}">
+                                <f:facet name="header">
+                                    <h:outputText value="Nombre"/>
+                                </f:facet>
+                                <h:outputText value="#{item.nombrelote}"/>
+                            </p:column>
+                            <p:column width="10%" >
+                                <f:facet name="header">
+                                    <h:outputText value="Total ha / m²"/>
+                                </f:facet>
+                                <h:outputText value="#{item.hectareaslote}">
+                                    <f:convertNumber maxFractionDigits="7" minFractionDigits="4" />
+                                </h:outputText>
+                            </p:column>
+                            <p:column>
+                                <f:facet name="header">
+                                    <h:outputText value="Sup. Disp."/>
+                                </f:facet>
+                                <h:outputText value="#{item.hadisponible}"/>
+                            </p:column>
+                            <p:column styleClass="centro" >
+                                <f:facet name="header">
+                                    <h:outputText value="Estado"/>
+                                </f:facet>
+                                <h:outputText value="#{item.estadoS}"/>
+                            </p:column>
+                            <p:column styleClass="centro" style="font-size: 10px; width: 5px" >
+                                <f:facet name="header">
+                                    <h:outputText value="Modificar/Eliminar"/>
+                                </f:facet>
+                                <p:commandButton title="Modificar" icon="ui-icon-pencil" action="#{ubicacion.showDetallesLote()}" >
+                                    <f:setPropertyActionListener value="#{item}" target="#{ubicacion.loteActual}" />
+                                </p:commandButton>    
+                                <p:commandButton title="Eliminar" icon="ui-icon-trash" onclick="dialogoConfirma.show();" >
+                                    <f:setPropertyActionListener value="#{item}" target="#{ubicacion.loteActual}" />
+                                </p:commandButton>    
+                            </p:column>
+                        </p:dataTable>
+                        <p:contextMenu for="tabla">
+                            <p:menuitem icon="ui-icon-trash" onclick="dialogoConfirma.show();" value="Eliminar" />
+                            <p:menuitem icon="ui-icon-pencil" ajax="false" value="Modificar" action="#{ubicacion.showDetallesLote()}" />
+                        </p:contextMenu>                        
+                    </h:form>
+                </f:view>
+            </ui:define>
+        </ui:composition>
+    </body>
+</html>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+    <body>
+
+        <ui:composition template="./../../../template.xhtml">
+
+            <ui:define name="content">
+                <f:view>
+                    <h1><h:outputText value="Opcion Botones"/></h1><br/>
+                    <h:form>
+                        <p:panelGrid columns="2">
+                            <f:facet name="header">
+                                <h:outputText value="Crear/Editar"/>        
+                            </f:facet>     
+                            <h:outputLabel value="Opcion:" for="idopcion" />
+                            <p:selectOneMenu id="idopcion" value="#{seguridad.botonopcionActual.idopcion.id}" >
+                                <!-- TODO: update below reference to list of available items-->
+                                <f:selectItem itemLabel="---Seleccionar---" />
+                                <f:selectItems value="#{seguridad.comboOpcion}"/>
+                            </p:selectOneMenu>
+                            <h:outputLabel value="Boton:" for="idboton" />
+                            <p:selectOneMenu id="idboton" value="#{seguridad.botonopcionActual.idboton.id}" >
+                                <!-- TODO: update below reference to list of available items-->
+                                <f:selectItem itemLabel="---Seleccionar---" />
+                                <f:selectItems value="#{seguridad.comboBoton}"/>
+                            </p:selectOneMenu>
+                            <h:outputLabel value="Estado:" for="estado" />
+                            <p:selectBooleanCheckbox id="estado" value="#{seguridad.botonopcionActual.estado}" required="true" requiredMessage="Estado requerid@." />
+                            <f:facet name="footer">
+                                <p:commandButton value="Guardar" icon="ui-icon-disk" action="#{seguridad.guardarBotonOpcion()}" ajax="false" />
+                            </f:facet>
+                        </p:panelGrid>
+                    </h:form></f:view>
+
+            </ui:define>
+
+        </ui:composition>
+
+    </body>
+</html>

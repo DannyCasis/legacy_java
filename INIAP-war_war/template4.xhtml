@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?> 
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:recursos="http://xmlns.jcp.org/jsf/composite/componentes"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
+      <h:head>
+        <meta http-equiv='Content-Type' content='text/html; charset=UTF-8' />
+        <link rel='stylesheet' type='text/css' media='all' href='#{seguridad.URLPrincipal}/resources/css/default.css' />
+        <link rel='stylesheet' type='text/css' media='all' href='#{seguridad.URLPrincipal}/resources/css/cssLayout.css' />
+        <link rel='stylesheet' type='text/css' media='all' href='#{seguridad.URLPrincipal}/resources/css/menu.css' />
+        <script type="text/javascript" src="#{seguridad.URLPrincipal}/resources/js/funciones.js"></script>
+
+        <link rel="shortcut icon" href="http://www.iniap.gob.ec/wp-content/themes/institucion/favicon.ico" type="image/x-icon" />
+
+
+    </h:head>
+<style type="text/css">
+        .ui-growl {
+             right: 40%;
+             top: 50%;
+         }
+     </style>
+    <h:body style="margin: 0px; padding: 0px;">
+        <div>
+            <div id="contenido" class="center_content" style="min-width: 540px; max-width: 900px; width: 540px" >
+                <script type="text/javascript">
+                    PrimeFaces.locales['es'] = {
+                        closeText: 'Cerrar',
+                        prevText: 'Anterior',
+                        nextText: 'Siguiente',
+                        monthNames: ['Enero','Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'],
+                        monthNamesShort: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun','Jul','Ago','Sep','Oct','Nov','Dic'],
+                        dayNames: ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'],
+                        dayNamesShort: ['Dom','Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab'],
+                        dayNamesMin: ['D','L','M','X','J','V','S'],
+                        weekHeader: 'Semana',
+                        firstDay: 1,
+                        isRTL: false,
+                        showMonthAfterYear: false,
+                        yearSuffix: '',
+                        timeOnlyTitle: 'Sólo hora',
+                        timeText: 'Tiempo',
+                        hourText: 'Hora',
+                        minuteText: 'Minuto',
+                        secondText: 'Segundo',
+                        currentText: 'Fecha actual',
+                        ampm: false,
+                        month: 'Mes',
+                        week: 'Semana',
+                        day: 'Día',
+                        allDayText : 'Todo el día'
+                    };
+                </script>
+                <ui:insert name="content">Content</ui:insert>
+            </div>
+        </div>
+        <p:growl id="growl" showDetail="true" sticky="true"  />
+        <h:form>
+            <p:remoteCommand name="rc" actionListener="#{seguridad.logout()}" />
+            <p:idleMonitor onactive="if(#{seguridad.usuarioActual != null}) {rc();sessionTimeOutDialog.show();}" timeout="#{seguridad.institucionActual.timeout}"  />
+            <p:dialog header="SESIÓN CADUCADA" widgetVar="sessionTimeOutDialog"
+             modal="true" closable="false" width="400" visible="false">
+                 <h:outputText value="La sesión ha caducado, por favor pulse sobre el siguiente botón para acceder de nuevo a la Aplicación!" />
+                 <br/>
+                 <p:commandButton action="#{seguridad.logout()}" value="Ingresar de nuevo" />
+            </p:dialog>
+            <p:dialog id="errord4" modal="true" closable="true" hideEffect="explode" 
+                  showEffect="blind" resizable="false"  header="Error" widgetVar="msjerror" >
+                <h:panelGroup layout="block" styleClass="ui-message-error ui-widget ui-corner-all">
+                    <h:outputText value="Se perdió la comunicación con el Servidor." /><br />
+                    <h:outputText value="Por favor contactar con el Administrador de la red o Actualizar la página." /><br />
+                </h:panelGroup>
+            </p:dialog>
+        </h:form>
+    </h:body>
+</html>

@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+    <body> 
+
+        <ui:composition template="./../../../template.xhtml">
+
+            <ui:define name="content">
+                <f:view>
+                    <h1><h:outputText value="Especie"/></h1><br/>
+                    <h:form>
+                        <p:panelGrid columns="2" style="font-size: 11px" id="pnlTodo">
+                            <f:facet name="header">
+                                <h:outputText value="Crear/Editar"/>        
+                            </f:facet>     
+
+                            <h:outputLabel value="Proceso: *" for="proyecto" />
+                            <p:selectOneMenu id="proyecto" value="#{semilla.proyecto}"  >
+                                <p:ajax update="pnlTodo" />
+                                <f:selectItem itemLabel="--Seleccionar--" itemValue="0" />
+                                <f:selectItems value="#{produccion.getComboProyectos()}" />
+                            </p:selectOneMenu>                            
+
+
+
+                            <h:outputLabel value="Nombre Cientifico: *" for="nombrecientificoespecie" />
+                            <p:inputText id="nombrecientificoespecie" style="text-transform: uppercase; font-style: italic"  size="51" maxlength="50"
+                                         onblur="this.value=this.value.toUpperCase();  "
+                                         value="#{semilla.especieActual.nombrecientificoespecie}" title="Nombrecientificoespecie" />
+                            <h:outputLabel value="Nombre Común: *" for="nombrevulgarespece" />
+                            <p:inputText id="nombrevulgarespece" style="text-transform: uppercase"  size="51" maxlength="50"
+                                         onblur="this.value=this.value.toUpperCase();  "
+                                         value="#{semilla.especieActual.nombrevulgarespece}" title="Nombrevulgarespece" />
+                            <h:outputLabel value="Observaciones:" for="observacionesespecie" />
+                            <p:inputTextarea id="observacionesespecie" style="text-transform: uppercase" cols="50"
+                                             onblur="this.value=this.value.toUpperCase();  "
+                                             value="#{semilla.especieActual.observacionesespecie}" title="Observacionesespecie" />
+                            <h:outputLabel value="Aislamiento Mínimo (m):" for="aislamientominimoespecie" />
+                            <p:inputText id="aislamientominimoespecie" onkeypress="return isNumberKey(this);"
+                                         value="#{semilla.especieActual.aislamientominimoespecie}" title="Aislamientominimoespecie" >
+                                <f:convertNumber binding="#{numberConverter}" type="number" maxIntegerDigits="3" maxFractionDigits="0" groupingUsed="false" />
+                                <p:ajax update="@this" />  
+                            </p:inputText>
+                            <h:outputLabel value="Germinación %:" for="germinacionespecie" />
+                            <p:inputText id="germinacionespecie" onkeypress="return validateFloatKeyPress(this, event, 7, 2);"
+                                         value="#{semilla.especieActual.germinacionespecie}" title="Germinacionespecie" >
+                                <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />  
+                            </p:inputText>
+                            <h:outputLabel value="Pureza Física:" for="purezafisicaespecie" />
+                            <p:inputText id="purezafisicaespecie" onkeypress="return validateFloatKeyPress(this, event, 7, 2);"
+                                         value="#{semilla.especieActual.purezafisicaespecie}" title="Purezafisicaespecie" >
+                                <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+                            </p:inputText>
+
+                            <h:outputLabel value="Estado:" for="estadoespecie" />
+                            <p:selectOneMenu id="estadoespecie" value="#{semilla.especieActual.estadoespecie}" required="true" requiredMessage="Estado requerido" >
+                                <!-- TODO: update below reference to list of available items-->
+                                <f:selectItem itemLabel="Activo" itemValue="AC" />
+                                <f:selectItem itemLabel="Inactivo" itemValue="IN" />
+                            </p:selectOneMenu> 
+                            <h:outputLabel value="Macho y Hembra:" id="lbmh" rendered="#{semilla.proyecto eq 1}" />
+                            <p:selectBooleanCheckbox value="#{semilla.especieActual.machohembra}" id="mh" rendered="#{semilla.proyecto eq 1}" />
+                            
+                            <f:facet name="footer">
+                                <h:panelGroup style="display:block; text-align:center">
+                                    <p:commandButton value="Guardar" icon="ui-icon-disk" action="#{semilla.guardarEspecie()}" ajax="false" />
+                                    <p:commandButton value="Cancelar" icon="ui-icon-cancel" action="listadoEspecie.xhtml?faces-redirect=true" ajax="false" />
+                                </h:panelGroup>
+                            </f:facet>
+                        </p:panelGrid>
+                    </h:form>
+                </f:view>
+
+            </ui:define>
+
+        </ui:composition>
+
+    </body>
+</html>

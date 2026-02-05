@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+    <body>
+        <ui:composition template="./../../../template.xhtml">
+
+            <ui:define name="content">
+                <f:view>
+                    <h1><h:outputText value="Variedad"/></h1><br/>
+                    <h:form>
+                        <p:panelGrid columns="2" id="pnlVar" style="font-size: 11px">
+                            <f:facet name="header">
+                                <h:outputText value="Crear/Editar"/>        
+                            </f:facet>     
+                            
+                            
+                            <h:outputLabel value="Proceso: *" for="proyecto" />
+                            <h:panelGrid columns="4" styleClass="noBordersTd" >
+                                <p:selectOneMenu id="proyecto" value="#{semilla.proyecto}"  >
+                                    <p:ajax update="pnlVar" />
+                                    <f:selectItem itemLabel="--Seleccionar--" itemValue="0" />
+                                    <f:selectItems value="#{produccion.getComboProyectos()}" />
+                                </p:selectOneMenu>    
+                                <h:outputText value="" style="width: 100px; display: block" rendered="true" />
+                                <h:outputText value="" style="width: 100px; display: block" rendered="true" />
+                            </h:panelGrid>
+                            
+                            <h:outputLabel value="Especie: *" for="idespecie" />
+                                
+                            
+                            <h:panelGrid columns="4" styleClass="noBordersTd" >
+                                <p:selectOneMenu id="idespecie" value="#{semilla.especies}" >
+                                    <p:ajax update="pnlVar" />
+                                    <f:selectItem itemLabel="--Seleccionar--" itemValue="0" />
+                                    <f:selectItems value="#{semilla.comboEspecieXProyecto}"/>
+                                </p:selectOneMenu>  
+                                <h:outputLabel value="Tipos de Cosecha:" rendered="#{semilla.proyecto eq 2}" />
+                                <p:selectCheckboxMenu id="menu" value="#{semilla.selectedTiposCos}" label="..." rendered="#{semilla.proyecto eq 2}"
+                                      panelStyle="width:250px">
+                                    <f:selectItems value="#{semilla.tiposCosecha}" />
+                                </p:selectCheckboxMenu>
+                                <h:outputText value="" style="width: 50px; display: block" rendered="#{semilla.proyecto ne 2}" />
+                                <h:outputText value="" style="width: 50px; display: block" rendered="#{semilla.proyecto ne 2}" />
+                            </h:panelGrid>
+                            
+                            <h:outputLabel value="Nombre: *" for="descripcionvariedad" />
+                            <p:inputTextarea cols="60" rows="1" value="#{semilla.variedadActual.descripcionvariedad}" maxlength="100" title="Descripcionvariedad" style="text-transform: uppercase"
+                                             onblur="this.value=this.value.toUpperCase();  "
+                                             id="descripcionvariedad" disabled="#{semilla.especies eq 0}"   />
+                            <h:outputLabel value="Observación:" for="observacionvariedad" />
+                            <p:inputTextarea cols="60" rows="5" value="#{semilla.variedadActual.observacionvariedad}" maxlength="100" title="Observacionvariedad" style="text-transform: uppercase"
+                                             onblur="this.value=this.value.toUpperCase();  "
+                                           id="observacionvariedad"  disabled="#{semilla.especies eq 0}"  />
+                            <p:outputLabel value="Híbrido:" for="hidridosn" />
+                            <p:selectBooleanCheckbox id="hidridosn" value="#{semilla.variedadActual.hidridosn}"  disabled="#{semilla.especies eq 0}"  />
+                            <h:outputLabel value="Ciclo:" for="longevidadespecie" />
+                            <p:inputText id="longevidadespecie" onkeypress="return isNumberKey(this);"  disabled="#{semilla.especies eq 0}"  value="#{semilla.variedadActual.ciclo}" title="Longevidadespecie" required="false" requiredMessage="Ciclo requerido" >
+                                <f:convertNumber
+                                    binding="#{numberConverter}"
+                                    type="number"
+                                    maxIntegerDigits="3"
+                                    maxFractionDigits="0"
+                                    groupingUsed="false" />
+                                <p:ajax update="@this" />  
+                            </p:inputText>
+                            <h:outputLabel value="Tipo de Ciclo:" for="tipolongevidadespecie" />
+                            <p:selectOneMenu id="tipolongevidadespecie" value="#{semilla.variedadActual.tiempociclo}" 
+                                             disabled="#{semilla.especies eq 0}"  >
+                                <!-- TODO: update below reference to list of available items-->
+                                <f:selectItem itemLabel="Seleccione" itemValue="" />
+                                <f:selectItem itemLabel="Dias" itemValue="DD" />
+                                <f:selectItem itemLabel="Meses" itemValue="MM" />
+                                <f:selectItem itemLabel="Años" itemValue="AA" />
+                            </p:selectOneMenu>
+
+                            <h:outputLabel value="Estado:" for="estadovariedad" />
+                            <p:selectOneMenu id="estadovariedad" value="#{semilla.variedadActual.estadovariedad}" required="true" disabled="#{semilla.especies eq 0}"  >
+                                <!-- TODO: update below reference to list of available items-->
+                                <f:selectItem itemLabel="Activo" itemValue="AC" />
+                                <f:selectItem itemLabel="Inactivo" itemValue="IN" />
+                            </p:selectOneMenu>      
+
+                            <f:facet name="footer">
+                                <h:panelGroup style="display:block; text-align:center">
+                                    <p:commandButton value="Guardar" icon="ui-icon-disk" action="#{semilla.guardarVariedad()}" 
+                                                     ajax="false" disabled="#{semilla.especies eq 0}" update=":growl"  />
+                                    <p:commandButton value="Cancelar" icon="ui-icon-cancel" action="listadoVariedad.xhtml?faces-redirect=true" ajax="false" />
+                                </h:panelGroup>
+                            </f:facet>
+                        </p:panelGrid>
+                    </h:form>
+                </f:view>
+
+            </ui:define>
+
+        </ui:composition>
+
+    </body>
+</html>
+
+
+
+
+
+

@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+    <body>
+
+        <ui:composition template="./../../../template.xhtml">
+
+            <ui:define name="content">
+                <f:view>
+                    <h1><h:outputText value="Listado de Cantones"/></h1><br/>
+                    <p:dialog modal="true"   showEffect="slide" hideEffect="slide" resizable="false" closable="false" visible="false" header="Filtrar Cantones" widgetVar="parametros" >
+                        <h:form>
+                            <p:panelGrid columns="2">
+                                <h:outputText value="Zona:"/>
+                                <p:selectOneMenu id="cbozona" value="#{ubicacion.idzona}" required="true" >
+                                    <!-- TODO: update below reference to list of available items-->
+                                    <p:ajax update="cboprovincia" />
+                                    <f:selectItem itemLabel="--Seleccionar--" />
+                                    <f:selectItems value="#{ubicacion.comboZona}" />
+                                </p:selectOneMenu>                            
+                                <h:outputText value="Provincia:"/>
+                                <p:selectOneMenu id="cboprovincia" value="#{ubicacion.idprovinciaB}" required="true" >
+                                    <!-- TODO: update below reference to list of available items-->
+                                    <f:selectItem itemLabel="--Seleccionar--" itemValue="0" />
+                                    <f:selectItems value="#{ubicacion.comboProvinciaXZona}" />
+                                </p:selectOneMenu>                            
+                                <f:facet name="footer">
+                                    <p:commandButton icon="ui-icon-close" value="Filtrar" oncomplete="parametros.hide();"  update=":forma:tabla" />
+                                    <p:commandButton icon="ui-icon-cancel" value="Cancelar" oncomplete="parametros.hide();"  />
+                                </f:facet>
+                            </p:panelGrid>
+                        </h:form>
+                    </p:dialog>
+                    <p:confirmDialog   message="Esta Seguro??" header="Confirmacion" widgetVar="dialogoConfirma" >
+                        <h:form>
+                            <p:commandButton value="Si" actionListener="#{ubicacion.eliminarCanton()}" oncomplete="dialogoConfirma.hide()" update=":forma:tabla :growl" />
+                            <p:commandButton value="No" onclick="dialogoConfirma.hide();" type="button" />
+                        </h:form>
+                    </p:confirmDialog>
+                    <h:form id="forma">    
+                        <p:dataTable id="tabla" style="font-size: 11px" value="#{ubicacion.cantonesXProvincia}" rendered="#{ubicacion.idprovincia!=null}" var="item" rowKey="#{item.idcanton}" selectionMode="single" selection="#{ubicacion.cantonActual}">
+                            <f:facet name="header">
+                                <p:commandButton icon="ui-icon-document" value="Nuevo" action="#{ubicacion.showNuevoCanton()}" ajax="false" />
+                                <p:commandButton icon="ui-icon-search" value="Filtrar" onclick="parametros.show();" />
+                            </f:facet>
+                            <p:column >
+                                <f:facet name="header">
+                                    <h:outputText value="Provincia"/>
+                                </f:facet>
+                                <h:outputText value="#{item.idprovincia.provinciadescripcion}"/>
+                            </p:column>
+                            <p:column sortBy="#{item.descripcioncanton}" filterMatchMode="contains" filterBy="#{item.descripcioncanton}">
+                                <f:facet name="header">
+                                    <h:outputText value="Cantón"/>
+                                </f:facet>
+                                <h:outputText value="#{item.descripcioncanton}"/>
+                            </p:column>
+                            <p:column styleClass="centro" >
+                                <f:facet name="header">
+                                    <h:outputText value="Estado"/>
+                                </f:facet>
+                                <h:outputText value="#{item.estadoS}"/>
+                            </p:column>
+                            <p:column styleClass="centro" style="font-size: 10px; width: 5px" >
+                                <f:facet name="header">
+                                    <h:outputText value="Modificar/Eliminar"/>
+                                </f:facet>
+                                <p:commandButton title="Modificar" icon="ui-icon-pencil" action="#{ubicacion.showDetallesCanton()}" >
+                                    <f:setPropertyActionListener value="#{item}" target="#{ubicacion.cantonActual}" />
+                                </p:commandButton>    
+                                <p:commandButton title="Eliminar" icon="ui-icon-trash" onclick="dialogoConfirma.show();" >
+                                    <f:setPropertyActionListener value="#{item}" target="#{ubicacion.cantonActual}" />
+                                </p:commandButton>    
+                            </p:column>
+                        </p:dataTable>
+                        <p:contextMenu for="tabla">
+                            <p:menuitem icon="ui-icon-trash" onclick="dialogoConfirma.show();" value="Eliminar" />
+                            <p:menuitem icon="ui-icon-pencil" ajax="false" value="Modificar" action="#{ubicacion.showDetallesCanton()}" />
+                        </p:contextMenu>                        
+                    </h:form>
+                </f:view>
+
+            </ui:define>
+
+        </ui:composition>
+
+    </body>
+</html>

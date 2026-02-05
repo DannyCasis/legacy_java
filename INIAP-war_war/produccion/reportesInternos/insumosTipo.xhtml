@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+<body>
+    <ui:composition template="./../../templateReportes.xhtml">
+        <ui:define name="tituloRep">
+            <h1><h:outputText value="Reporte - Catálogo de Insumos" style="font-size: 16px"/></h1>
+        </ui:define>
+        <ui:define name="filtrosRep">
+            <h:panelGrid columns="5" style="margin-bottom:10px" cellpadding="5">
+                <p:outputLabel  value="Tipo de Insumo: " />
+                <p:selectOneMenu id="tipos" value="#{reportes.idTipoInsumo}" required="true" style="font-size: 12px" >
+                    <!-- TODO: update below reference to list of available items-->
+                    <f:selectItem itemLabel="TODOS" itemValue="0" />
+                    <f:selectItems value="#{reportes.comboTipoInsumo}"/>
+                </p:selectOneMenu>
+                <h:outputText value="" style="display:block; width: 50px"/>
+                <p:commandButton icon="ui-icon-search" value="Reporte" title="Ejecutar Reporte" action="#{reportes.cargarReporteInsumosTipo}" 
+                                 oncomplete="initReport();" ajax="false" update="repIf" />
+                <h:outputText value="" style="display:block; width: 150px"/>
+            </h:panelGrid>  
+        </ui:define>
+    </ui:composition>
+</body>
+</html>

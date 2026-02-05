@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+<body>
+    <style type="text/css">
+        .without-selectall .ui-selectcheckboxmenu-header .ui-chkbox {
+            display: none; 
+        }
+    </style>
+    <ui:composition template="./../../../template.xhtml">
+
+        <ui:define name="content">
+            <f:view>
+            <h1><h:outputText value="Empleado"/></h1><br/>
+
+              <p:dialog modal="true"   widgetVar="dialogoM" resizable="false" closable="false" draggable="false">
+    <p:graphicImage url="#{seguridad.URLPrincipal}/resources/imagenes/load.gif" />                            
+</p:dialog>
+                    
+<h:form id="forma">
+    <p:ajaxStatus onstart="dialogoM.show()" oncomplete="dialogoM.hide()" />
+    <p:panelGrid columns="4" id="pnlTodo" style="font-size: 12px"  styleClass="noBordersTd"  >
+        <f:facet name="header">
+            <h:outputText value="Crear/Editar" style="font-size: 12px; color:white" />
+        </f:facet> 
+        
+            <h:outputLabel value="Estaciones: *" />
+            <p:selectCheckboxMenu id="menu" value="#{produccion.selectedEst}" label="Seleccione..."
+                    filter="false" filterMatchMode="contains" panelStyle="width:250px" panelStyleClass="without-selectall" >
+                <p:ajax update="idestacion" />
+                <f:selectItems value="#{produccion.estaciones}" />
+            </p:selectCheckboxMenu>
+            <h:outputLabel value="Estación Principal: *" for="idestacion" />
+            <p:selectOneMenu id="idestacion" value="#{produccion.idEstacion}" style="width: 150px"  >
+                <f:selectItems value="#{produccion.comboEstacionSel}"/>
+            </p:selectOneMenu>
+            <h:outputLabel value="Cédula: *" for="cedulaempleado" />
+            <p:inputText id="cedulaempleado" value="#{produccion.empleadoActual.cedulaempleado}" onkeypress="return isNumberKey(this);"
+                         title="Cedulaempleado" size="11" maxlength="10" > 
+                <p:ajax event="blur" update=":growl pnlTodo" listener="#{produccion.validarCedula()}" />
+            </p:inputText>
+            <h:outputLabel value="Nombre: *"  for="nombreempleado" />
+            <p:inputText id="nombreempleado" style="text-transform: uppercase; " size="40" maxlength="30"
+                         value="#{produccion.empleadoActual.nombreempleado}" title="Nombreempleado" 
+                         onblur="this.value=this.value.toUpperCase();  " >
+            </p:inputText>
+            <h:outputLabel value="Apellido: *" for="apellidoempleado" />
+            <p:inputText id="apellidoempleado" style="text-transform: uppercase" size="40" maxlength="30" 
+                         value="#{produccion.empleadoActual.apellidoempleado}" title="Apellidoempleado"
+                         onblur="this.value=this.value.toUpperCase();  " />
+            <h:outputLabel value="Fecha Nacimiento:" for="fecnacimientoempleado" />
+            <p:calendar locale="es" id="fecnacimientoempleado" navigator="true"  pattern="yyyy-MM-dd" value="#{produccion.empleadoActual.fecnacimientoempleado}" showOn="button" 
+                        yearRange="c-150:c+50" />
+            <h:outputLabel value="Fecha Ingreso: " for="fechaingresoempleado" />
+            <p:calendar locale="es" id="fechaingresoempleado" navigator="true" pattern="yyyy-MM-dd" yearRange="c-150:c+50"
+                        value="#{produccion.empleadoActual.fechaingresoempleado}" showOn="button" />
+            <h:outputLabel value="Dirección: " for="direccionempleado" />
+            <p:inputTextarea id="direccionempleado" style="text-transform: uppercase" cols="40" rows="2" 
+                         value="#{produccion.empleadoActual.direccionempleado}" title="Direccionempleado"
+                         onblur="this.value=this.value.toUpperCase();  " />
+            <h:outputLabel value="Teléfono: " for="telefonoempleado" />
+            <p:inputText id="telefonoempleado" value="#{produccion.empleadoActual.telefonoempleado}" title="Telefonoempleado" 
+                         onkeypress="return isNumberKey(this);" />
+            <h:outputLabel value="Celular:" for="movilempleado" />
+            <p:inputText id="movilempleado" value="#{produccion.empleadoActual.movilempleado}" title="Movilempleado"
+                         onkeypress="return isNumberKey(this);" />
+            <h:outputLabel value="Email: *" for="emailempleado" />
+            <p:inputText id="emailempleado" value="#{produccion.empleadoActual.emailempleado}" 
+                         title="Emailempleado" size="40" maxlength="200" />
+            <h:outputLabel value="Sexo:" for="sexoempleado" />
+            <p:selectOneMenu id="sexoempleado" value="#{produccion.empleadoActual.sexoempleado}" required="false" requiredMessage="Sexo requerid@.">
+                <!-- TODO: update below reference to list of available items-->
+                <f:selectItem itemLabel="Masculino" itemValue="MA" />
+                <f:selectItem itemLabel="Femenino" itemValue="FE" />
+            </p:selectOneMenu>                            
+            <h:outputLabel value="Unidad:" for="idunidad" rendered="false" />
+            <p:selectOneMenu id="idunidad" value="#{produccion.empleadoActual.idunidad}" 
+                        rendered="false" required="false" requiredMessage="Unidad requerid@.">
+                <f:selectItems value="#{bpmn.comboUnidadAdm}"/>
+            </p:selectOneMenu>
+            <h:outputLabel value="Perfil: *" for="idcargo" />
+            <p:selectOneMenu id="idcargo" value="#{produccion.idPerfil}" required="false" requiredMessage="Perfil requerid@." >
+                <!-- TODO: update below reference to list of available items-->
+                <f:selectItems value="#{produccion.comboPerfil}"/>
+            </p:selectOneMenu>
+            <h:outputLabel value="Estado:" for="estadoempleado" />
+            <p:selectOneMenu id="estadoempleado" value="#{produccion.empleadoActual.estadoempleado}" required="false" requiredMessage="Estado requerid@.">
+                <!-- TODO: update below reference to list of available items-->
+                <f:selectItem itemLabel="Activo" itemValue="AC" />
+                <f:selectItem itemLabel="Inactivo" itemValue="IN" />
+            </p:selectOneMenu> 
+        <f:facet name="footer">
+            <h:panelGroup style="display:block; text-align:center">
+                <p:commandButton value="Guardar" icon="ui-icon-disk" actionListener="#{produccion.guardarEmp}" 
+                                 update="forma :growl" rendered="#{produccion.verificaCed}"  />
+                    <p:commandButton icon="ui-icon-document" value="Nuevo" actionListener="#{produccion.nuevoEmpleado()}" ajax="false" />
+                    <p:commandButton value="Cancelar" icon="ui-icon-cancel" action="listadoEmpleado.xhtml?faces-redirect=true" ajax="false" />
+            </h:panelGroup>
+        </f:facet>
+    </p:panelGrid>
+</h:form>
+            </f:view>
+
+        </ui:define>
+
+    </ui:composition>
+
+</body>
+</html>

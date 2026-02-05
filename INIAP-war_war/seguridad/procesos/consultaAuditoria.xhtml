@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+    <body>
+
+        <ui:composition template="./../../template2.xhtml">
+
+            <ui:define name="content">
+                <h1><h:outputText value="Consulta de Auditoria "/></h1>
+                <p:dialog modal="true"   visible="false" showEffect="slide" hideEffect="slide" resizable="false" closable="false" header="Filtrar" widgetVar="parametros" >
+                    <h:form>
+                        <p:panelGrid columns="2" id="datos">
+                            <h:outputText value="Fecha desde:"/>
+                            <p:calendar locale="es" pattern="yyyy-MM-dd" showOn="button" navigator="true"  value="#{auditoria.fechaDesde}" />
+                            <h:outputText value="Fecha hasta:"/>
+                            <p:calendar locale="es" pattern="yyyy-MM-dd" showOn="button"  navigator="true" value="#{auditoria.fechaHasta}" />
+                            <h:outputText value="Usuario:"/>
+                            
+                            <p:selectOneMenu value="#{auditoria.idUsuario}" id="idUsu" filter="true" filterMatchMode="contains" style="width: 325px"  >
+                                <p:ajax update=":growl" listener="#{auditoria.cargarUsuario()}" />
+                                <f:selectItem itemLabel="--Seleccionar--" itemValue="0" />                                                                                                                                                                                  
+                                <f:selectItems value="#{auditoria.comboUsuarios}" />
+                            </p:selectOneMenu>
+                            
+                            
+                            <h:outputText value="Ip:" rendered="false" />
+                            <p:inputText value="#{auditoria.ip}" rendered="false" />
+                            <h:outputText value="Tabla:"/>
+                            <p:selectOneMenu id="cbotabla" value="#{auditoria.tabla}" >
+                                <!-- TODO: update below reference to list of available items-->
+                                <f:selectItems value="#{bpmn.tablasSistema}" />
+                            </p:selectOneMenu>                                                            
+                            <f:facet name="footer">
+                                <p:commandButton icon="ui-icon-close" value="Filtrar" actionListener="#{auditoria.cargarNodos()}" oncomplete="parametros.hide();"  update=":forma:treeLibros" />
+                            </f:facet>
+                        </p:panelGrid>
+                    </h:form>
+                </p:dialog>                                        
+                <p:dialog modal="true"   widgetVar="dialogoM" resizable="false" closable="false" draggable="false" >
+                    <p:graphicImage url="#{seguridad.URLPrincipal}/resources/imagenes/load.gif" />                            
+                </p:dialog>
+                <p:ajaxStatus onstart="dialogoM.show()" oncomplete="dialogoM.hide()"  />
+                <h:form id="forma">
+                    <p:panelGrid columns="2" styleClass="sinbordesAud"  >
+                        <f:facet name="header">
+                            <p:commandButton icon="ui-icon-search" value="Filtrar" onclick="parametros.show();" update=":forma:detalle" actionListener="#{auditoria.limpiaFiltro()}" />
+                        </f:facet>
+                        <p:panelGrid columns="1" styleClass="sinbordesLibrosAud" >
+                            <f:facet name="header">
+                                <h:outputText value="Logs encontrados" style="color: #fff" />
+                            </f:facet>
+                            <p:scrollPanel mode="native">  
+                                <p:tree id="treeLibros"  value="#{auditoria.nodos}" styleClass="sinbordesNodosAud" var="nodo" selectionMode="single" style="width: 290px;font-size: small; height: 350px;border-width:0;"  selection="#{auditoria.seleccionado}" >
+                                    <p:ajax event="select" update=":forma:detalle" listener="#{auditoria.onNodeSelect}" />
+                                    <p:treeNode  expandedIcon="ui-icon-folder-open" collapsedIcon="ui-icon-folder-collapsed">  
+                                        <h:outputText value="#{nodo}" styleClass="textoPanelAuditoria" />  
+                                    </p:treeNode>  
+                                    <p:treeNode type="Libro" icon="ui-icon-calendar" styleClass="nodos">  
+                                        <h:outputText value="#{nodo}" styleClass="textoPanelAuditoriaDetalle" />  
+                                    </p:treeNode>  
+                                </p:tree>
+                            </p:scrollPanel>
+                        </p:panelGrid>
+                        <p:scrollPanel id="detalle" mode="native" styleClass="sinbordesDetallesAuditoria">  
+                            <p:panelGrid columns="1"  styleClass="sinbordesGeneralAuditoria" >
+                                <h:outputText value="#{auditoria.auditoriaActual.nombreusuario}/#{auditoria.auditoriaActual}" style="font-size: large; font-weight: bolder; font-stretch: ultra-condensed; color: darkorange;" />
+                                <p:dataTable value="#{auditoria.camposAuditoria}" var="caud" rowStyleClass='#{caud.anteriro.equals(caud.modificado)?"igual":"diferente"}'>
+                                    <p:column>
+                                        <f:facet name="header">
+                                            <h:outputText value="Campo"/>
+                                        </f:facet>
+                                        <h:outputText value="#{caud.campo}"/>
+                                    </p:column>
+                                    <p:column>
+                                        <f:facet name="header">
+                                            <h:outputText value="Anterior"/>
+                                        </f:facet>
+                                        <h:outputText value="#{caud.anteriro}"/>
+                                    </p:column>
+                                    <p:column>
+                                        <f:facet name="header">
+                                            <h:outputText value="Modificado"/>
+                                        </f:facet>
+                                        <h:outputText value="#{caud.modificado}"/>
+                                    </p:column>
+                                </p:dataTable>
+                            </p:panelGrid>
+                        </p:scrollPanel>
+                    </p:panelGrid>                    
+                </h:form>
+
+            </ui:define>
+
+        </ui:composition>
+
+    </body>
+</html>

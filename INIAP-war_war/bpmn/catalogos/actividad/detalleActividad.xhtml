@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+    <body>
+
+        <ui:composition template="./../../../template.xhtml">
+
+            <ui:define name="content">
+                <f:view>
+                    <h1><h:outputText value="Actividad"/></h1><br/>
+                    <h:form id="forma">
+                        <p:panelGrid columns="2" style="font-size: 11px" id="pnl">
+                            <f:facet name="header">
+                                <h:outputText value="Crear/Editar"/>        
+                            </f:facet>     
+                            <h:outputText value="Proceso: *" style="width: 100px; display: block" />     
+                            <p:selectOneMenu id="cboproceso" value="#{bpmn.idproceso}" required="true" style="width: 200px">
+                               <p:ajax listener="#{bpmn.cambiaProceso()}" update="pnl" />
+                               <f:selectItem itemLabel="--Seleccionar--" itemValue="0" />
+                               <f:selectItems value="#{bpmn.getComboProcesoXTipo('PR')}"/>
+                            </p:selectOneMenu>
+                            <h:outputText value="Sub Proceso: *" style="width: 100px; display: block" />                                
+                            <p:selectOneMenu id="idproyecto" value="#{bpmn.idsubproceso}" required="true" style="width: 200px">
+                                <p:ajax update="pnl"  />
+                                <f:selectItem itemLabel="--Seleccionar--" itemValue="0"  />
+                                <f:selectItems value="#{bpmn.comboSubProcesoXProceso}"/>
+                            </p:selectOneMenu>       
+                            <h:outputLabel value="Nombre: *" for="nombreactividad" /> 
+                            <p:inputText id="nombreactividad" style="text-transform: uppercase" size="51" maxlength="50"
+                                         onblur="this.value=this.value.toUpperCase();  "
+                                         value="#{bpmn.actividadActual.nombreactividad}" title="Nombreactividad"  required="false" requiredMessage="Nombre requerido"/>
+                            <h:outputLabel value="Duración: *" for="diasdemora" />
+                            <p:inputText  id="diasdemora" onkeypress="return isNumberKey(this);" value="#{bpmn.actividadActual.diasdemora}" title="Diasdemora" required="false" requiredMessage="Días requeridos" />
+  
+                            <h:outputLabel value="Descripción:" for="descripcionactividad" />
+                            <p:inputTextarea id="descripcionactividad" style="text-transform: uppercase" cols="50"
+                                             onblur="this.value=this.value.toUpperCase();  "
+                                         value="#{bpmn.actividadActual.descripcionactividad}" title="Descripcionactividad" required="false" />
+                            <h:outputLabel value="Orden:" for="orden" />
+                            <p:inputText id="orden" readonly="true" value="#{bpmn.actividadActual.orden}" title="Orden"  />
+                            <h:outputLabel value="Estado:" for="estado" />
+                            <p:selectOneMenu id="estado" value="#{bpmn.actividadActual.estado}" required="false" requiredMessage="Estado requerido" >
+                                <f:selectItem itemLabel="Activo" itemValue="AC" /> 
+                                <f:selectItem itemLabel="Inactivo" itemValue="IN" /> 
+                            </p:selectOneMenu >                     
+                            <f:facet name="footer">
+                                <h:panelGroup style="display:block; text-align:center">
+                                    <p:commandButton value="Guardar" icon="ui-icon-disk" action="#{bpmn.guardarActividad()}" ajax="false" update=":growl"
+                                                     disabled="#{bpmn.idsubproceso eq 0 or bpmn.idproceso eq 0}" />
+                                    <p:commandButton value="Cancelar" icon="ui-icon-cancel" action="listadoActividad.xhtml?faces-redirect=true" ajax="false" />
+                                </h:panelGroup>
+                            </f:facet>
+                        </p:panelGrid>
+                    </h:form>
+                </f:view>
+
+            </ui:define>
+
+        </ui:composition>
+
+    </body>
+</html>

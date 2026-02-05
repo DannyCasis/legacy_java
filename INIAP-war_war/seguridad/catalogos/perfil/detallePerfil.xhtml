@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+    <body>
+
+        <ui:composition template="./../../../template.xhtml">
+
+            <ui:define name="content">
+                <f:view>
+                    <h1><h:outputText value="Perfil"/></h1><br/>
+                    <h:form>
+                    <h:panelGrid columns="2" >
+                        <p:panelGrid columns="2" style="font-size: 12px">
+                            <f:facet name="header">
+                                <h:outputText value="Crear/Editar"/>        
+                            </f:facet>     
+                            <h:outputLabel value="Nombre:" for="nombre" />
+                            <p:inputText id="nombre" style="text-transform: uppercase; width: 300px;" maxlength="50" value="#{seguridad.perfilActual.nombre}" title="Nombre" required="false" requiredMessage="Nombre requerid@."
+                                         onblur="this.value=this.value.toUpperCase();  " />
+                            <h:outputLabel value="Descripcion:" for="descripcion" />
+                            <p:inputTextarea id="descripcion" style="text-transform: uppercase" cols="40" rows="5" maxlength="400"
+                                             onblur="this.value=this.value.toUpperCase();  "
+                                             value="#{seguridad.perfilActual.descripcion}" title="Descripcion" required="false" requiredMessage="Descripcion requerid@."/>
+                            <h:outputLabel value="Estado:" for="estado" />
+                            <p:selectBooleanCheckbox value="#{seguridad.perfilActual.estado}" id="estado" required="false" requiredMessage="Estado requerid@." />
+                            <f:facet name="footer">
+                                <h:panelGroup style="display:block; text-align:center">
+                                    <p:commandButton value="Guardar" icon="ui-icon-disk" action="#{seguridad.guardarPerfil()}" ajax="false" />
+                                    <p:commandButton value="Cancelar" icon="ui-icon-cancel" action="listadoPerfil.xhtml?faces-redirect=true}" ajax="false" />
+                                </h:panelGroup>
+                            </f:facet>
+                        </p:panelGrid>
+                        <h:panelGrid columns="1" style="margin-bottom:10px" cellpadding="5">
+                            <h:panelGrid columns="2" style="margin-bottom:10px" cellpadding="5">
+                                <p:selectOneRadio id="tipoLote" value="#{seguridad.tipoPerfil}" style="font-size: 12px; width: 50px;  "   >
+                                    <p:ajax update="tipoLote" />
+                                    <f:selectItem itemLabel="ADMIN" itemValue="A" />
+                                    <f:selectItem itemLabel="ADMIN CENTRAL" itemValue="C" />
+                                    <f:selectItem itemLabel="RESP. ESTACION" itemValue="E" />
+                                    <f:selectItem itemLabel="TECNICO" itemValue="T" />
+                                    <f:selectItem itemLabel="OTRO" itemValue="" />
+                                    <f:selectItem itemLabel="SERVICIOS" itemValue="S" />
+                                </p:selectOneRadio>
+                            </h:panelGrid>
+                            <h:panelGrid columns="2" style="margin-bottom:10px" cellpadding="5">
+                                <h:outputLabel value="Paga Facturas" />
+                                <p:selectBooleanCheckbox value="#{seguridad.perfilActual.puedePagar}" id="puedePagar"  />
+                                <h:outputLabel value="Anula Facturas" />
+                                <p:selectBooleanCheckbox value="#{seguridad.perfilActual.puedeAnular}" id="puedeAnular"  />
+                                <h:outputLabel value="Activa Facturas" />
+                                <p:selectBooleanCheckbox value="#{seguridad.perfilActual.puedeActivar}" id="puedeActivar"  />
+                            </h:panelGrid>
+                        </h:panelGrid>
+                    </h:panelGrid>
+                    </h:form></f:view>
+
+            </ui:define>
+
+        </ui:composition>
+
+    </body>
+</html>

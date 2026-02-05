@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core" >
+    <body>
+        <ui:composition template="./../../../template4.xhtml">
+            <ui:define name="content">
+                <p:dialog modal="true" style="left: -6px" header="Ingreso de archivos  (Tamaño máximo: 512Kb)"   widgetVar="adjunto" resizable="false" closable="true" draggable="false"  >
+                    <h:form enctype="multipart/form-data">
+                        <p:fileUpload fileUploadListener="#{ubicacion.handleFileActaUpload}" style="width: 496px; display: block"
+                                      mode="advanced" label="Escoger" invalidFileMessage="Tipo de archivo no válido" invalidSizeMessage="Archivo muy grande. Tamaño máximo: 512Kb" cancelLabel="Cancelar" uploadLabel="Subir" previewWidth="80"  dragDropSupport="false" 
+                                      update=":growl :formDocs:btnFoto" sizeLimit="512000" allowTypes="/(\.|\/)(xls)$/" oncomplete="adjunto.hide()" />  
+                    </h:form>
+                </p:dialog>
+                <h:form style="position: relative; top:35px; left: -5px" id="formDocs">
+                    <h:panelGrid  style="width: 100%; height: 350px" id="btnFoto">
+                        <p:commandButton value="Subir Archivo Excel" icon="ui-icon-newwin" oncomplete="adjunto.show()" style="font-size: 12px"  >
+                            <p:ajax listener="#{ubicacion.subirArchivo()}"  />                                                                            
+                        </p:commandButton>                        
+                        
+                        <p:panelGrid id="repIf" rendered="true" columns="2" style="font-size: 10px; width: 210px; height: 310px" >
+                            <f:facet name="header">
+                                <h:outputLabel value="RESUMEN DE LOTES AGREGADOS AL SISTEMA" />
+                            </f:facet>
+                            <h:outputLabel value="Total Lotes Cargados" style="font-size: 12px; font-weight: bold; display:block; width: 200px"   />
+                            <h:outputText value="#{ubicacion.lotesCargados}" style="display:block; width: 180px"/>
+                            <h:outputLabel value="Total Lotes NO Cargados" style="font-size: 12px; font-weight: bold; display:block; width: 200px"
+                                           rendered="#{ubicacion.lotesNoCargados ne 0}" />
+                            <h:panelGrid id="lot" columns="1" rendered="#{ubicacion.lotesNoCargados ne 0}" styleClass="noBordersTd">
+                                <h:outputText value="#{ubicacion.lotesNoCargados}" style="display:block; width: 80px"/>
+                                <p:dataTable value="#{ubicacion.lotesRepetidos}" var="lote" id="lotesRepetidos" rendered="#{ubicacion.lotesNoCargados ne 0}"
+                                             style="font-size: 10px; width: 350px; height: 180px; overflow: auto;" scrollable="true" >
+                                    <f:facet name="header">
+                                       <h:outputText value="Listado de Lotes Repetidos"/>
+                                    </f:facet>
+                                    <p:column headerText="Número de Lote">
+                                        <h:outputText value="#{lote}" />
+                                   </p:column>
+                               </p:dataTable>
+                            </h:panelGrid>
+                        </p:panelGrid>
+                        
+                    </h:panelGrid>
+                </h:form>
+            </ui:define>
+        </ui:composition>
+    </body>
+</html>

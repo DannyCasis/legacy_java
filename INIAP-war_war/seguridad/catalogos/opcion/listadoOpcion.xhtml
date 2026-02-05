@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:c="http://xmlns.jcp.org/jsp/jstl/core">
+
+    <body>
+
+        <ui:composition template="./../../../template.xhtml">
+
+            <ui:define name="content">
+                <f:view>
+                    <h1><h:outputText value="Listado de Opciones"/></h1><br/>
+                    <p:dialog modal="true"   closable="true" header="Submenu Padre" resizable="false" widgetVar="subPAD">
+                        <h:form id="formaSubmenu">
+                            <p:panelGrid columns="2" id="submenu" style="font-size: 11px">
+                                <h:outputLabel value="Padre:" for="idpadre" />
+                                <h:outputText id="idpadre" value="#{seguridad.opcionActual.nombre}" />
+                                <h:outputLabel value="Id:" for="idnieto" />
+                                <p:inputText id="idnieto" value="#{seguridad.idnietoSubmenu}" readonly="true" required="true" requiredMessage="Idnieto requerid@."/>
+                                <h:outputLabel value="Sistema:" for="idsistema" />
+                                <p:selectOneMenu id="idsistema" value="#{seguridad.idSistema}" required="true" requiredMessage="Sistema requerid@.">
+                                    <!-- TODO: update below reference to list of available items-->
+                                    <f:selectItem itemLabel="--Seleccione--" />
+                                    <f:selectItems value="#{seguridad.comboSistema()}" />
+                                </p:selectOneMenu>
+                                <h:outputLabel value="Nombre:" for="nombre" />
+                                <p:inputText id="nombre" value="#{seguridad.nombreSubmenu}" title="Nombre" required="true"  size="50" maxlength="50" 
+                                             requiredMessage="Nombre requerid@."/>
+                                <h:outputLabel value="Accion:" for="accion" />
+                                <p:inputText id="accion" value="#{seguridad.accionSubmenu}" title="Accion"  size="50" maxlength="50"  />                            
+                                <f:facet name="footer">
+                                    <p:commandButton value="Guardar" icon="ui-icon-disk" action="#{seguridad.guardarOpcion(false)}" ajax="false" />
+                                </f:facet>
+                            </p:panelGrid>
+                        </h:form>                           
+                    </p:dialog>
+                    <p:confirmDialog   message="Esta Seguro??" header="Confirmacion" widgetVar="dialogoConfirma" >
+                        <h:form>
+                            <p:commandButton value="Si" actionListener="#{seguridad.eliminarOpcion()}" oncomplete="dialogoConfirma.hide()" update=":forma:tabla :growl" />
+                            <p:commandButton value="No" onclick="dialogoConfirma.hide();" type="button" />
+                        </h:form>
+                    </p:confirmDialog>
+                    <h:form id="forma" style="width: 110%">    
+                        <p:dataTable id="tabla" value="#{seguridad.opciones}" var="item" rowKey="#{item.id}" style="font-size: 11px"
+                                     selectionMode="single" selection="#{seguridad.opcionActual}">
+                            <f:facet name="header">
+                                <p:commandButton icon="ui-icon-document" value="Nuevo" action="#{seguridad.showNuevoOpcion()}" ajax="false" />
+                            </f:facet>
+                            <p:column>
+                                <f:facet name="header">
+                                    <h:outputText value="Sistema"/>
+                                </f:facet>
+                                <h:outputText value="#{item.idsistema.nombre}"/>
+                            </p:column>
+                            <p:column filterBy="#{item.nombre}" filterMatchMode="contains">
+                                <f:facet name="header">
+                                    <h:outputText value="Nombre"/>
+                                </f:facet>
+                                <h:outputText value="#{item.nombre}"/>
+                            </p:column>
+                            <p:column>
+                                <f:facet name="header">
+                                    <h:outputText value="Orden"/>
+                                </f:facet>
+                                <h:outputText value="#{item.orden}"/>
+                            </p:column>
+                            <p:column filterBy="#{item.idpadre}" filterMatchMode="contains">
+                                <f:facet name="header">
+                                    <h:outputText value="IdPadre"/>
+                                </f:facet>
+                                <h:outputText value="#{item.idpadre}"/>
+                            </p:column>
+                            <p:column filterBy="#{item.idhijo}" filterMatchMode="contains">
+                                <f:facet name="header">
+                                    <h:outputText value="IdHijo"/>
+                                </f:facet>
+                                <h:outputText value="#{item.idhijo}"/>
+                            </p:column>
+                            <p:column filterBy="#{item.idnieto}" filterMatchMode="contains">
+                                <f:facet name="header">
+                                    <h:outputText value="IdNieto"/>
+                                </f:facet>
+                                <h:outputText value="#{item.idnieto}"/>
+                            </p:column>
+                            <p:column>
+                                <f:facet name="header">
+                                    <h:outputText value="Accion"/>
+                                </f:facet>
+                                <h:outputText value="#{item.accion}"/>
+                            </p:column>
+                            <p:column>
+                                <f:facet name="header">
+                                    <h:outputText value="Estado"/>
+                                </f:facet>
+                                <p:selectBooleanCheckbox value="#{item.estado}" disabled="true" />
+                            </p:column>
+                            <p:column>
+                                <f:facet name="header">
+                                    <h:outputText value="Submenu"/>
+                                </f:facet>
+                                <p:commandButton disabled="#{seguridad.verificaSubmenu(item)}" actionListener="#{seguridad.asignaOpcionActual(item)}" value="Agregar" icon="ui-icon-plus" oncomplete="subPAD.show()" update=":formaSubmenu:submenu" />
+                            </p:column>
+                        </p:dataTable>
+                        <p:contextMenu for="tabla">
+                            <p:menuitem icon="ui-icon-trash" onclick="dialogoConfirma.show();" value="Eliminar" />
+                            <p:menuitem icon="ui-icon-pencil" ajax="false" value="Modificar" action="#{seguridad.showDetallesOpcion()}" />
+                        </p:contextMenu>                        
+                    </h:form>
+                </f:view>
+
+            </ui:define>
+
+        </ui:composition>
+
+    </body>
+</html>

@@ -1,0 +1,299 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
+    <body>
+        <ui:composition template="./../../template4.xhtml">
+            <ui:define name="content">
+<p:dialog modal="false" id="foto"   widgetVar="fotoIngreso" resizable="false" header="Foto" 
+      closable="false" draggable="true" width="600px" height="280px" style="overflow-y: hidden; display: block" >
+    <h:form id="form" style="overflow-y: hidden; display: block" >
+        <h:panelGrid id="ifr"  style="width: 100%; ">
+            <iframe src="fotos.xhtml" scrolling="no" style="width: 100%; height: 230px;" ></iframe>   
+            <f:facet name="footer">
+                <h:panelGroup style="display:block; text-align:center">
+                    <p:commandButton icon="ui-icon-close" value="Cerrar" oncomplete="fotoIngreso.hide();"   />
+                </h:panelGroup>
+            </f:facet>
+        </h:panelGrid>
+    </h:form>
+</p:dialog> 
+<p:confirmDialog global="true" message="Está seguro que desea eliminar el registro?" header="Confirmación"
+             widgetVar="dialogoConfirmaTr" id="elimAbono"  >   
+    <h:panelGroup style="display:block; text-align:center">
+        <p:commandButton value="SI" actionListener="#{seguimiento.eliminarControlVar()}" icon="ui-icon ui-icon-trash"
+                         oncomplete="PF('dialogoConfirmaTr').hide()" 
+                         update="formNum:tablavariables :growl " />
+        <p:commandButton value="NO" onclick="PF('dialogoConfirmaTr').hide();" type="button" icon="ui-icon ui-icon-cancel" />        
+    </h:panelGroup>
+</p:confirmDialog>
+                
+                <h:form style="position: relative; top:20px;width: 150%" id="formNum" >
+                    <p:dialog modal="true"   widgetVar="dialogoM" resizable="false" closable="false" draggable="false">
+                        <p:graphicImage url="#{seguridad.URLPrincipal}/resources/imagenes/load.gif" />                            
+                    </p:dialog>
+                    <p:ajaxStatus onstart="dialogoM.show()" oncomplete="dialogoM.hide()" />
+                    <h:panelGrid columns="2" cellpadding="10" style="width: 100%; " id="pnlbenef">
+                        <h:outputText value="TOTAL MATERIA PRIMA: #{seguimiento.materiaPrima}" style="font-weight: bold; font-size: 10px"
+                            rendered="#{seguimiento.controlActual.idproducto.nombrerequisito eq 'RECEPCIÓN DE MATERIA PRIMA' or seguimiento.controlActual.idproducto.nombrerequisito eq 'RESULTADO DE PROCESAMIENTO'}" />
+                        <h:outputText value="TOTAL BENEFICIO: #{seguimiento.obtenerBeneficioDisponible()}" style="font-weight: bold; font-size: 10px"
+                            rendered="#{seguimiento.controlActual.idproducto.nombrerequisito eq 'RESULTADO DE PROCESAMIENTO'}" />
+                    </h:panelGrid>
+                    <p:panelGrid columns="2" id="datosNuevo" styleClass="noBordersTd noBordersTr" rendered="#{!seguimiento.libroCerrado and seguimiento.esAnioActual}"
+                                 style="width: 500%; font-size: 9px; border: none; border-width: 0px; display: block">                         
+                        <h:outputText value="#{seguimiento.variableProdActual.nombre}:" />
+                        <h:panelGrid columns="3" style="border: none" styleClass="noBordersTd">
+                            <p:selectOneMenu value="#{seguimiento.idInsumo}" filter="true" filterMatchMode="contains" style="width: 250px" >
+                                <p:ajax update="pn cantk" listener="#{seguimiento.obtenerUnidadInsumo()}"  onerror="PF('msjerror').show()" />
+                                <f:selectItem itemLabel="--Seleccionar--" itemValue="0" />                                                                                                                                                                                  
+                                <f:selectItems value="#{seguimiento.getComboXEstacionIns()}" />
+                            </p:selectOneMenu>
+                            <h:outputText value="Fecha:" />
+                            <h:panelGrid columns="5" style="border: none" styleClass="noBordersTd">
+                                <p:calendar locale="es" size="12" showButtonPanel="true" showOn="button"
+                                             maxdate="#{servicios.hoy}" 
+                                            immediate="true" mindate="#{seguimiento.fechaMinima}" rendered="#{!seguimiento.solofechaActual}"
+                                            pattern="yyyy-MM-dd" value="#{seguimiento.fechainicio}" readonlyInput="true" >
+                                    <p:ajax event="dateSelect" process="@form"  listener="#{seguimiento.cambioFechaIniVar}" onerror="PF('msjerror').show()"   />
+                                </p:calendar>
+                                <h:outputText value="#{seguimiento.fechainicioS}" rendered="#{seguimiento.solofechaActual}" style="width: 100px;display: block" />
+                                <h:panelGrid columns="5" style="border-color: gray;" >
+                                    <h:outputText value="ha totales Libro:" rendered="#{!seguimiento.plantas}" style="font-size: 11px; font-weight: bold; color: #00aca2" />
+                                    <h:outputText value="m² totales Libro:" rendered="#{seguimiento.plantas}"  style="font-size: 11px; font-weight: bold; color: #00aca2" />
+                                    <h:outputText value="#{seguimiento.libroActual.idpoa.superficiehapoa}"   style="font-size: 11px; font-weight: bold; color: #00aca2" >
+                                        <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+                                    </h:outputText>
+                                    
+                                </h:panelGrid>
+                            </h:panelGrid>
+                        </h:panelGrid>
+                        <h:panelGrid id="cantk" >
+                            <h:outputText value="Cantidad" rendered="#{seguimiento.insumoActual.esproducion}" />
+                            <h:outputText value="#{seguimiento.labelCant}" rendered="#{!seguimiento.plantas and !seguimiento.insumoActual.esproducion}" />
+                            <h:outputText value="#{seguimiento.labelCantPla}" rendered="#{seguimiento.plantas and !seguimiento.insumoActual.esproducion}" />
+                        </h:panelGrid>
+                        <h:panelGrid columns="9" style="border: none" styleClass="noBordersTd" id="pn">
+                            <p:inputText onfocus="limpia(this);"  value="#{seguimiento.cantidad}" 
+                                         onkeypress="return validateFloatKeyPress(this, event, 7, 2);" 
+                                         id="k"    maxlength="10" size="10"  >
+                                <p:ajax event="blur" update="k :growl valtot2" listener="#{seguimiento.verificarCantidadKardex()}" 
+                                        onerror="PF('msjerror').show()"  />
+                                <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+                            </p:inputText>
+                            <h:outputText value="Unidad: " style="width: 20px; display: block" />
+                            <p:selectOneMenu id="idunidad" value="#{seguimiento.idunidad}"  rendered="true" disabled="#{seguimiento.insumoActual.esproducion}" >
+                                <f:selectItems value="#{seguimiento.comboUnidad}" />
+                            </p:selectOneMenu >
+                                        
+                            <h:outputText value="Costo $/unidad" rendered="#{seguimiento.insumoActual.esproducion}" />
+                            <h:outputText value="#{seguimiento.labelCost}" rendered="#{!seguimiento.plantas and !seguimiento.insumoActual.esproducion}" 
+                                          style="width: 50px; display: block" />
+                            <h:outputText value="#{seguimiento.labelCostPla}" rendered="#{seguimiento.plantas and !seguimiento.insumoActual.esproducion}" 
+                                          style="width: 50px; display: block" />
+                            <p:inputText onfocus="limpia(this);"  id="cvar" value="#{seguimiento.costovariable}" onkeypress="return validateFloatKeyPress(this, event, 7, 2);"
+                                         size="10" maxlength="10" >
+                                <p:ajax event="keyup" update=" valtot2"    />
+                                <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+                            </p:inputText>
+                            <h:panelGrid columns="5" style="border-color: gray;" 
+                                        rendered="#{!seguimiento.plantas and !seguimiento.insumoActual.esproducion}" >
+                                
+                                <h:outputText value="Superficie trabajada (ha):" rendered="#{!seguimiento.plantas}" style="width: 75px; display: block" />
+                                <h:outputText value="Superficie trabajada (m²):" rendered="#{seguimiento.plantas}" style="width: 75px; display: block" />
+                                <p:inputText onfocus="limpia(this);"  id="superficie" value="#{seguimiento.superficie}"
+                                            onkeypress="return validateFloatKeyPress(this, event, 7, 2);" maxlength="10" size="10" >
+                                    <p:ajax update="@this :growl valtot2 superficie " listener="#{seguimiento.verificarSuperficie()}" onerror="PF('msjerror').show()"  />
+                                   <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+                               </p:inputText>
+                            </h:panelGrid> 
+                            <h:outputText value="Total:"   style="font-weight: bold; font-size: 10px" rendered="#{!seguimiento.insumoActual.esproducion}"  />
+
+                            <h:outputText id="valtot2" value="#{seguimiento.calculaTotalLote()}"  
+                                          rendered="#{!seguimiento.insumoActual.esproducion}"
+                                          style="font-weight: bold; font-size: 10px" >
+                                <f:convertNumber maxFractionDigits="2" minFractionDigits="2" />
+                            </h:outputText>
+                        </h:panelGrid>
+                        <h:outputText value="Observación:" />
+                        <p:inputTextarea cols="100" rows="1" value="#{seguimiento.observacionVariable}" maxlength="100"
+                                         style="text-transform: uppercase" />
+                        <f:facet name="footer">
+                            <p:commandButton value="Agregar" icon="ui-icon-plus" actionListener="#{seguimiento.asignar()}" update=":growl tablavariables datosNuevo"
+                                             >
+                            </p:commandButton>
+                        </f:facet>
+                    </p:panelGrid>
+                       
+                    <p:dataTable value="#{seguimiento.obtenerControlVariables2()}" var="detalle" id="tablavariables" rowIndexVar="rowIndex" scrollable="true"
+                             style="position: relative; top:10px;font-size: 8px;width: 120%;  height: #{seguimiento.heightRec}px; display: block;overflow-y: auto" editable="true" rendered="true">    
+                        
+                        <p:ajax event="rowEdit" listener="#{seguimiento.onRowEdit}" update="tablavariables" onerror="PF('msjerror').show()"  />
+                        <p:ajax event="rowEditCancel" listener="#{seguimiento.onRowCancel}"  onerror="PF('msjerror').show()"  />
+                        <p:column headerText="Usuario" width="10%" >
+                            <h:outputText value="#{detalle.idusuario.username}" />
+                        </p:column>
+                        <p:column headerText="Especie" width="10%" rendered="#{!seguimiento.semillas}">
+                            <h:outputText value="#{detalle.controlvarespecies.especie}" />
+                        </p:column>
+                        <p:column headerText="Variedad" width="10%" rendered="#{seguimiento.plantas or seguimiento.perennes}">
+                            <h:outputText value="#{detalle.controlvarespecies.variedad}" />
+                        </p:column>
+                        <p:column headerText="Tipo de Cosecha" width="10%" rendered="#{seguimiento.perennes}">
+                            <h:outputText value="#{detalle.controlvarespecies.tipoCosecha}" />
+                        </p:column>
+                        <p:column headerText="Descripcion" width="10%" >
+                            <p:cellEditor>
+                                <f:facet name="output"><h:outputText value="#{detalle.descripcion}" style="text-transform: uppercase" /></f:facet>
+                                <f:facet name="input">
+                                    <p:inputText value="#{detalle.descripcion}" style="width:100%" onblur="this.value=this.value.toUpperCase();  ">
+                                    </p:inputText>
+                                </f:facet>
+                            </p:cellEditor>
+                        </p:column>
+                        <p:column headerText="Observación" width="8%" >
+                            <p:cellEditor>
+                                <f:facet name="output"><h:outputText value="#{detalle.observacion}" style="text-transform: uppercase" /></f:facet>
+                                <f:facet name="input"><p:inputText value="#{detalle.observacion}" 
+                                                                   onblur="this.value=this.value.toUpperCase();  " style="width:100%;text-transform: uppercase" >
+                                        <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+                                    </p:inputText>
+                                </f:facet>
+                            </p:cellEditor>
+                        </p:column>
+                        <p:column headerText="Fecha " width="7%" >
+                            <p:cellEditor>
+                                <f:facet name="output">
+                                    <h:outputText value="#{detalle.fechainicio}">
+                                        <f:convertDateTime pattern="yyyy-MM-dd" />
+                                    </h:outputText>
+                                </f:facet>
+                                <f:facet name="input">
+                                    <p:calendar locale="es" id="fechaInicio" navigator="true" immediate="true" mindate="#{seguimiento.fechaMinima}" size="10"
+                                             readonlyInput="true"   maxdate="#{servicios.hoy}" 
+                                             pattern="yyyy-MM-dd" value="#{detalle.fechainicio}" style="width:100%">
+                                        <p:ajax event="dateSelect" listener="#{seguimiento.onDateSelect}" update="fechaInicio" onerror="PF('msjerror').show()"  />
+                                        <f:attribute name="row" value="#{rowIndex}"/>
+                                    </p:calendar>
+                                </f:facet>
+                            </p:cellEditor>
+                        </p:column>
+                        
+                        <p:column  width="7%" style="text-align: center"  >
+                            <f:facet name="header">
+                                <h:outputText value="Cantidad/ha" style="font-size: 9px; " rendered="#{seguimiento.cantidadTotal}" />
+
+                                <h:outputText value="Cantidad" style="font-size: 9px; " rendered="#{!seguimiento.cantidadTotal}" />
+                            </f:facet> 
+                            <p:cellEditor>
+                                <f:facet name="output">
+                                    <h:outputText value="#{detalle.cantidadS}" rendered="#{!detalle.insumo.esproducion}" >
+                                    </h:outputText>
+                                </f:facet>
+                                <f:facet name="input">
+                                    <p:inputText onfocus="limpia(this);"  value="#{detalle.cantidad}" style="width:100%" 
+                                                 onkeypress="return validateFloatKeyPress(this, event, 7, 2);" >
+                                        <p:ajax event="change" listener="#{seguimiento.onChangeValor}" update="totalDet" onerror="PF('msjerror').show()"  />
+                                        <f:attribute name="row" value="#{rowIndex}"/>
+                                    </p:inputText>
+                                </f:facet>
+                            </p:cellEditor>
+                        </p:column>  
+
+                        
+                        <p:column width="7%" style="text-align: center"  rendered="#{seguimiento.cantidadTotal}"
+                                  headerText="Cantidad Total">
+                            <h:outputText value="#{seguimiento.obtenerCantidadTotal(detalle)}" >
+                                <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+                            </h:outputText>
+                        </p:column>
+                        
+                        
+                        <p:column headerText="Unidad" width="6%" >
+                            <p:cellEditor>
+                                <f:facet name="output"><h:outputText value="#{detalle.unidad}" style="text-transform: uppercase" /></f:facet>
+                                <f:facet name="input">
+                                    <p:selectOneMenu id="idunidaddet" value="#{detalle.idunidad}" style="width: 60px"  >
+                                        <f:selectItems value="#{seguimiento.comboUnidad}" />
+                                    </p:selectOneMenu >
+                                </f:facet>
+                            </p:cellEditor>
+                        </p:column>
+                        <p:column headerText="Costo$" width="6%" style="text-align: center" >
+                            <p:cellEditor>
+                                <f:facet name="output">
+                                    <h:outputText value="#{detalle.costo}" >
+                                        <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+                                    </h:outputText>
+                                </f:facet>
+                                <f:facet name="input">
+                                    <p:inputText onfocus="limpia(this);"  value="#{detalle.costo}" style="width:100%" onkeypress="return validateFloatKeyPress(this, event, 7, 2);" >
+                                        <p:ajax event="change" listener="#{seguimiento.onChangeValorCosto}" update="totalDet"  onerror="PF('msjerror').show()"  />
+                                        <f:attribute name="row" value="#{rowIndex}"/>
+                                        <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+                                    </p:inputText>
+                                </f:facet>
+                            </p:cellEditor>
+                        </p:column>
+                        
+                        <p:column  style="text-align: right"  width="9%" 
+                                  rendered="#{!seguimiento.plantas and !seguimiento.variableProdActual.nombre.equals('GUIA') and !seguimiento.variableProdActual.nombre.equals('SEMILLA') and !seguimiento.variableProdActual.nombre.equals('COMERCIAL') and !seguimiento.variableProdActual.nombre.equals('GRANZA') and !seguimiento.variableProdActual.nombre.equals('RESIDUO SIN VALOR') and !seguimiento.variableProdActual.nombre.equals('PRODUCCION') and !seguimiento.variableProdActual.nombre.equals('CANTIDAD A BENEFICIAR')}">
+                            <f:facet name="header">
+                                <h:outputText value="Superficie trabajada(m²)" rendered="#{seguimiento.plantas}" style="font-size: 8px; " />
+                                <h:outputText value="Superficie trabajada(ha)" rendered="#{!seguimiento.plantas}" style="font-size: 8px; " />
+                            </f:facet> 
+                            <h:outputText value="#{detalle.superficie}" rendered="#{!detalle.insumo.esproducion}">
+                                <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+                            </h:outputText>
+                        </p:column>
+                        <p:column headerText="Total$" style="text-align: right"  width="10%">
+                            <h:outputText id="totalDet" value="#{detalle.totalvariable}" >
+                                <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+                            </h:outputText>
+                        </p:column>
+                        
+                        <p:column headerText="Editar" width="5%" >
+                            <p:rowEditor  rendered="#{!detalle.tieneKardex and(detalle.ingresaHoy or !seguimiento.solofechaActual) and (detalle.idinsumo eq null or (detalle.idinsumo ne null and !detalle.insumo.esproducion))}"  />
+                        </p:column>
+                        
+                        <p:column  width="5%" >
+                            <f:facet name="header">
+                                <h:outputText value="Eliminar" style="font-size: 9px" />
+                            </f:facet>
+                            <p:commandButton title="Eliminar" icon="ui-icon ui-icon-trash" 
+                                rendered="#{detalle.ingresaHoy or !seguimiento.solofechaActual}"
+                                actionListener="#{seguimiento.paraelimCV(detalle)}"
+                                oncomplete="PF('dialogoConfirmaTr').show();" style="width: 20px; height: 20px" >
+                            </p:commandButton>   
+                        </p:column>
+
+
+                        <p:column  width="5%" >
+                            <f:facet name="header">
+                                <h:outputText value="Foto" style="font-size: 9px" />
+                            </f:facet>
+                            <p:commandLink styleClass=" ui-icon ui ui-icon-image" actionListener="#{seguimiento.verFoto(detalle)}" 
+                                           oncomplete="fotoIngreso.show()" update=":foto"  />
+                        </p:column>
+                    </p:dataTable>
+                </h:form>
+                <script type="text/javascript">
+function limpia(elemento)
+{
+    if(elemento.value == 0) {
+        elemento.value = "";
+    }
+    if(elemento.value == 0.00) {
+        elemento.value = "";
+    }
+    if(elemento.value == 0,00) {
+        elemento.value = "";
+    }
+}
+</script>
+            </ui:define>
+        </ui:composition>
+    </body>
+</html>

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:h="http://xmlns.jcp.org/jsf/html">
+
+    <body>
+
+        <ui:composition template="./../../../template.xhtml">
+
+            <ui:define name="content">
+                <f:view>
+                    <h:form>
+                        <p:dialog modal="true"   widgetVar="dialogoM" resizable="false" closable="false" draggable="false">
+                            <p:graphicImage url="#{seguridad.URLPrincipal}/resources/imagenes/load.gif" />                            
+                        </p:dialog>
+                        <h1><h:outputText value="Perfil Opciones"/></h1><br/>
+                        <p:ajaxStatus onstart="dialogoM.show()" oncomplete="dialogoM.hide()" />
+                        <p:panelGrid id="panel" style="font-size: 12px; width: 60%" >
+                            <f:facet name="header">
+                                <p:row>
+                                    <p:column colspan="3">
+                                        <h:outputText value="Parámetros de búsqueda" />
+                                    </p:column>
+                                </p:row>
+                            </f:facet>
+                            <p:row>
+                                <p:column>
+                                    <h:outputText value="Perfil: " />
+                                </p:column>
+                                <p:column>
+                                    <p:selectOneMenu value="#{seguridad.idPerfil}" >
+                                        <p:ajax update="panel" onerror="PF('msjerror').show()"  />
+                                        <f:selectItem itemLabel="-Seleccionar-" />
+                                        <f:selectItems value="#{seguridad.comboPerfil}" />
+                                    </p:selectOneMenu>
+                                </p:column>
+                                <p:column>
+                                    <p:commandButton icon="ui-icon-search" actionListener="#{seguridad.modificaNodos()}" update="panel" onkeydown="bloqueo.show()"/>
+                                    <p:commandButton actionListener="#{seguridad.guardarPerfilopcion()}" rendered="#{seguridad.idPerfil ne null and seguridad.idPerfil ne 0 and seguridad.arbolCargado}" icon="ui-icon-disk" value="Guardar" update="treenodo :growl" />                                
+                                </p:column>
+                            </p:row>
+                            <p:row >
+                                <p:column colspan="3">                                    
+                                    <p:tree  id="treenodo" animate="true"  value="#{seguridad.nodoMenu}" var="nodo" style="width: 100%"
+                                             selectionMode="checkbox" selection="#{seguridad.seleccionados}" >                               
+                                        <p:treeNode>
+                                            <h:outputText value="#{nodo}" />
+                                        </p:treeNode>                                                        
+                                    </p:tree>
+                                </p:column>                                    
+                            </p:row>
+                        </p:panelGrid>
+                        <br />
+                    </h:form>
+                </f:view>
+
+            </ui:define>
+
+        </ui:composition>
+
+    </body>
+</html>

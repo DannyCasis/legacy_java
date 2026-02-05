@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+<body>
+    <ui:composition template="./../../../template.xhtml">
+        <ui:define name="content">
+            <f:view>
+                <p:dialog modal="false" id="foto"   widgetVar="fotoIngreso" resizable="false" header="Acta" 
+                    closable="false" draggable="true" width="600px" height="280px" style="overflow-y: hidden; display: block" >
+                  <h:form id="form" style="overflow-y: hidden; display: block" >
+                      <h:panelGrid id="ifr"  style="width: 100%; ">
+                          <iframe src="acta.xhtml" scrolling="no" style="width: 100%; height: 230px;" ></iframe>   
+                          <f:facet name="footer">
+                              <h:panelGroup style="display:block; text-align:center">
+                                  <p:commandButton icon="ui-icon-close" value="Cerrar" oncomplete="fotoIngreso.hide();"   />
+                              </h:panelGroup>
+                          </f:facet>
+                      </h:panelGrid>
+                  </h:form>
+              </p:dialog> 
+                <h1><h:outputText value="Stock"/></h1><br/>
+                <h:form id="ff">
+                    <p:panelGrid columns="4" style="font-size: 11px" id="pnl" styleClass="noBordersTd" >
+                        <f:facet name="header">
+                            <h:outputText value="Crear/Editar" title="Idkardex: #{adminKardex.kardexActual.idkardex}"/>        
+                        </f:facet>
+                        <h:outputLabel value="Estación:*" />
+                        <p:selectOneMenu id="estacion" value="#{adminKardex.idestacion}" style="width: 250px" 
+                                         disabled="#{adminKardex.kardexActual.utilizado}" >
+                            <p:ajax update="pnl"  />
+                            <f:selectItem itemLabel="--Seleccionar--" itemValue="0"  /> 
+                            <f:selectItems  value="#{servicios.comboEstacion}" /> 
+                        </p:selectOneMenu>
+                        <h:outputLabel value="Proceso:*" />
+                        <p:selectOneMenu id="proceso" value="#{adminKardex.idproceso}" style="width: 250px"
+                                         disabled="#{adminKardex.kardexActual.utilizado}" >     
+                            <p:ajax listener="#{adminKardex.cambiaProceso()}" update="pnl" onerror="PF('msjerror').show()"  />
+                            <f:selectItem itemLabel="--Seleccionar--" itemValue="0" />
+                            <f:selectItems value="#{adminKardex.getComboProcesoXTipo('PR')}"/>   
+                        </p:selectOneMenu>
+                        <h:outputLabel value="Especie:*" />
+                        <p:selectOneMenu id="especie" value="#{adminKardex.idespecie}" style="width: 250px" 
+                                         disabled="#{adminKardex.kardexActual.utilizado}" >                                     
+                            <p:ajax update="pnl" listener="#{adminKardex.cambiaEspecie()}" onerror="PF('msjerror').show()"  />
+                            <f:selectItem itemLabel="--Seleccionar--" itemValue="0"  />
+                            <f:selectItems value="#{adminKardex.comboEspecieXProyecto}"/>                                
+                        </p:selectOneMenu>
+                        <h:outputLabel value="Variedad:*" />
+                        <p:selectOneMenu id="idvariedad" value="#{adminKardex.idvariedad}" style="width: 250px" 
+                                         disabled="#{adminKardex.kardexActual.utilizado}" >     
+                            <f:selectItem itemLabel="--Seleccionar--" itemValue="0"  />
+                            <f:selectItems value="#{adminKardex.getComboVariedadXEspecie()}"/>
+                        </p:selectOneMenu>
+                        <h:outputLabel value="Categoría:*" rendered="#{adminKardex.idproceso eq 1}" />
+                        <p:selectOneMenu id="cat" value="#{adminKardex.idcategoria}" style="width: 250px" rendered="#{adminKardex.idproceso eq 1}" 
+                                         disabled="#{adminKardex.kardexActual.utilizado}" >     
+                            <f:selectItem itemLabel="--Seleccionar--" itemValue="0"  /> 
+                            <f:selectItems  value="#{adminKardex.comboCategoria}" /> 
+                        </p:selectOneMenu>
+                        <h:outputLabel value="Bodega:" rendered="true" />
+                        <p:selectOneMenu id="bodega" value="#{adminKardex.idbodega}" style="width: 250px" 
+                                         rendered="true"   disabled="#{adminKardex.kardexActual.utilizado}" > 
+                            <f:selectItems value="#{adminKardex.comboBodegaEstacion}"/>
+                        </p:selectOneMenu>
+                        <h:outputText value="Detalle: " />
+                        <p:selectOneMenu id="det" value="#{adminKardex.nombre}" disabled="#{adminKardex.kardexActual.utilizado}"  >
+                            <f:selectItems value="#{adminKardex.comboNombre}" />
+                        </p:selectOneMenu >
+                        <h:outputLabel value="Cantidad:" />
+                        <p:inputText id="valor" value="#{adminKardex.valorStock}" title="Valor" onkeypress="return isNumberKey(this);"
+                                     onfocus="limpia(this);" readonly="#{adminKardex.kardexActual.idkardex ne 0}"  >
+                             <f:convertNumber maxFractionDigits="12" minFractionDigits="0" />
+                        </p:inputText>
+
+                        <h:outputText value="Unidad: " />
+
+                        <h:panelGrid columns="3" styleClass="noBordersTd">
+                            <p:selectOneMenu id="idunidad" value="#{adminKardex.kardexActual.idunidad}" disabled="#{adminKardex.kardexActual.utilizado}"  >
+                                <f:selectItems value="#{adminKardex.comboIdUnidad}" />
+                            </p:selectOneMenu >
+                            <h:outputLabel value="Utilizado:"    />
+                            <h:outputLabel value="SI"  rendered="#{adminKardex.kardexActual.utilizado}" />
+                            <h:outputLabel value="NO"  rendered="#{!adminKardex.kardexActual.utilizado}" />
+                        </h:panelGrid>
+                        
+                        <h:outputText value="" style="width: 50px; display: block"  />
+                        
+                        <h:outputLabel value="Estado:" rendered="false" />
+                        <p:selectOneMenu id="estadostock" value="#{adminKardex.kardexActual.estadokardex}" rendered="false"  >
+                            <f:selectItem itemLabel="Activo" itemValue="AC" /> 
+                            <f:selectItem itemLabel="Inactivo" itemValue="IN" />        
+                        </p:selectOneMenu > 
+                        <f:facet name="footer">
+                            <h:panelGroup style="display:block; text-align:center">
+                                <p:commandButton value="Guardar" icon="ui-icon-disk" action="#{adminKardex.guardarKardex()}" ajax="false"
+                                                 rendered="#{!adminKardex.kardexActual.utilizado}" />
+                                
+                                
+                                <p:commandButton value="Cancelar" icon="ui-icon-cancel" action="listadoKardex.xhtml?faces-redirect=true" ajax="false" />
+                                
+                                
+                            </h:panelGroup>
+                        </f:facet>
+                    </p:panelGrid>
+                    <br />
+                    <h:panelGrid columns="6" styleClass="noBordersTd" style="font-size: 11px;">
+                        <h:outputLabel value="Fecha de ingreso: " rendered="#{adminKardex.cambiaFecha}" />
+                        
+                        <p:calendar locale="es" id="fechaKardex"  immediate="true" size="10" rendered="#{adminKardex.cambiaFecha}"
+                                    pattern="yyyy-MM-dd" value="#{adminKardex.fechaKardex}" style="width:70px; font-size: 11px;display:block; text-align:center"  >
+                        </p:calendar>
+                        <h:outputText value="" style="width: 50px; display: block"  />
+                        <h:outputLabel value="Cantidad a ingresar: "  rendered="#{adminKardex.kardexActual.idkardex ne 0}" />
+                        <p:inputText id="valorNuevo" value="#{adminKardex.valorNuevo}" title="Valor"
+                                     onkeypress="return validateFloatKeyPress(this, event, 7, 2);"
+                                     size="12"   onfocus="limpia(this);" rendered="#{adminKardex.kardexActual.idkardex ne 0}" style="text-align:right"   >
+                            <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+                        </p:inputText>
+
+                        <p:commandButton value="Agregar Stock" icon="ui-icon-document" action="#{adminKardex.agregarKardex()}" ajax="false"
+                                         update="pnl1 tabla valorNuevo"    rendered="#{adminKardex.kardexActual.idkardex ne 0}"
+                                          onerror="PF('msjerror').show()" />
+
+                    </h:panelGrid>
+                    
+                    
+                    <h:panelGrid columns="2" styleClass="noBordersTd" style="font-size: 11px;width: 100%" id="rec">
+                    
+                        <p:dataTable id="tabla" value="#{adminKardex.detallesKardex}" var="item"  
+                                     style="font-size: 11px; height: 150px;width: 900px"
+                                     scrollable="true" scrollHeight="150"  >
+                            <f:facet name="header">
+                                <h:outputText value="Detalles de Kardex"/>
+
+                            </f:facet>
+                            <p:column style="width: 11%">
+                                <f:facet name="header">
+                                    <h:outputText value="Fecha de Creación"/>
+                                </f:facet>
+                                <h:outputText value="#{item.fechacreacionS}"/>
+                            </p:column>
+                            <p:column style="width: 11%">
+                                <f:facet name="header">
+                                    <h:outputText value="Fecha de Kardex"/>
+                                </f:facet>
+                                <h:outputText value="#{item.fechaS}"/>
+                            </p:column>
+                            <p:column style="width: 10%">
+                                <f:facet name="header">
+                                    <h:outputText value="Tipo"/>
+                                </f:facet>
+                                <h:outputText value="AUMENTA STOCK" rendered="#{item.tipokardex eq 1}"/>
+                                <h:outputText value="DISMINUYE STOCK" rendered="#{item.tipokardex eq 2}"/>
+                            </p:column>
+                            <p:column style="width: 8%; text-align: center">
+                                <f:facet name="header">
+                                    <h:outputText value="Cantidad"/>
+                                </f:facet>
+                                <h:outputText value="#{item.cantidaddetalle}">
+                                    <f:convertNumber maxFractionDigits="12" minFractionDigits="0" />
+                                </h:outputText>
+                            </p:column>
+                            <p:column style="width: 20%">
+                                <f:facet name="header">
+                                    <h:outputText value="Usuario"/>
+                                </f:facet>
+                                <h:outputText value="#{item.usuario.username}"/>
+                            </p:column>
+                            <p:column filterMatchMode="contains" filterBy="#{item.detalles}" style="width: 40%">
+                                <f:facet name="header">
+                                    <h:outputText value="Detalles"/>
+                                </f:facet>
+                                <h:outputText value="#{item.detalles}"/>
+                            </p:column>
+                            <p:column  width="5%" >
+                                <f:facet name="header">
+                                    <h:outputText value="Acta" style="font-size: 9px" />
+                                </f:facet>
+                                <p:commandLink styleClass="ui-icon ui ui-icon-image" actionListener="#{adminKardex.verActa(item)}" 
+                                               oncomplete="fotoIngreso.show()" update=":foto" rendered="#{item.kardexmanual}"   />
+
+                            </p:column>
+                        </p:dataTable>
+                        <p:panelGrid columns="2" styleClass="noBordersTd" style="font-size: 11px;" id="pnlFiltrosTodos" >
+                            <f:facet name="header">
+                                <h:outputText value="REPORTE"/>        
+                            </f:facet>
+                            <h:outputLabel value="Desde:" for="fechaFin" style="font-size: 11px"   />
+                            <p:calendar locale="es" id="fechaInicio"  immediate="true" size="10" 
+                                        pattern="yyyy-MM-dd" value="#{adminKardex.fechaIni}" style="width:70px; font-size: 11px;display:block; text-align:center"  >
+                                <p:ajax event="dateSelect" listener="#{adminKardex.cambioFecha}" update="rec :ff:fechaFin"
+                                         onerror="PF('msjerror').show()" />
+                            </p:calendar>
+                            <h:outputLabel value="hasta:" for="fechaFin" style="font-size: 11px; width: 35px;display:block; text-align:center "  />
+
+                            <p:calendar locale="es" id="fechaFin"  immediate="true" mindate="#{adminKardex.fechaIni}" size="10"
+                                        pattern="yyyy-MM-dd" value="#{adminKardex.fechaFin}" style="width:70px; font-size: 11px"  >
+                                <p:ajax event="dateSelect" listener="#{adminKardex.cambioFecha}" update="rec :ff:fechaInicio"
+                                         onerror="PF('msjerror').show()" />
+                            </p:calendar> 
+                            <p:commandButton icon="ui-icon-refresh" title="Inicializar filtros" action="#{adminKardex.limpiar()}" 
+                                             ajax="false" update="pnlFiltrosTodos " style="width: 25px; height: 25px" />
+                            <p:commandButton title="Descargar Excel Detalles" value="Reporte"  update=":growl rec" id="bd1" 
+                                     rendered="true" icon="ui-icon-calculator"
+                                     onclick="PrimeFaces.monitorDownload(start, stop);"  onerror="PF('msjerror').show()"  >
+                                <p:fileDownload value="#{adminKardex.descargarRepDetalles()}"  />
+                            </p:commandButton>
+                        </p:panelGrid>
+                    </h:panelGrid>
+                </h:form>
+            </f:view>
+        </ui:define>
+    </ui:composition>
+</body>
+</html>

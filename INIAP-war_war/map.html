@@ -1,0 +1,61 @@
+<html>
+<head>
+<title>Ejemplo de Google Maps API</title>
+<script src="http://maps.google.com/maps?file=api&v=2&key=AIzaSyDuUGKHol1lurrjsn3yMTzLNRodgenySyk" type="text/javascript"></script>
+<script type="text/javascript">
+function load() {
+	if (GBrowserIsCompatible()) {
+		var map = new GMap2(document.getElementById("map"));
+		map.addControl(new GLargeMapControl());
+		map.addControl(new GMapTypeControl()); 
+		map.setCenter(new GLatLng(-1.5,-79), 8);   	
+		
+		function crearMarca(punto, html){
+                        var iconoMarca = new GIcon(G_DEFAULT_ICON);
+//                        iconoMarca.image = "resources/imagenes/icon2.png"; 
+//                        var tamanoIcono = new GSize(20,20);
+//                        iconoMarca.iconSize = tamanoIcono;
+                        
+                        iconoMarca.iconAnchor = new GPoint(5, 16);
+			var miMarca = new GMarker(punto, iconoMarca);
+			GEvent.addListener(miMarca, "click", function (){
+				miMarca.openInfoWindowHtml(html);
+			});
+			map.addOverlay(miMarca);
+		}
+		
+		//descargar el xml con las marcas y procesar su contenido
+		GDownloadUrl("marcas-xml.xml", function(documento) {
+			//En esta función puedo examinar el XML y hacer cosas dependiendo su contenido.
+			var xmlDoc = GXml.parse(documento);
+			//extraigo todas las marcas del XML. Obtengo un array
+			var marcas = xmlDoc.documentElement.getElementsByTagName("marca");
+			for (var i = 0; i < marcas.length; i++) {
+				var lat = parseFloat(marcas[i].getAttribute("lat"));
+				var lng = parseFloat(marcas[i].getAttribute("lng"));
+				var punto = new GLatLng(lat,lng);
+				var html = marcas[i].getAttribute("codigohtml");
+				
+				crearMarca(punto, html);
+			}
+		});
+		
+	}
+}
+window.onload=load
+//]]>
+</script>
+<style type="text/css">
+html,body{
+margin:0px; height:100%;
+}
+</style>
+</head>
+<body>
+	
+	
+	<div id="map" style="height: 100%; width:100%" ></div>
+	
+	
+</body>
+</html>

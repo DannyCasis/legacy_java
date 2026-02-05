@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+    <body>
+
+        <ui:composition template="./../../../template.xhtml">
+
+            <ui:define name="content">
+                <f:view>
+                    <h1><h:outputText value="Comprobante Autorizado"/></h1><br/>
+                    <h:form>
+                        <p:panelGrid columns="2">
+                            <f:facet name="header">
+                                <h:outputText value="Crear/Editar"/>        
+                            </f:facet>     
+                            <h:outputLabel value="Código SRI:" for="codigosricomprobante" />
+                            <p:inputText id="codigosricomprobante" value="#{sri.comprobanteActual.codigosricomprobante}" title="Codigosricomprobante" required="true" requiredMessage="Código requerido" maxlength="2"/>
+                            <h:outputLabel value="Comprobante Autorizado:" for="comprobanteautorizado" />
+                            <p:inputText id="comprobanteautorizado" value="#{sri.comprobanteActual.comprobanteautorizado}" title="Comprobanteautorizado"  required="true" requiredMessage="Comprobante requerido" />
+                            <h:outputLabel value="Nombre:" for="nombrecortocomprobante" />
+                            <p:inputText id="nombrecortocomprobante" value="#{sri.comprobanteActual.nombrecortocomprobante}" title="Nombrecortocomprobante"  required="true" requiredMessage="Nombre requerido"/>
+                            <h:outputLabel value="Secuencial:" for="secuencialcomprobante" />
+                            <p:inputText id="secuencialcomprobante" value="#{sri.comprobanteActual.secuencialcomprobante}" title="Secuencialcomprobante"  required="true" requiredMessage="Secuencial requerido"/>
+                            <h:outputLabel value="Sustento tributario:" for="sustentotribcomprobante" />
+                            <p:inputText id="sustentotribcomprobante" value="#{sri.comprobanteActual.sustentotribcomprobante}" title="Sustentotribcomprobante"  required="true" requiredMessage="Sustento tributario requerido"/>
+                            <h:outputLabel value="Estado:" for="estadocomprobante" />
+                              <p:selectOneMenu id="estadocomprobante" value="#{sri.comprobanteActual.estadocomprobante}" required="true" requiredMessage="Estado requerido" >
+                                <!-- TODO: update below reference to list of available items-->
+                                <f:selectItem itemLabel="Activo" itemValue="AC" />
+                                <f:selectItem itemLabel="Inactivo" itemValue="IN" />
+                            </p:selectOneMenu>    
+                            <f:facet name="footer">
+                                <p:commandButton value="Guardar" icon="ui-icon-disk" action="#{sri.guardarComprobanteAutorizado()}" ajax="false" />
+                            </f:facet>
+                        </p:panelGrid>
+                    </h:form>
+                </f:view>
+
+            </ui:define>
+
+        </ui:composition>
+
+    </body>
+</html>

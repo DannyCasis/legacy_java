@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:c="http://xmlns.jcp.org/jsp/jstl/core">
+
+    <body>
+
+        <ui:composition template="./../../template3.xhtml">
+
+            <ui:define name="content">
+                <p:dialog id="dialogo" resizable="false" showEffect="fade"  hideEffect="fade" modal="true" closable="true" header="Ingresar Nuevo"  widgetVar="diagvar" >
+                    <iframe src="#{seguimiento.obtenerDireccionVariable()}" scrolling="yes" style="width: 620px; height: 385px;" ></iframe>                    
+                </p:dialog>
+                <p:dialog id="dialogover" resizable="false" showEffect="fade" hideEffect="fade" modal="true" closable="true" header="Ingresados"  widgetVar="diagvarver" >
+                    <iframe src="listadovariables.xhtml" scrolling="yes" style="width: 620px; height: 385px;" ></iframe>                    
+                </p:dialog>
+                <p:dialog id="dialogodoc" resizable="false" showEffect="fade" hideEffect="fade" modal="true" closable="true" header="Documentos"  widgetVar="diagvardoc" >
+                    <iframe src="documentos.xhtml" scrolling="yes" style="width: 560px; height: 385px;" ></iframe>                    
+                </p:dialog>
+                <h:form style="position: relative; top:30px; left: -6px" id="formDet">
+                    <p:commandButton value="DOCUMENTOS ESCANEADOS" icon="ui-icon-newwin" oncomplete="diagvardoc.show()" update=":dialogodoc"/><br/><br/>
+                    <p:panel header="#{seguimiento.nombreActividad} " style="width: 600px;" styleClass="panelActividad" >
+                        <c:forEach items="#{seguimiento.obtenerVariablesEstacion()}" var="botones">
+                            <p:splitButton icon="ui-icon-plus" value="#{botones.nombre}" actionListener="#{seguimiento.asiganVariable(botones)}"  oncomplete="diagvar.show()" update=":dialogo">
+                                <p:menuitem value="VER INGRESADOS" actionListener="#{seguimiento.asiganVariable(botones)}"  icon="ui-icon-newwin" oncomplete="diagvarver.show()" update=":dialogover"/>
+                            </p:splitButton>
+                        </c:forEach>
+                    </p:panel>
+                </h:form>
+            </ui:define>
+
+        </ui:composition>
+
+    </body>
+</html>

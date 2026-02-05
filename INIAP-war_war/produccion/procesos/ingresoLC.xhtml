@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+    <body>
+        <ui:composition template="./../../template.xhtml">
+            <ui:define name="content">
+                <f:view>
+                    <p:dialog modal="true"   widgetVar="dialogoM" resizable="false" closable="false" draggable="false">
+                        <p:graphicImage url="#{seguridad.URLPrincipal}/resources/imagenes/load.gif" />                            
+                    </p:dialog>
+                    <p:ajaxStatus onstart="dialogoM.show()" oncomplete="dialogoM.hide()" />
+                    <p:confirmDialog   message="Esta Seguro que desea INACTIVAR el Libro de Campo??" header="Confirmacion" widgetVar="dialogoConfirma" >
+                        <h:form>
+                            <p:commandButton value="Si" actionListener="#{tramite.inactivarLibro()}" oncomplete="dialogoConfirma.hide()" update=":forma:tabla :growl" />
+                            <p:commandButton value="No" onclick="dialogoConfirma.hide();" type="button" />
+                        </h:form>
+                    </p:confirmDialog>
+                    <p:confirmDialog   message="Esta Seguro que desea ELIMINAR el Libro de Campo??" header="Confirmacion" widgetVar="dialogoConfirmaElim" >
+                        <h:form>
+                            <p:commandButton value="Si" actionListener="#{tramite.eliminarLibro()}" oncomplete="dialogoConfirmaElim.hide()" update=":forma:tabla :growl" />
+                            <p:commandButton value="No" onclick="dialogoConfirmaElim.hide();" type="button" />
+                        </h:form>
+                    </p:confirmDialog>
+                    <p:confirmDialog   message="Esta Seguro que desea ACTIVAR el Libro de Campo??" header="Confirmacion" widgetVar="dialogoConfirmaHabilitar" >
+                        <h:form>
+                            <p:commandButton value="Si" action="#{tramite.habilitarLibro()}" oncomplete="dialogoConfirmaHabilitar.hide()" update=":forma:tabla :growl" />
+                            <p:commandButton value="No" onclick="dialogoConfirmaHabilitar.hide();" type="button" />
+                        </h:form>
+                    </p:confirmDialog>
+                    <h:form id="forma" style="width: 110%;height: 100%; " 
+                            onkeypress="if (event.keyCode ===13) {return false;}">  
+                        <p:remoteCommand name="actualizatabla" update="forma:tabla" autoRun="true" 
+                                         actionListener="#{tramite.inic()}" />
+                        <h:panelGrid style="font-size: 11px" columns="15" id="pnl1" >
+                            <h:outputText value="" style="display:block; width: 125px"/>
+                            <h:outputLabel value="Estación:" />
+                            <p:selectOneMenu id="idestacion" value="#{tramite.idEstacionB}" style="width: 150px; font-size: 11px;"  >
+                                <p:ajax update="tabla cl btn" listener="#{tramite.cargarEstacion()}" onerror="PF('msjerror').show()"  />
+                                <f:selectItem itemLabel="--SELECCIONE--" itemValue="0" />
+                                <f:selectItems value="#{servicios.comboEstacion}"/>
+                            </p:selectOneMenu>  
+                            <h:outputLabel value="" style="width: 8px;display: block" />
+                            <h:outputLabel value="Proceso:" />
+                            <p:selectOneMenu id="proceso" value="#{tramite.idprocesoB}" style="width: 150px; font-size: 11px;"  >
+                                <p:ajax update="tabla"  onerror="PF('msjerror').show()" />
+                                <f:selectItem itemLabel="TODOS" itemValue="0"  />
+                                <f:selectItem itemLabel="PERENNES" itemValue="3"  />
+                                <f:selectItem itemLabel="PLANTAS" itemValue="2"  />
+                                <f:selectItem itemLabel="SEMILLAS" itemValue="1"  />
+                            </p:selectOneMenu>  
+                            <h:outputLabel value="" style="width: 8px;display: block" />
+                            <h:outputLabel value="Estado:" />
+                            <p:selectOneMenu id="estado" value="#{tramite.estadoLibro}" style="width: 150px; font-size: 11px;"  >
+                                <p:ajax update="tabla" onerror="PF('msjerror').show()"  />
+                                <f:selectItem itemLabel="TODOS" itemValue="0"  />
+                                <f:selectItem itemLabel="ASIGNADO" itemValue="1"  />
+                                <f:selectItem itemLabel="CERRADO" itemValue="2"  />
+                                <f:selectItem itemLabel="DADO DE BAJA" itemValue="3"  />
+                                <f:selectItem itemLabel="INACTIVO" itemValue="4"  />
+                                <f:selectItem itemLabel="NO ASIGNADO" itemValue="5"  />
+                            </p:selectOneMenu>  
+                            <h:outputLabel value="" style="width: 8px;display: block" />
+                            <h:outputLabel value="" style="width: 8px;display: block" />
+                            <h:outputLabel value="" style="width: 8px;display: block" />
+                            <h:outputLabel value="" style="width: 30px;display: block" />
+                            <p:commandButton icon="ui-icon-document" value="Nuevo Libro" action="#{tramite.nuevoLibroCampo()}" ajax="false" 
+                                             rendered="true" />
+                            <h:outputText value="" style="display:block; width: 5px"/>
+                            <h:outputText value="" style="display:block; width: 125px"/>
+                            <h:outputLabel value="Código Libro:" />
+                            <p:inputText value="#{tramite.codigoLibroB}" style="text-transform: uppercase" size="18"
+                                         disabled="#{tramite.idEstacionB eq 0}" id="cl" >
+                                <p:ajax update="tabla" />
+                            </p:inputText>
+                            <p:commandButton title="Buscar" icon="ui-icon-search" actionListener="#{tramite.buscarLibros()}" 
+                                             update="forma:tabla"
+                                             id="btn"   style="width: 14px; height: 16px"  >
+                            </p:commandButton>   
+                            
+                            <h:outputLabel value="Desde " for="anioIni" style="font-size: 11px"  />
+                            <h:panelGrid columns="3">
+                                <p:selectOneMenu id="mesIni" value="#{tramite.mesIni}"    
+                                                 style="width: 115px; font-size: 11px;" >
+                                    <!-- TODO: update below reference to list of available items-->
+                                    <p:ajax update="mesFin tabla" listener="#{tramite.selectMes}" />
+                                    <f:selectItem itemLabel="Enero" itemValue="1"  />
+                                    <f:selectItem itemLabel="Febrero" itemValue="2"  />
+                                    <f:selectItem itemLabel="Marzo" itemValue="3"  />
+                                    <f:selectItem itemLabel="Abril" itemValue="4"  />
+                                    <f:selectItem itemLabel="Mayo" itemValue="5"  />
+                                    <f:selectItem itemLabel="Junio" itemValue="6"  />
+                                    <f:selectItem itemLabel="Julio" itemValue="7"  />
+                                    <f:selectItem itemLabel="Agosto" itemValue="8"  />
+                                    <f:selectItem itemLabel="Septiembre" itemValue="9"  />
+                                    <f:selectItem itemLabel="Octubre" itemValue="10"  />
+                                    <f:selectItem itemLabel="Noviembre" itemValue="11"  />
+                                    <f:selectItem itemLabel="Diciembre" itemValue="12"  />
+                                </p:selectOneMenu>
+                                <p:selectOneMenu id="anioIni" value="#{tramite.anioIni}"  style="width: 60px; font-size: 11px;"  >
+                                    <p:ajax update="anioFin tabla" listener="#{tramite.cambioAnio()}" />
+                                    <f:selectItems value="#{tramite.comboAños}"/>
+                                </p:selectOneMenu>
+
+
+                            </h:panelGrid>
+                            <h:outputLabel value="" style="width: 8px;display: block" />
+                            <h:outputLabel value="hasta " for="anioFin" style="font-size: 11px"  />
+                            <h:panelGrid columns="3">
+                                <p:selectOneMenu id="mesFin" value="#{tramite.mesFin}"    style="width: 115px; font-size: 11px;"   >
+                                    <!-- TODO: update below reference to list of available items-->
+                                    <p:ajax update="mesIni tabla" listener="#{tramite.selectMes}" />
+                                    <f:selectItem itemLabel="Enero" itemValue="1"  />
+                                    <f:selectItem itemLabel="Febrero" itemValue="2"  />
+                                    <f:selectItem itemLabel="Marzo" itemValue="3"  />
+                                    <f:selectItem itemLabel="Abril" itemValue="4"  />
+                                    <f:selectItem itemLabel="Mayo" itemValue="5"  />
+                                    <f:selectItem itemLabel="Junio" itemValue="6"  />
+                                    <f:selectItem itemLabel="Julio" itemValue="7"  />
+                                    <f:selectItem itemLabel="Agosto" itemValue="8"  />
+                                    <f:selectItem itemLabel="Septiembre" itemValue="9"  />
+                                    <f:selectItem itemLabel="Octubre" itemValue="10"  />
+                                    <f:selectItem itemLabel="Noviembre" itemValue="11"  />
+                                    <f:selectItem itemLabel="Diciembre" itemValue="12"  />
+                                </p:selectOneMenu>
+                                <p:selectOneMenu id="anioFin" value="#{tramite.anioFin}"  style="width: 60px; font-size: 11px;"  >
+                                    <p:ajax update="anioFin tabla" listener="#{tramite.cambioAnio()}" />
+                                    <f:selectItems value="#{tramite.comboAños}"/>
+                                </p:selectOneMenu>
+                            </h:panelGrid>
+                        </h:panelGrid>
+                        <p:dataTable id="tabla" value="#{tramite.libros}"  var="item" editable="true" style="font-size: 10px;position: relative;  top: 20px"
+                                 rowStyleClass="#{!item.asignado and item.estadolibrocampo ne 'IN' ? 'noasignado' : (item.asignado and item.estadolibrocampo ne 'CU' and !item.dadoDeBaja ? 'asignado' : (item.estadolibrocampo eq 'CU' ? 'cerrado' : (item.dadoDeBaja ? 'baja' : null)))}"  
+                                 paginatorPosition="bottom" paginator="true" rows="10" >
+                            <f:facet name="header">
+                                <h:outputLabel value="Listado de Libros de Campo" style="color: white; font-size: 12px" /> 
+                            </f:facet>
+                            <p:column width="15%" >
+                                <f:facet name="header">
+                                    <h:outputText value="Estación"/>
+                                </f:facet>
+                                <h:outputText value="#{item.idestacion.nombreestacion}"/>
+                            </p:column>
+                            <p:column width="18%"   >
+                                <f:facet name="header" >
+                                    <h:outputText value="Código Libro"/>
+                                </f:facet>
+                                <h:outputText value="#{item.codigolibrocampo}" title="#{item.idlibrocampo}"/>
+                            </p:column>
+                            <p:column width="10%"  rendered="true"  >
+                                <f:facet name="header">
+                                    <h:outputText value="Proceso"/>
+                                </f:facet>
+                                <h:outputText value="#{item.subProceso.idproceso.nombreproceso}"/>
+                            </p:column>
+                            <p:column  width="12%"  >
+                                <f:facet name="header">
+                                    <h:outputText value="Ciclo"/>
+                                </f:facet>
+                                <h:outputText value="#{item.fechainicicloS} / #{item.fechafincicloS}" />
+                            </p:column>
+                            <p:column  width="18%" >
+                                <f:facet name="header">
+                                    <h:outputText value="Responsable"/>
+                                </f:facet>
+                                <h:outputText value="#{item.idempleado.apellidoempleado} #{item.idempleado.nombreempleado}"/>
+                            </p:column>
+                            <p:column width="8%" >
+                                <f:facet name="header">
+                                    <h:outputText value="Estado"/>
+                                </f:facet>
+                                <h:outputText value="ASIGNADO" rendered="#{item.asignado and item.estadolibrocampo ne 'CU' and !item.dadoDeBaja}"/>
+                                <h:outputText value="NO ASIGNADO" rendered="#{!item.asignado and item.estadolibrocampo ne 'IN'}"/>
+                                <h:outputText value="INACTIVO" rendered="#{item.estadolibrocampo eq 'IN'}"/>
+                                <h:outputText value="CERRADO" rendered="#{item.estadolibrocampo eq 'CU'}"/>
+                                <h:outputText value="DADO DE BAJA" rendered="#{item.dadoDeBaja}"/>
+                            </p:column>
+                            
+                            <p:column width="7%" >
+                                <f:facet name="header">
+                                    <h:outputText value="Superficie"/>
+                                </f:facet>
+                                <h:outputText value="ASIGNADA" rendered="#{item.conlote}"/>
+                                <h:outputText value="NO DISPONIBLE" rendered="#{!item.conlote}"/>
+                            </p:column>
+                            
+                            <p:column styleClass="centro" width="8%" >
+                                <p:commandButton title="Ver" icon="ui-icon-search" action="#{tramite.verDetallesPoa()}" 
+                                                 rendered="#{item.estadolibrocampo eq 'IN'}" style="width: 14px; height: 16px" >
+                                    <f:setPropertyActionListener value="#{item.idpoa}" target="#{tramite.poaActual}" />
+                                </p:commandButton>    
+                                <p:commandButton title="Modificar" icon="ui-icon-pencil" action="#{tramite.modificarDetallesPoa()}" update=":growl"
+                                                 rendered="#{item.estadolibrocampo ne 'IN'}" style="width: 14px; height: 16px" >
+                                    <f:setPropertyActionListener value="#{item.idpoa}" target="#{tramite.poaActual}" />
+                                </p:commandButton>  
+                                <p:commandButton title="Inactivar" icon="ui-icon-locked" onclick="dialogoConfirma.show();" 
+                                                 rendered="#{!item.asignado and item.estadolibrocampo ne 'IN'}" style="width: 14px; height: 16px" >
+                                    <f:setPropertyActionListener value="#{item.idpoa}" target="#{tramite.poaActual}" />
+                                </p:commandButton> 
+                                
+                                <p:commandButton title="Activar" icon="ui-icon-unlocked" onclick="dialogoConfirmaHabilitar.show();" 
+                                                 rendered="#{item.estadolibrocampo eq 'IN'}" style="width: 14px; height: 16px" >
+                                    <f:setPropertyActionListener value="#{item.idpoa}" target="#{tramite.poaActual}" />
+                                </p:commandButton> 
+                            </p:column>
+                            <p:column styleClass="centro" width="4%"  >
+                                <p:commandButton title="Eliminar" icon="ui-icon-trash" onclick="dialogoConfirmaElim.show();" 
+                                                 rendered="#{!item.asignado}" style="width: 14px; height: 16px" >
+                                    <f:setPropertyActionListener value="#{item.idpoa}" target="#{tramite.poaActual}" />
+                                </p:commandButton> 
+                            </p:column>
+                        </p:dataTable>
+                        <h:outputText value="" style="width: 30px; display: block;height: 25px"  />
+                        <h:panelGrid columns="15"  rendered="true">
+                            <h:outputText value="Libros sin Asignar" style="font-size:11px" />
+                            <p:panel style="width: 30px; height: 10px; border-color: gray; background: khaki; "  />
+                            <h:outputText value="" style="width: 30px; display: block"  />
+                            <h:outputText value="Libros Asignados"  style="font-size:11px" />
+                            <p:panel style="width: 30px; height: 10px; border-color: gray; background: lightgreen; "  />
+                            <h:outputText value="" style="width: 30px; display: block"  />
+                            <h:outputText value="Libros Inactivos"  style="font-size:11px" />
+                            <p:panel style="width: 30px; height: 10px; border-color: gray; background: white; "  />
+                            <h:outputText value="" style="width: 30px; display: block"  />
+                            <h:outputText value="Libros Cerrados"  style="font-size:11px" />
+                            <p:panel style="width: 30px; height: 10px; border-color: gray; background: lightskyblue; "  />
+                            <h:outputText value="" style="width: 30px; display: block"  />
+                            <h:outputText value="Libros Dados de baja"  style="font-size:11px" />
+                            <p:panel style="width: 30px; height: 10px; border-color: gray; background: indianred; "  />
+                        </h:panelGrid> 
+                    </h:form>
+                    
+                </f:view>
+            </ui:define>
+        </ui:composition>
+    </body>
+</html>

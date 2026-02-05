@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+    <body>
+
+        <ui:composition template="./../../../template.xhtml">
+
+            <ui:define name="content">
+                <f:view>
+                    <h1><h:outputText value="Tipo de Insumo"/></h1><br/>
+                    <h:form>
+                        <p:panelGrid columns="2" style="font-size: 11px" id="pnl">
+                            <f:facet name="header">
+                                <h:outputText value="Crear/Editar"/>        
+                            </f:facet>     
+                            <h:outputLabel value="Descripción:" for="descripciontipoinsumo" />
+                            <p:inputText id="descripciontipoinsumo" style="text-transform: uppercase"  size="51" maxlength="50"
+                                         onblur="this.value=this.value.toUpperCase();  "
+                                         value="#{semilla.tipoInsumoActual.descripciontipoinsumo}" title="Descripciontipoinsumo" required="false" requiredMessage="Descripción requerida"/>
+                            <h:outputLabel value="Estado:" for="estadotipoinsumo" />
+                            <p:selectOneMenu id="estadotipoinsumo" value="#{semilla.tipoInsumoActual.estadotipoinsumo}" required="true" requiredMessage="Estado requerido" >
+                                <!-- TODO: update below reference to list of available items-->
+                                <f:selectItem itemLabel="Activo" itemValue="AC" />
+                                <f:selectItem itemLabel="Inactivo" itemValue="IN" />
+                            </p:selectOneMenu> 
+                            <f:facet name="footer">
+                                <h:panelGroup style="display:block; text-align:center">
+                                    <p:commandButton value="Guardar" icon="ui-icon-disk" action="#{semilla.guardarTipoInsumo()}" ajax="false" />
+                                    <p:commandButton value="Cancelar" icon="ui-icon-cancel" action="#{semilla.cancelarGuardarTipoInsumo()}" ajax="false" />
+                                </h:panelGroup>
+                            </f:facet>
+                        </p:panelGrid>
+                    </h:form>
+                </f:view>
+            </ui:define>
+        </ui:composition>
+    </body>
+</html>

@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:c="http://xmlns.jcp.org/jsp/jstl/core">
+
+    <body>
+
+        <ui:composition template="./../../template.xhtml">
+
+            <ui:define name="content">
+                <f:view>
+                    <p:dialog modal="true"   widgetVar="dialogoM" resizable="false" closable="false" draggable="false">
+                        <p:graphicImage url="#{seguridad.URLPrincipal}/resources/imagenes/load.gif" />                            
+                    </p:dialog>
+                    <p:ajaxStatus onstart="dialogoM.show()" oncomplete="dialogoM.hide()" />
+                    <p:dialog modal="true" id="empleados"   widgetVar="selEmp" resizable="false" header="Asignación de Empleados" 
+                            closable="false" draggable="true" width="680px" height="430px" style="overflow-y: hidden; display: block" >
+                        <h:form id="form1"  style="height: 430px; display: block">
+                            <p:panelGrid columns="1" id="datosNuevo" styleClass="noBordersTd" 
+                                       style="height: 430px;width: 500px; font-size: 11px; border: none; border-width: 0px; display: block"> 
+                                <h:outputText value="Libro de Campo: #{seguimiento.libroActual.codigolibrocampo}" style="text-align: center" /> 
+                                <h:panelGrid columns="4" style="width: 100%; display: block">
+                                    <p:selectOneMenu id="empleado1" value ="#{seguimiento.idEmpAsignacion}" style="width: 250px; " >
+                                        <p:ajax listener="#{seguimiento.verEmp()}" onerror="PF('msjerror').show()"  />
+                                        <f:selectItem itemLabel="--Seleccionar--" itemValue="0"/>
+                                        <f:selectItems value="#{seguimiento.comboEmpleados}"/>
+                                    </p:selectOneMenu>
+                                    <p:commandButton value="Agregar" icon="ui-icon-plus" 
+                                                     update=":growl datosNuevo" actionListener="#{seguimiento.asignarEmpleado()}"  >
+                                    </p:commandButton>
+                                    <p:commandButton value="Guardar" icon="ui-icon-disk" 
+                                                     update=":growl tablaEmp1 :forma:tabla" actionListener="#{seguimiento.guardarAsignacionEmpleados()}"   />
+                                    <p:commandButton value="Cerrar" icon="ui-icon-closethick" oncomplete="selEmp.hide()" actionListener="#{seguimiento.initLibroActual()}" ajax="false"  >
+                                        </p:commandButton>
+                                </h:panelGrid>
+                                <p:dataTable value="#{seguimiento.empleadosAsignacion}" var="emp" id="tablaEmp1" rowIndexVar="rowIndex" scrollable="true"
+                                            style="position: relative; top:30px;font-size: 12px; width: 450px; height: 300px;font-size: 9px;overflow-y: auto" >
+                                    <f:facet name="header">
+                                        <h:outputText value="EMPLEADOS ASIGNADOS"/>
+                                    </f:facet>
+                                    <p:column headerText="Empleado" width="80%">
+                                        #{emp.apellidoempleado} #{emp.nombreempleado}
+                                    </p:column>
+                                    <p:column headerText="Eliminar" rendered="true">
+                                        <p:commandLink styleClass="ui-icon ui-icon-trash" 
+                                                       actionListener="#{seguimiento.eliminarEmpleadoLista(rowIndex)}" update="tablaEmp1 :forma:tabla "/>
+                                    </p:column>
+                               </p:dataTable>
+                            </p:panelGrid>
+                        </h:form>
+                    </p:dialog>    
+                    
+                    
+                    
+                    
+                    <h:form id="forma" style="width: 110%" >   
+                        <p:remoteCommand name="actualizatabla" update="forma:tabla forma:pnl1" autoRun="true" 
+                                         actionListener="#{seguimiento.inic()}" />
+                        <h:panelGrid style="font-size: 11px" columns="13" id="pnl1" >
+                            <h:outputText value="" style="display:block; width: 125px"/>
+                            <h:outputLabel value="Estación:" />
+                            <p:selectOneMenu id="idestacion" value="#{seguimiento.idEstacion}" style="width: 150px; font-size: 11px;"  >
+                                <p:ajax update="tabla cl btn" listener="#{seguimiento.cargarEstacion()}" onerror="PF('msjerror').show()"  />
+                                <f:selectItem itemLabel="--SELECCIONE--" itemValue="0" />
+                                <f:selectItems value="#{servicios.comboEstacion}"/>
+                            </p:selectOneMenu>  
+                            <h:outputLabel value="" style="width: 10px;display: block" />
+                            <h:outputLabel value="Proceso:" />
+                            <p:selectOneMenu id="proceso" value="#{seguimiento.idproceso}" style="width: 150px; font-size: 11px;"  >
+                                <p:ajax update="tabla" onerror="PF('msjerror').show()"  />
+                                <f:selectItem itemLabel="TODOS" itemValue="0"  />
+                                <f:selectItem itemLabel="PERENNES" itemValue="3"  />
+                                <f:selectItem itemLabel="PLANTAS" itemValue="2"  />
+                                <f:selectItem itemLabel="SEMILLAS" itemValue="1"  />
+                            </p:selectOneMenu>  
+                            <h:outputLabel value="" style="width: 10px;display: block" />
+                            <h:outputLabel value="Estado:" />
+                            <p:selectOneMenu id="estado" value="#{seguimiento.estadoLibroNum}" style="width: 150px; font-size: 11px;"  >
+                                <p:ajax update="tabla" onerror="PF('msjerror').show()"  />
+                                <f:selectItem itemLabel="TODOS" itemValue="0"  />
+                                <f:selectItem itemLabel="ASIGNADO" itemValue="1"  />
+                                <f:selectItem itemLabel="NO ASIGNADO" itemValue="2"  />
+                            </p:selectOneMenu>  
+                            <h:outputLabel value="" style="width: 10px;display: block" />
+                            <h:outputLabel value="" style="width: 10px;display: block" />  
+                            <h:outputLabel value="" style="width: 30px;display: block" />
+                                
+                            <h:outputText value="" style="display:block; width: 5px"/>
+                            <h:outputText value="" style="display:block; width: 125px"/>
+                            <h:outputLabel value="Código Libro:" />
+                            <p:inputText value="#{seguimiento.codigoLibroB}" style="text-transform: uppercase" size="18"
+                                         disabled="#{seguimiento.idEstacion eq 0}" id="cl" >
+                                <p:ajax update="tabla" />
+                            </p:inputText>
+                            <p:commandButton title="Buscar" icon="ui-icon-search" actionListener="#{seguimiento.buscarLibros()}" 
+                                             update="forma:tabla"
+                                             id="btn"   style="width: 14px; height: 16px"  >
+                            </p:commandButton>   
+                            
+                            <h:outputLabel value="Desde " for="anioIni" style="font-size: 11px"  />
+                            <h:panelGrid columns="3">
+                                <p:selectOneMenu id="mesIni" value="#{seguimiento.mesIni}"    
+                                                 style="width: 115px; font-size: 11px;" >
+                                    <!-- TODO: update below reference to list of available items-->
+                                    <p:ajax update="mesFin tabla" listener="#{seguimiento.selectMes}" />
+                                    <f:selectItem itemLabel="Enero" itemValue="1"  />
+                                    <f:selectItem itemLabel="Febrero" itemValue="2"  />
+                                    <f:selectItem itemLabel="Marzo" itemValue="3"  />
+                                    <f:selectItem itemLabel="Abril" itemValue="4"  />
+                                    <f:selectItem itemLabel="Mayo" itemValue="5"  />
+                                    <f:selectItem itemLabel="Junio" itemValue="6"  />
+                                    <f:selectItem itemLabel="Julio" itemValue="7"  />
+                                    <f:selectItem itemLabel="Agosto" itemValue="8"  />
+                                    <f:selectItem itemLabel="Septiembre" itemValue="9"  />
+                                    <f:selectItem itemLabel="Octubre" itemValue="10"  />
+                                    <f:selectItem itemLabel="Noviembre" itemValue="11"  />
+                                    <f:selectItem itemLabel="Diciembre" itemValue="12"  />
+                                </p:selectOneMenu>
+                                <p:selectOneMenu id="anioIni" value="#{seguimiento.anioIni}"  style="width: 60px; font-size: 11px;"  >
+                                    <p:ajax update="anioFin tabla" listener="#{seguimiento.cambioAnio1()}" />
+                                    <f:selectItems value="#{seguimiento.comboAños1}"/>
+                                </p:selectOneMenu>
+
+
+                            </h:panelGrid>
+                            <h:outputLabel value="" style="width: 8px;display: block" />
+                            <h:outputLabel value="hasta " for="anioFin" style="font-size: 11px"  />
+                            <h:panelGrid columns="3">
+                                <p:selectOneMenu id="mesFin" value="#{seguimiento.mesFin}"    style="width: 115px; font-size: 11px;"   >
+                                    <!-- TODO: update below reference to list of available items-->
+                                    <p:ajax update="mesIni tabla" listener="#{seguimiento.selectMes}" />
+                                    <f:selectItem itemLabel="Enero" itemValue="1"  />
+                                    <f:selectItem itemLabel="Febrero" itemValue="2"  />
+                                    <f:selectItem itemLabel="Marzo" itemValue="3"  />
+                                    <f:selectItem itemLabel="Abril" itemValue="4"  />
+                                    <f:selectItem itemLabel="Mayo" itemValue="5"  />
+                                    <f:selectItem itemLabel="Junio" itemValue="6"  />
+                                    <f:selectItem itemLabel="Julio" itemValue="7"  />
+                                    <f:selectItem itemLabel="Agosto" itemValue="8"  />
+                                    <f:selectItem itemLabel="Septiembre" itemValue="9"  />
+                                    <f:selectItem itemLabel="Octubre" itemValue="10"  />
+                                    <f:selectItem itemLabel="Noviembre" itemValue="11"  />
+                                    <f:selectItem itemLabel="Diciembre" itemValue="12"  />
+                                </p:selectOneMenu>
+                                <p:selectOneMenu id="anioFin" value="#{seguimiento.anioFin}"  style="width: 60px; font-size: 11px;"  >
+                                    <p:ajax update="anioFin tabla" listener="#{seguimiento.cambioAnio1()}" />
+                                    <f:selectItems value="#{seguimiento.comboAños1}"/>
+                                </p:selectOneMenu>
+                            </h:panelGrid>
+                            
+                        </h:panelGrid>
+                        
+                        <p:dataTable id="tabla" value="#{seguimiento.librosXDireccion}" rowKey="#{item.idlibrocampo}" var="item"
+                                    style="font-size: smaller;" 
+                                    rowStyleClass="#{!item.asignado and item.estadolibrocampo ne 'IN' ? 'noasignado' : (item.asignado and item.estadolibrocampo ne 'CU' and !item.dadoDeBaja ? 'asignado' : (item.estadolibrocampo eq 'CU' ? 'cerrado' : (item.dadoDeBaja ? 'baja' : null)))}"  
+                                    paginatorPosition="bottom" paginator="true" rows="10" >
+                            <f:facet name="header">
+                                <h:outputLabel value="Listado de Libros de Campo por Asignar" style="color: white; font-size: 12px" /> 
+                            </f:facet>
+                            <p:ajax event="rowEdit" listener="#{seguimiento.onEdit}" update=":growl tabla" onsuccess="window.location.replace(window.location.href);" onerror="PF('msjerror').show()" />  
+                            <p:ajax event="rowEditCancel" listener="#{seguimiento.onCancel}" update=":growl :forma:tabla" onerror="PF('msjerror').show()"  />  
+                            <p:column   headerText="Estación">
+                                <h:outputText value="#{item.idestacion.nombreestacion}"/>
+                            </p:column>
+                            <p:column   >
+                                <f:facet name="header"  >
+                                    <h:outputText value="Responsable"/>
+                                </f:facet>
+                                <h:outputText value="#{item.idempleado.nombreempleado} #{item.idempleado.apellidoempleado}"/>
+                            </p:column>
+                            <p:column    >
+                                <f:facet name="header">
+                                    <h:outputText value="Código Libro"/>
+                                </f:facet>
+                                <h:outputText value="#{item.codigolibrocampo}"/>
+                            </p:column>
+                            <p:column width="10%"  rendered="true"  >
+                                <f:facet name="header">
+                                    <h:outputText value="Proceso"/>
+                                </f:facet>
+                                <h:outputText value="#{item.subProceso.idproceso.nombreproceso}"/>
+                            </p:column>
+                            <p:column rendered="false">
+                                <f:facet name="header">
+                                    <h:outputText value="Especie / Variedad"/>
+                                </f:facet>
+                                <h:outputText value="#{item.idvariedad.idespecie.nombrevulgarespece} / #{item.idvariedad.descripcionvariedad}"/>
+                            </p:column>
+                            <p:column  >
+                                <f:facet name="header">
+                                    <h:outputText value="Lote"/>
+                                </f:facet>
+                                <h:outputText value="#{item.loteS}"/>
+                            </p:column>
+                            <p:column style="width: 135px"   >
+                                <f:facet name="header">
+                                    <h:outputText value="Ciclo"/>
+                                </f:facet>
+                                <h:outputText value="#{item.fechainicicloS} / #{item.fechafincicloS}" />
+                            </p:column>
+                            <p:column  >
+                                <f:facet name="header">
+                                    <h:outputText value="Estado"/>
+                                </f:facet>
+                                <h:outputText value="ASIGNADO" rendered="#{item.asignado and item.estadolibrocampo ne 'CU' and !item.dadoDeBaja}"/>
+                                <h:outputText value="NO ASIGNADO" rendered="#{!item.asignado and item.estadolibrocampo ne 'IN'}"/>
+                                <h:outputText value="INACTIVO" rendered="#{item.estadolibrocampo eq 'IN'}"/>
+                                <h:outputText value="CERRADO" rendered="#{item.estadolibrocampo eq 'CU'}"/>
+                                <h:outputText value="DADO DE BAJA" rendered="#{item.dadoDeBaja}"/>
+                            </p:column>
+                            <p:column style="width:6%; text-align: center"  >  
+                                <f:facet name="header">
+                                    <h:outputText value="Asignar" />
+                                </f:facet>
+                                <p:commandButton title="Asignar" icon="ui-icon-extlink" action="#{seguimiento.cargarEmpleadosAsignacion(item.idlibrocampo)}" 
+                                                 style="width: 14px; height: 16px" onclick="selEmp.show();" update=":form1:datosNuevo"  >
+                                    <f:setPropertyActionListener value="#{item.idlibrocampo}" target="#{seguimiento.idlibrocampo}" />
+                                </p:commandButton>
+                            </p:column>  
+                        </p:dataTable>
+                        <h:outputText value="" style="width: 30px; display: block;height: 25px"  />
+                        <h:panelGrid columns="12"  rendered="true">
+                            <h:outputText value="Libros sin Asignar" style="font-size:11px" />
+                            <p:panel style="width: 30px; height: 10px; border-color: gray; background: khaki; "  />
+                            <h:outputText value="" style="width: 30px; display: block"  />
+                            <h:outputText value="Libros Asignados"  style="font-size:11px" />
+                            <p:panel style="width: 30px; height: 10px; border-color: gray; background: lightgreen; "  />
+                        </h:panelGrid> 
+                    </h:form>
+                    
+                </f:view>
+
+            </ui:define>
+
+        </ui:composition>
+
+    </body>
+</html>
+    

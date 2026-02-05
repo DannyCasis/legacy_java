@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+    <body>
+
+        <ui:composition template="./../../../template.xhtml">
+
+            <ui:define name="content">
+                <f:view>
+                    <h1><h:outputText value="Método Referencia"/></h1><br/>
+                    <h:form>
+                        <p:panelGrid columns="2">
+                            <f:facet name="header">
+                                <h:outputText value="Crear/Editar"/>        
+                            </f:facet>     
+                            <h:outputLabel value="Descripción" for="descripcionmetodoref" />
+                            <p:inputText id="descripcionmetodoref" value="#{servicios.metodoreferenciaActual.descripcionmetodoref}" title="Descripcionmetodoref" required="true" requiredMessage="Descripción requerida" />
+                            <h:outputLabel value="Estado:" for="estadometodoref" />
+                            <p:selectOneMenu id="estadometodoref" value="#{servicios.metodoreferenciaActual.estadometodoref}" required="true" requiredMessage="Estado requerido">
+                             <f:selectItem itemLabel="Activo" itemValue="AC" /> 
+                                <f:selectItem itemLabel="Inactivo" itemValue="IN" /> 
+                            </p:selectOneMenu >
+                                  <f:facet name="footer">
+                                <p:commandButton value="Guardar" icon="ui-icon-disk" action="#{servicios.guardarMetodoreferencia()}" ajax="false" />
+                            </f:facet>
+                        </p:panelGrid>
+                    </h:form>
+                </f:view>
+
+            </ui:define>
+
+        </ui:composition>
+
+    </body>
+</html>

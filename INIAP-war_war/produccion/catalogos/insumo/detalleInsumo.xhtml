@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+    <body>
+
+        <ui:composition template="./../../../template.xhtml">
+
+            <ui:define name="content">
+                <f:view>
+                    <h1><h:outputText value="Insumos"/></h1><br/>
+                    <h:form>
+                        <p:panelGrid columns="2" style="font-size: 12px" id="pnl">
+                            <f:facet name="header">
+                                <h:outputText value="Crear/Editar   "/>        
+                            </f:facet>     
+                            <h:outputLabel value="Estación:*" for="idestacion" />
+                            <p:selectOneMenu id="idestacion" value="#{semilla.idEstacion}"  >
+                                <!-- TODO: update below reference to list of available items-->
+                                <p:ajax listener="#{semilla.cambiaEstacion()}" />
+                                <f:selectItems value="#{servicios.comboEstacion}"/>
+                            </p:selectOneMenu>                
+                            <h:outputLabel value="Tipo:*" for="idtipoinsumo" />
+                            <p:selectOneMenu id="idtipoinsumo" value="#{semilla.tipoinsumo}" >
+                                <!-- TODO: update below reference to list of available items-->
+                                 
+                                <f:selectItems value="#{semilla.comboTipoInsumo}"/>
+                            </p:selectOneMenu>
+                            <h:outputLabel value="Casa Comercial:*" for="idmarcainsumo" />
+                            <p:selectOneMenu id="idmarcainsumo" value="#{semilla.marcainsumo}" >
+                                <!-- TODO: update below reference to list of available items-->
+                                     
+                                <f:selectItems value="#{semilla.comboMarcaInsumo}"/>
+                            </p:selectOneMenu>
+                            <h:outputLabel value="Nombre Comercial:*" for="descripcioninsumo" />
+                            <p:inputText id="descripcioninsumo" value="#{semilla.insumoActual.descripcioninsumo}" size="51" maxlength="50"
+                                         onblur="this.value=this.value.toUpperCase();  "
+                                         title="Descripcioninsumo" required="false" requiredMessage="Descripcion requerida" />
+                            <h:outputLabel value="Ingrediente Activo:"  />
+                            <p:inputText id="ingredienteactivo" value="#{semilla.insumoActual.ingredienteactivoinsumo}"   size="51" maxlength="50"
+                                         onblur="this.value=this.value.toUpperCase();  "
+                                         title="Ingredienteactivo"  required="false" requiredMessage="Ingrediente Activo requerido" />
+                            <h:outputLabel value="Cantidad Presentación:*" for="presentacioninsumo" />
+                            <p:inputText id="presentacioninsumo" value="#{semilla.insumoActual.presentacioninsumo}" size="21" maxlength="20"
+                                         onkeypress="return validateFloatKeyPress(this, event, 7, 2);"     title="Presentacioninsumo"  required="false" requiredMessage="Presentacion requerida" >
+                                <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+                            </p:inputText>
+                            <h:outputLabel value="Unidad:*" for="idunidad" />
+                            <p:selectOneMenu id="idunidad" value="#{semilla.insumoActual.idunidad}" >
+                                    
+                                <f:selectItems value="#{produccion.comboIdUnidad}"/>
+                            </p:selectOneMenu>
+                            <h:outputLabel value="Valor:*" for="valorinsumo" />
+                            <p:inputText id="valorinsumo" value="#{semilla.insumoActual.valorinsumo}" title="Valor" onkeypress="return validateFloatKeyPress(this, event, 7, 2);"
+                                         required="false" requiredMessage="Valor requerido" >
+                                <f:convertNumber maxFractionDigits="7" minFractionDigits="2" />
+                            </p:inputText>
+
+                            <h:outputLabel value="Estado:*" for="estadoinsumo" />
+                            <p:selectOneMenu id="estadoinsumo" value="#{semilla.insumoActual.estadoinsumo}"  required="false" >
+                                <!-- TODO: update below reference to list of available items-->
+                                <f:selectItem itemLabel="Activo" itemValue="AC" />
+                                <f:selectItem itemLabel="Inactivo" itemValue="IN" />
+                            </p:selectOneMenu>  
+                            <f:facet name="footer">
+                                <h:panelGroup style="display:block; text-align:center">
+                                    <p:commandButton value="Guardar" icon="ui-icon-disk" action="#{semilla.guardarInsumo()}" ajax="false" />
+                                    <p:commandButton value="Cancelar" icon="ui-icon-disk" action="listadoInsumo.xhtml?faces-redirect=true}" ajax="false" />
+                                </h:panelGroup>
+                            </f:facet>
+                        </p:panelGrid>
+                    </h:form>
+                </f:view>
+
+            </ui:define>
+
+        </ui:composition>
+
+    </body>
+</html>

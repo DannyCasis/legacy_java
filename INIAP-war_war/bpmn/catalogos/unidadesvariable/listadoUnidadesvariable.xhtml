@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+    <body>
+
+        <ui:composition template="./../../../template.xhtml">
+
+            <ui:define name="content">
+                <f:view>
+                    <h1><h:outputText value="Listado de Variables"/></h1><br/>
+                    
+                    <h:form id="forma" style="width: 70%">    
+                        <p:dataTable id="tabla" style="font-size: 12px" value="#{bpmn.variables}" var="item" rowKey="#{item.idvariable}" selectionMode="single" selection="#{bpmn.variableActual}">
+                            
+                            <p:column sortBy="#{item.idvariable}" filterMatchMode="contains" filterBy="#{item.nombre}" style="width: 70%">
+                                <f:facet name="header">
+                                    <h:outputText value="Nombre"/>
+                                </f:facet>
+                                <h:outputText value="#{item.nombre}"/>
+                            </p:column>
+                            <p:column styleClass="centro" style="width: 30%" >
+                                <f:facet name="header">
+                                    <h:outputText value="Ver unidades"/>
+                                </f:facet>
+                                <p:commandButton title="Ver unidades" icon="ui-icon-search" action="#{bpmn.showDetallesVariables()}" >
+                                    <f:setPropertyActionListener value="#{item}" target="#{bpmn.variableActual}" />
+                                </p:commandButton>    
+                            </p:column>
+                        </p:dataTable>                      
+                    </h:form>
+                </f:view>
+            </ui:define>
+
+        </ui:composition>
+
+    </body>
+</html>

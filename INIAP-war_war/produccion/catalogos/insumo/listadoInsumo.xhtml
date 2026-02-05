@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+    <body>
+        <ui:composition template="./../../../template.xhtml">
+            <ui:define name="content">
+                <f:view>
+                    <h1><h:outputText value="Listado de Insumos "/></h1><br/>
+                    <p:confirmDialog   message="Esta Seguro??" header="Confirmacion" widgetVar="dialogoConfirma" >
+                        <h:form>
+                            <p:commandButton value="Si" actionListener="#{semilla.eliminarInsumo()}" oncomplete="dialogoConfirma.hide()" update=":forma:tabla :growl" />
+                            <p:commandButton value="No" onclick="dialogoConfirma.hide();" type="button" />
+                        </h:form>   
+                    </p:confirmDialog>
+                    <h:form id="forma">    
+                        <p:dataTable id="tabla" value="#{semilla.insumo}" var="item" rowKey="#{item.idinsumo}" style="font-size: 11px" 
+                              paginatorPosition="bottom" paginator="true" rows="10"       selectionMode="single" selection="#{semilla.insumoActual}">
+                            <f:facet name="header">
+                                <p:commandButton icon="ui-icon-document" value="Nuevo" action="#{semilla.showNuevoInsumo()}" ajax="false" />
+                            </f:facet>
+                            <p:column sortBy="#{item.idestacion.nombreestacion}" filterMatchMode="contains" filterBy="#{item.idestacion.nombreestacion}">
+                                <f:facet name="header">
+                                    <h:outputText value="Estación"/>
+                                </f:facet>
+                                <h:outputText value="#{item.idestacion.nombreestacion}"/>
+                            </p:column>
+                            <p:column sortBy="#{item.idtipoinsumo}" filterMatchMode="contains" filterBy="#{item.idtipoinsumo.descripciontipoinsumo}">
+                                <f:facet name="header">
+                                    <h:outputText value="Tipo"/>
+                                </f:facet>
+                                <h:outputText value="#{item.idtipoinsumo.descripciontipoinsumo}"/>
+                            </p:column>
+                            <p:column sortBy="#{item.idinsumo}" filterMatchMode="contains" filterBy="#{item.descripcioninsumo}">
+                                <f:facet name="header">
+                                    <h:outputText value="Nombre Comercial"/>
+                                </f:facet>
+                                <h:outputText value="#{item.descripcioninsumo}"/>
+                            </p:column>
+                            <p:column >
+                                <f:facet name="header">
+                                    <h:outputText value="Presentación"/>
+                                </f:facet>
+                                <h:outputText value="#{item.presentacioninsumo}-#{item.unidad}"/>
+                            </p:column>
+                            <p:column >
+                                <f:facet name="header">
+                                    <h:outputText value="Valor"/>
+                                </f:facet>
+                                <h:outputText value="#{item.valorinsumo}"/>
+                            </p:column>
+                            <p:column>
+                                <f:facet name="header">
+                                    <h:outputText value="Estado"/>
+                                </f:facet>
+                                <h:outputText value="#{item.estadoS}"/>
+                            </p:column>
+                            <p:column styleClass="centro" style="font-size: 10px; width: 5px" >
+                                <f:facet name="header">
+                                    <h:outputText value="Modificar/Eliminar"/>
+                                </f:facet>
+                                <p:commandButton title="Modificar" icon="ui-icon-pencil" action="#{semilla.showDetallesInsumo()}" >
+                                    <f:setPropertyActionListener value="#{item}" target="#{semilla.insumoActual}" />
+                                </p:commandButton>    
+                                <p:commandButton title="Eliminar" icon="ui-icon-trash" onclick="dialogoConfirma.show();" >
+                                    <f:setPropertyActionListener value="#{item}" target="#{semilla.insumoActual}" />
+                                </p:commandButton>    
+                            </p:column>
+                        </p:dataTable> 
+                        <p:contextMenu for="tabla">
+                            <p:menuitem icon="ui-icon-trash" onclick="dialogoConfirma.show();" value="Eliminar" />
+                            <p:menuitem icon="ui-icon-pencil" ajax="false" value="Modificar" action="#{semilla.showDetallesInsumo()}" />
+                        </p:contextMenu>                        
+                    </h:form>
+                </f:view>
+            </ui:define>
+        </ui:composition>
+    </body>
+</html>

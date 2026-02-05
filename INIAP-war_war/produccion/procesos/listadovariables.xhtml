@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
+    <body>
+        <ui:composition template="./../../template4.xhtml">
+            <ui:define name="content">
+                <h:form >
+                    <p:dataTable value="#{seguimiento.obtenerControlVariables2()}" var="detalle" id="tablavariables" rowIndexVar="rowIndex"
+                                 style="position: relative; top:30px;font-size: 10px; width: 590px" editable="true">
+                        <p:ajax event="rowEdit" listener="#{seguimiento.onRowEdit}" update="tablavariables" />
+                        <p:ajax event="rowEditCancel" listener="#{seguimiento.onRowCancel}"  />
+                        <p:column headerText="Descripcion" width="10%">
+                            <p:cellEditor>
+                                <f:facet name="output"><h:outputText value="#{detalle.descripcion}" /></f:facet>
+                                <f:facet name="input"><p:inputText value="#{detalle.descripcion}" style="width:100%"/></f:facet>
+                            </p:cellEditor>
+                        </p:column>
+                        <p:column headerText="Observación" width="20%" >
+                            <p:cellEditor>
+                                <f:facet name="output"><h:outputText value="#{detalle.observacion}" /></f:facet>
+                                <f:facet name="input"><p:inputText value="#{detalle.observacion}" style="width:100%" /></f:facet>
+                            </p:cellEditor>
+                        </p:column>
+                        <p:column headerText="Cantidad" width="8%" style="text-align: center" >
+                            <p:cellEditor>
+                                <f:facet name="output"><h:outputText value="#{detalle.cantidad}" /></f:facet>
+                                <f:facet name="input">
+                                    <p:inputText value="#{detalle.cantidad}" style="width:100%" >
+                                        <p:ajax event="change" listener="#{seguimiento.onChangeValor}" update="totalDet" />
+                                        <f:attribute name="row" value="#{rowIndex}"/>
+                                    </p:inputText>
+                                </f:facet>
+                            </p:cellEditor>
+                        </p:column>
+                        
+                        <p:column headerText="Costo" width="8%" style="text-align: center" >
+                            <p:cellEditor>
+                                <f:facet name="output"><h:outputText value="#{detalle.costo}" /></f:facet>
+                                <f:facet name="input">
+                                    <p:inputText value="#{detalle.costo}" style="width:100%" onkeydown="SoloNumeros(event);" >
+                                        <p:ajax event="change" listener="#{seguimiento.onChangeValorCosto}" update="totalDet"  />
+                                        <f:attribute name="row" value="#{rowIndex}"/>
+                                    </p:inputText>
+                                </f:facet>
+                            </p:cellEditor>
+                        </p:column>
+                        
+                        <p:column headerText="Fecha Inicio" width="30%" >
+                            <p:cellEditor>
+                                <f:facet name="output">
+                                    <h:outputText value="#{detalle.fechainicio}">
+                                        <f:convertDateTime pattern="yyyy-MM-dd" />
+                                    </h:outputText>
+                                </f:facet>
+                                <f:facet name="input">
+                                    <p:calendar locale="es" id="fechaInicio" navigator="true" immediate="true" mindate="#{detalle.fechainicio}" size="10"
+                                                pattern="yyyy-MM-dd" value="#{detalle.fechainicio}" style="width:100%">
+                                        <p:ajax event="dateSelect" listener="#{seguimiento.onDateSelect}" update="fechaCumplimiento" />
+                                        <f:attribute name="row" value="#{rowIndex}"/>
+                                    </p:calendar>
+                                </f:facet>
+                            </p:cellEditor>
+                        </p:column>
+                        <p:column headerText="Fecha Cumplimiento" width="10%" >
+                            <p:cellEditor>
+                                <f:facet name="output">
+                                    <h:outputText value="#{detalle.fechacumplimiento}">
+                                        <f:convertDateTime pattern="yyyy-MM-dd" />
+                                    </h:outputText>
+                                </f:facet>
+                                <f:facet name="input">
+                                    <p:calendar locale="es" id="fechaCumplimiento" mindate="#{detalle.fechainicio}" navigator="true" size="10"
+                                                pattern="yyyy-MM-dd" value="#{detalle.fechacumplimiento}" style="width:100%" />
+                                </f:facet>
+                            </p:cellEditor>
+                        </p:column>
+                        <p:column headerText="Total" style="text-align: right"  width="10%">
+                            <h:outputText id="totalDet" value="#{detalle.totalvariable}" />
+                        </p:column>
+                        <p:column  >
+                            <p:rowEditor  />
+                        </p:column>
+                        <p:column headerText="Eliminar" width="10%">
+                            <p:commandLink styleClass="ui-icon ui-icon-trash"  actionListener="#{seguimiento.eliminar(detalle)}" update="tablavariables" />
+                        </p:column>
+                        <p:columnGroup type="footer">
+                            <p:row>
+                                <p:column colspan="5" footerText="Total:" />
+                                <p:column footerText="#{seguimiento.obtenerTotalControlVariables2()}" style="text-align: right" />
+                            </p:row>
+                        </p:columnGroup>
+                    </p:dataTable>
+                </h:form>
+            </ui:define>
+        </ui:composition>
+    </body>
+</html>

@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+<body>
+    <ui:composition template="./../../templateMapas.xhtml">
+        <ui:define name="tituloRep">
+            <h1><h:outputText value="Mapa de Lotes de Producción" style="font-size: 16px"/></h1>
+        </ui:define>
+        <ui:define name="filtrosRep">
+            <h:form id="forma">
+            <h:panelGrid columns="9" style="margin-bottom:10px; font-size: 11px" cellpadding="5" id="pnlrep">
+                    <h:outputText value="" style="display:block; width: 130px"/>
+                    <h:outputLabel value="Estación:" for="idestacion" />
+                    <p:selectOneMenu id="idestacion" value="#{reportes.idEstacion}" style="width: 200px; font-size: 11px;"  >
+                        <p:ajax update="pnlrep" />
+                        <f:selectItem itemLabel="TODAS" itemValue="0" rendered="#{!reportes.soloUnaEstacion}" />
+                        <f:selectItems value="#{reportes.comboEstacion}"/>
+                    </p:selectOneMenu>
+                    <h:outputText value="" style="display:block; width: 10px"/>
+                    <h:outputLabel value="Proceso:" for="idproyecto" style="font-size: 11px"  />
+                    <p:selectOneMenu id="idproyecto" value="#{reportes.idproceso}" style="width: 140px; font-size: 11px;" >
+                        <!-- TODO: update below reference to list of available items-->
+                        <p:ajax listener="#{reportes.cambiaProceso()}"  update="pnlrep" />
+                        <f:selectItem itemLabel="TODOS" itemValue="0"  />
+                        <f:selectItem itemLabel="PERENNES" itemValue="3"  />
+                        <f:selectItem itemLabel="PLANTAS" itemValue="2"  />
+                        <f:selectItem itemLabel="SEMILLAS" itemValue="1"  />
+                    </p:selectOneMenu>
+                    <h:outputText value="" style="display:block; width: 20px"/>
+                    <h:outputLabel value="Estado:" />
+                    <p:selectOneMenu id="estado" value="#{reportes.estadoLibro}" style="width: 110px; font-size: 11px;"  >
+                        <f:selectItem itemLabel="TODOS" itemValue="0"  />
+                        <f:selectItem itemLabel="ASIGNADO" itemValue="1"  />
+                        <f:selectItem itemLabel="CERRADO" itemValue="2"  />
+                        <f:selectItem itemLabel="DADO DE BAJA" itemValue="3"  />
+                        <!--<f:selectItem itemLabel="INACTIVO" itemValue="4"  />-->
+                        <f:selectItem itemLabel="NO ASIGNADO" itemValue="5"  />
+                    </p:selectOneMenu> 
+                    <h:outputText value="" style="display:block; width: 130px"/>
+                    <h:outputLabel value="Especie: " for="idespecie" style="font-size: 11px"  />
+                    <p:selectOneMenu id="idespecie" value="#{reportes.idEspecie}"  style="width: 140px; font-size: 11px;">
+                        <!-- TODO: update below reference to list of available items-->
+                        <p:ajax update="idvariedad" />
+                        <f:selectItem itemLabel="TODAS" itemValue="0"  />
+                        <f:selectItems value="#{reportes.comboEspecieXProyecto}"/>
+                    </p:selectOneMenu>
+                    <h:outputText value="" style="display:block; width: 10px"/>
+                    <h:outputLabel value="Variedad: " for="idvariedad" style="font-size: 11px"  />
+                    <p:selectOneMenu id="idvariedad" value="#{reportes.idVariedad}"  style="width: 140px; font-size: 11px;"  >
+                        <!-- TODO: update below reference to list of available items-->
+                        <f:selectItem itemLabel="TODAS" itemValue="0"  />
+                        <f:selectItems value="#{reportes.getComboVariedadXEspecie(reportes.idEspecie)}"/>
+                    </p:selectOneMenu>
+                    <h:outputText value="" style="display:block; width: 10px"/>
+                    <h:outputText value="" style="display:block; width: 80px"/>
+                    <h:outputText value="" style="display:block; width: 130px"/>
+                    <h:outputText value="" style="display:block; width: 10px"/>
+                    <h:outputLabel value="Desde "   style="font-size: 11px"  />
+                    <h:panelGrid columns="9" >
+                        <h:panelGrid columns="3">
+                            <p:selectOneMenu id="mesIni" value="#{reportes.mesIni}"    
+                                             style="width: 90px; font-size: 11px;" >
+                                <!-- TODO: update below reference to list of available items-->
+                                <p:ajax update="mesFin " listener="#{reportes.selectMes}" />
+                                <f:selectItem itemLabel="Enero" itemValue="1"  />
+                                <f:selectItem itemLabel="Febrero" itemValue="2"  />
+                                <f:selectItem itemLabel="Marzo" itemValue="3"  />
+                                <f:selectItem itemLabel="Abril" itemValue="4"  />
+                                <f:selectItem itemLabel="Mayo" itemValue="5"  />
+                                <f:selectItem itemLabel="Junio" itemValue="6"  />
+                                <f:selectItem itemLabel="Julio" itemValue="7"  />
+                                <f:selectItem itemLabel="Agosto" itemValue="8"  />
+                                <f:selectItem itemLabel="Septiembre" itemValue="9"  />
+                                <f:selectItem itemLabel="Octubre" itemValue="10"  />
+                                <f:selectItem itemLabel="Noviembre" itemValue="11"  />
+                                <f:selectItem itemLabel="Diciembre" itemValue="12"  />
+                            </p:selectOneMenu>
+                            <p:selectOneMenu id="anioIni" value="#{reportes.anioIni}"  style="width: 60px; font-size: 11px;"  >
+                                <p:ajax update="anioFin " listener="#{reportes.cambioAnio()}" />
+                                <f:selectItems value="#{reportes.comboAños}"/>
+                            </p:selectOneMenu>
+
+
+                        </h:panelGrid>
+                        <h:outputLabel value="hasta " for="anioFin" style="font-size: 11px"  />
+                        <h:panelGrid columns="3">
+                            <p:selectOneMenu id="mesFin" value="#{reportes.mesFin}"    style="width: 90px; font-size: 11px;"   >
+                                <!-- TODO: update below reference to list of available items-->
+                                <p:ajax update="mesIni " listener="#{reportes.selectMes}" />
+                                <f:selectItem itemLabel="Enero" itemValue="1"  />
+                                <f:selectItem itemLabel="Febrero" itemValue="2"  />
+                                <f:selectItem itemLabel="Marzo" itemValue="3"  />
+                                <f:selectItem itemLabel="Abril" itemValue="4"  />
+                                <f:selectItem itemLabel="Mayo" itemValue="5"  />
+                                <f:selectItem itemLabel="Junio" itemValue="6"  />
+                                <f:selectItem itemLabel="Julio" itemValue="7"  />
+                                <f:selectItem itemLabel="Agosto" itemValue="8"  />
+                                <f:selectItem itemLabel="Septiembre" itemValue="9"  />
+                                <f:selectItem itemLabel="Octubre" itemValue="10"  />
+                                <f:selectItem itemLabel="Noviembre" itemValue="11"  />
+                                <f:selectItem itemLabel="Diciembre" itemValue="12"  />
+                            </p:selectOneMenu>
+                            <p:selectOneMenu id="anioFin" value="#{reportes.anioFin}"  style="width: 60px; font-size: 11px;"  >
+                                <p:ajax update="anioFin " listener="#{reportes.cambioAnio()}" />
+                                <f:selectItems value="#{reportes.comboAños}"/>
+                            </p:selectOneMenu>
+                        </h:panelGrid>
+                    </h:panelGrid>
+                    <h:outputText value="" style="display:block; width: 10px"/>
+                    <h:outputText value="" style="display:block; width: 10px" rendered="#{reportes.lotesS eq null}"/>
+                    <h:outputText value="" style="display:block; width: 10px" rendered="#{reportes.lotesS eq null}"/>
+                    
+                    <h:outputLabel value="Libros:" rendered="#{reportes.lotesS ne null}" />
+                    <p:selectCheckboxMenu id="menu" value="#{reportes.selectedLotes}" label="Seleccione..." rendered="#{reportes.lotesS ne null}" 
+                                          filter="true" filterMatchMode="contains" panelStyle="width:250px; " scrollHeight="300" >
+                        <p:ajax update="idestacion" />
+                        <f:selectItems value="#{reportes.lotesS}" />
+                    </p:selectCheckboxMenu>
+                    <h:outputText value="" style="display:block; width: 5px"/>
+                    <h:outputText value="" style="display:block; width: 5px"/>
+                    <p:commandButton icon="ui-icon-search" value="Reporte" title="Ejecutar Reporte" action="#{reportes.generarRepMapa}" 
+                                     oncomplete="initReport();" ajax="false" update="repIf" onerror="PF('msjerror').show()"  />
+                    
+                    <h:outputText value="" style="display:block; width: 80px"/>
+                </h:panelGrid>    
+            </h:form>
+        </ui:define>
+    </ui:composition>
+</body>
+</html>

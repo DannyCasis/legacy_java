@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+<body>
+<ui:composition template="./../../templateReportes.xhtml">
+    <ui:define name="tituloRep">
+        <h1><h:outputText value="Reporte de Proformas - Laboratorios" style="font-size: 16px"/></h1>
+    </ui:define>
+    <ui:define name="filtrosRep">
+        <h:form id="forma">
+            <h:panelGrid columns="9" style="margin-bottom:10px; font-size: 11px" cellpadding="5" id="rec">
+                <h:outputText value="" style="display:block; width: 130px"/>
+                
+                <h:outputLabel value="Cliente:" for="idcliente"  style="font-size: 11px" />        
+                <p:autoComplete  minQueryLength="2"  itemLabel="" size="22" id="idcliente"
+                                value="#{reportes.nombreCliente}" forceSelection="true" effect="fade"
+                                completeMethod="#{reportes.completeClientes}" style="font-size: 10px"  >
+                   <p:ajax event="itemSelect" update="rec" listener="#{reportes.cargaCliente}"  />                                                        
+                </p:autoComplete>
+                <h:outputText style="display:block; width: 80px;font-size: 9px" rendered="#{reportes.nombreCliente ne null and reportes.nombreCliente ne ''}" 
+                              value="CI/RUC: #{reportes.clienteActual.codigocliente}"  id="datos" /> 
+                <h:outputText value="" style="display:block; width: 80px" rendered="#{reportes.nombreCliente eq null or reportes.nombreCliente eq ''}" />
+               
+                <h:outputLabel value="Estado: " for="estado" style="font-size: 11px" />
+                <p:selectOneMenu id="estado" value="#{reportes.estado}"    
+                                 style="width: 90px; font-size: 10px;" >
+                    <p:ajax update="estado" listener="#{reportes.selectEstadoFac}" onerror="PF('msjerror').show()"  />
+                    <f:selectItem itemLabel="TODAS" itemValue="0"  />
+                    <f:selectItem itemLabel="PAGADA" itemValue="PAG"  />
+                    <f:selectItem itemLabel="PENDIENTE" itemValue="PEN"  />
+                </p:selectOneMenu>
+                <h:outputText value="" style="display:block; width: 5px"/>
+                <h:panelGrid columns="3" style="display:block; text-align:center" >
+                    <h:outputLabel value="Desde:" for="fechaFin" style="font-size: 11px"   />
+                    <p:calendar locale="es" id="fechaInicio"  immediate="true" size="10" 
+                                pattern="yyyy-MM-dd" value="#{reportes.fechaIni}" style="width:85px; font-size: 9px;display:block; text-align:center"  >
+                        <p:ajax event="dateSelect" listener="#{reportes.cambioFecha}" update="rec" />
+                    </p:calendar>
+                    <h:outputLabel value="hasta:" for="fechaFin" style="font-size: 11px; width: 35px;display:block; text-align:center "  />
+                </h:panelGrid>
+                <h:panelGrid columns="2" style="display:block; text-align:center" >
+                    
+                    <p:calendar locale="es" id="fechaFin"  immediate="true" mindate="#{reportes.fechaIni}" size="10"
+                                pattern="yyyy-MM-dd" value="#{reportes.fechaFin}" style="width:85px; font-size: 9px"  >
+                        <p:ajax event="dateSelect" listener="#{reportes.cambioFecha}" update="rec" />
+                    </p:calendar> 
+                </h:panelGrid>
+                
+                
+                
+                <h:outputText value="" style="display:block; width: 5px"/>
+                <h:outputLabel value="Estación:" for="idestacion" />
+                <p:selectOneMenu id="idestacion" value="#{reportes.idEstacion}" style="width: 150px; font-size: 10px;"  >
+                    <p:ajax update="idlaboratorio" listener="#{reportes.cargarPuntos}" onerror="PF('msjerror').show()"  /> 
+                    <f:selectItem itemLabel="TODAS" itemValue="0" rendered="#{!reportes.soloUnaEstacion}" />
+                    <f:selectItems value="#{reportes.comboEstacion}"/>
+                </p:selectOneMenu>
+                <h:outputText value="" style="display:block; width: 5px"/>
+                <h:outputLabel value="Laboratorio:"  />
+                <p:selectOneMenu id="idlaboratorio" value="#{reportes.idlaboratorio}" style="width: 150px; font-size: 12px;" >
+                    <p:ajax update="cat tipos"  onerror="PF('msjerror').show()"  />
+                   <f:selectItem itemLabel="TODOS" itemValue="0" />
+                   <f:selectItems value="#{reportes.comboLaboratorio}"/>
+                </p:selectOneMenu>
+                
+                
+                <h:outputText value="" style="display:block; width: 5px"/>
+                <h:panelGrid columns="12">
+                    <p:selectOneRadio id="filtro" value="#{reportes.detalle}" style="font-size: 9px; width: 50px">
+                        <p:ajax update="rec" /> 
+                        <f:selectItem itemLabel="Sólo cabecera" itemValue="No" />
+                        <f:selectItem itemLabel="Con Detalles" itemValue="Detalle" />
+                    </p:selectOneRadio>
+                </h:panelGrid>
+                <p:commandButton icon="ui-icon-search" value="Reporte" title="Ejecutar Reporte" action="#{reportes.cargarReporteProformasLab}" 
+                                 oncomplete="initReport();"  update=":repIf" ajax="false" /> 
+                <h:outputText value="" style="display:block; width: 130px"/>
+                <h:outputText value="" style="display:block; width: 10px"/>
+                <h:outputText value="" style="display:block; width: 10px"/>
+                <h:outputText value="" style="display:block; width: 10px"/>
+                <h:outputLabel value="Tipo de Análisis:" for="cat" rendered="#{reportes.detalle ne 'No'}" />
+                <p:selectOneMenu id="cat" value="#{reportes.idcategoria}"  rendered="#{reportes.detalle ne 'No'}"
+                                  style="width: 90px; font-size: 10px;">
+                    <p:ajax listener="#{reportes.cambioTipo}" update="tipos"  onerror="PF('msjerror').show()"  />
+                    <f:selectItem itemLabel="--Seleccionar--" itemValue="0"  /> 
+                    <f:selectItems  value="#{reportes.comboCategorias}" /> 
+                </p:selectOneMenu > 
+                <h:outputLabel value="Sub Tipo:"  rendered="#{reportes.detalle ne 'No'}"  />
+                <p:selectOneMenu id="tipos" value="#{reportes.idtipoanalisis}" rendered="#{reportes.detalle ne 'No'}"
+                                  style="width: 90px; font-size: 10px;">
+                    <p:ajax listener="#{reportes.cambioSubTipo}" onerror="PF('msjerror').show()"  />
+                    <f:selectItem itemLabel="--Seleccionar--" itemValue="0"  /> 
+                    <f:selectItems  value="#{reportes.tiposAnalisisMap}" /> 
+                </p:selectOneMenu > 
+            </h:panelGrid>  
+        </h:form>
+    </ui:define>
+</ui:composition>
+</body>
+</html>

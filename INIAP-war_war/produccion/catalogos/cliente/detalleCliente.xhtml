@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+    <body>
+
+        <ui:composition template="./../../../template.xhtml">
+
+            <ui:define name="content">
+                <f:view>
+                    <h1><h:outputText value="Cliente"/></h1><br/>
+                    <h:form id="forma">
+                        <p:panelGrid columns="3" style="font-size: 12px; position: relative; top: -10px" styleClass="noBordersTd" id="pnl">
+                            <f:facet name="header">
+                                <h:outputText value="Crear/Editar"/>        
+                            </f:facet>     
+                            <h:outputLabel value="Tipo de Identificación: *" for="tipocodigocliente" />
+                            <p:selectOneMenu id="tipocodigocliente" value="#{produccion.clienteActual.tipocodigocliente}" required="false" >
+                                <!-- TODO: update below reference to list of available items-->
+                                <f:selectItem itemLabel="--Seleccionar--" />
+                                <f:selectItem itemLabel="CI" itemValue="C" />
+                                <f:selectItem itemLabel="RUC" itemValue="R" />
+                                <f:selectItem itemLabel="Pasaporte" itemValue="P" />
+                            </p:selectOneMenu>
+                            <h:panelGrid columns="4" styleClass="noBordersTd">
+                                <h:outputLabel value="Identificación: *" for="codigocliente"  style="width: 145px; display: block"  />
+                                <p:inputText id="codigocliente" value="#{produccion.clienteActual.codigocliente}" 
+                                             title="Codigocliente" required="false" requiredMessage="Codigo requerido.">
+                                    <p:ajax event="blur" update=":growl forma:btnG" listener="#{produccion.validarCedulaRucExiste()}" />
+                                </p:inputText>
+                                <h:outputLabel value="Verificar Cédula" />
+                                <p:selectBooleanCheckbox value="#{produccion.verificaCed}" id="ver"  />
+                            </h:panelGrid>
+                            <h:outputLabel value="Razon Social: *" for="razonsocialcliente" />
+                            <p:inputTextarea id="razonsocialcliente" style="text-transform: uppercase" cols="40" rows="3"
+                                             onblur="this.value=this.value.toUpperCase();  "
+                                             value="#{produccion.clienteActual.razonsocialcliente}" title="Razonsocialcliente"  />
+                            <h:panelGrid columns="2" styleClass="noBordersTd">
+                                <h:outputLabel value="Nombre Comercial: " for="nombrecomercialcliente"  style="width: 145px; display: block"  />
+                                <p:inputTextarea id="nombrecomercialcliente" style="text-transform: uppercase" cols="40" rows="3"  
+                                                 onblur="this.value=this.value.toUpperCase();  "
+                                                 value="#{produccion.clienteActual.nombrecomercialcliente}" title="Nombrecomercialcliente" />
+                            </h:panelGrid>
+                            
+                            <h:outputText value="Provincia:"/>
+                            <p:selectOneMenu id="cboprovincia" value="#{produccion.idprovincia}" required="false" >
+                                <!-- TODO: update below reference to list of available items-->
+                                <p:ajax update="cbocanton" />
+                                <f:selectItem itemLabel="--Seleccionar--" />
+                                <f:selectItems value="#{produccion.comboProvincia}" />
+                            </p:selectOneMenu>   
+                            <h:panelGrid columns="2" styleClass="noBordersTd">
+                                <h:outputText value="Ciudad:" style="width: 145px; display: block" />
+                                <p:selectOneMenu id="cbocanton" value="#{produccion.idcanton}" required="false" >
+                                    <!-- TODO: update below reference to list of available items-->
+                                    <f:selectItem itemLabel="--Seleccionar--" />
+                                    <f:selectItems value="#{produccion.comboCantonXProvincia}" />
+                                </p:selectOneMenu>  
+                            </h:panelGrid>
+                            <h:outputLabel value="Dirección: *" for="direccion" />
+                            <p:inputTextarea id="direccion" style="text-transform: uppercase" cols="40" rows="3"  
+                                             onblur="this.value=this.value.toUpperCase();  "
+                                             value="#{produccion.clienteActual.direccion}" title="direccion" required="false" requiredMessage="Dirección requerida" />
+                            <h:panelGrid columns="2" styleClass="noBordersTd">
+                                <h:outputLabel value="Representante Legal: *" for="representantelegalcliente" style="width: 145px; display: block" />
+                                <p:inputTextarea id="representantelegalcliente" style="text-transform: uppercase" cols="40" rows="3"  
+                                                 onblur="this.value=this.value.toUpperCase();  "
+                                             value="#{produccion.clienteActual.representantelegalcliente}" title="Representantelegalcliente" />
+                            </h:panelGrid>
+                            <h:outputLabel value="Contacto:" for="contactocliente" />
+                            <p:inputTextarea id="contactocliente" style="text-transform: uppercase" cols="40" rows="3"
+                                             onblur="this.value=this.value.toUpperCase();  "
+                                         value="#{produccion.clienteActual.contactocliente}" title="Contactocliente" />
+                            <h:panelGrid columns="2" styleClass="noBordersTd">
+                                <h:outputLabel value="Teléfono:" for="telefonocliente"  style="width: 145px; display: block"  />
+                                <p:inputText id="telefonocliente" value="#{produccion.clienteActual.telefonocliente}" title="Telefonocliente"
+                                             onkeypress="return isNumberKey(this);" />
+                                <h:outputLabel value="Celular:" for="movilcliente"  style="width: 145px; display: block"  />
+                                <p:inputText id="movilcliente" value="#{produccion.clienteActual.movilcliente}" title="Movilcliente"
+                                             onkeypress="return isNumberKey(this);" />
+                            </h:panelGrid>
+                            <h:outputLabel value="Email:" for="emailcliente" />
+                            <p:inputText id="emailcliente" value="#{produccion.clienteActual.emailcliente}" 
+                                         title="Emailcliente" size="40" maxlength="40" />
+                            <h:panelGrid columns="2" styleClass="noBordersTd">
+                                <h:outputLabel value="Fax:"  style="width: 145px; display: block"  />
+                                <p:inputText id="fax" value="#{produccion.clienteActual.fax}" title="Fax"
+                                             onkeypress="return isNumberKey(this);" />
+                            </h:panelGrid>
+                            
+                            
+                            <h:outputLabel value="Estado: *" for="estadocliente" />
+                            <p:selectOneMenu id="estadocliente" value="#{produccion.clienteActual.estadocliente}" required="false" >
+                                <!-- TODO: update below reference to list of available items-->
+                                <f:selectItem itemLabel="Activo" itemValue="AC" />
+                                <f:selectItem itemLabel="Inactivo" itemValue="IN" />
+                            </p:selectOneMenu>
+                            <h:panelGrid columns="2" styleClass="noBordersTd">
+                                <h:outputLabel value="Factura CERO:"  style="width: 145px; display: block"  />
+                                <p:selectBooleanCheckbox value="#{produccion.clienteActual.facturacero}" />
+                            </h:panelGrid>
+                            <f:facet name="footer">
+                                <h:panelGroup style="display:block; text-align:center">
+                                    <p:commandButton value="Guardar" icon="ui-icon-disk" action="#{produccion.guardarCliente()}" ajax="false"
+                                                     rendered="#{produccion.verificaCed}" id="btnG" />
+                                    <p:commandButton value="Cancelar" icon="ui-icon-cancel" action="listadoCliente.xhtml?faces-redirect=true" ajax="false" />
+                                </h:panelGroup>
+                            </f:facet>
+                        </p:panelGrid>
+                    </h:form></f:view>
+
+            </ui:define>
+
+        </ui:composition>
+
+    </body>
+</html>

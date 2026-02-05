@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+    <body>
+
+        <ui:composition template="./../../templateReportes.xhtml">
+            <ui:define name="tituloRep">
+                <h1><h:outputText value="Reporte de Variedades" style="font-size: 16px"/></h1>
+            </ui:define>
+            <ui:define name="filtrosRep">
+                <h:panelGrid columns="9" style="margin-bottom:10px" cellpadding="5" id="pnlrep">
+                    <h:outputText value="" style="display:block; width: 150px"/>
+                    <h:outputLabel value="Proceso:" for="idproyecto" style="font-size: 11px"  />
+                    <p:selectOneMenu id="idproceso" value="#{reportes.idproceso}" style="width: 115px; font-size: 11px;" >
+                        <!-- TODO: update below reference to list of available items-->
+                        <p:ajax  update="pnlrep" />
+                        <f:selectItem itemLabel="TODOS" itemValue="0"  />
+                        <f:selectItem itemLabel="PERENNES" itemValue="3"  />
+                        <f:selectItem itemLabel="PLANTAS" itemValue="2"  />
+                        <f:selectItem itemLabel="SEMILLAS" itemValue="1"  />
+                    </p:selectOneMenu>
+                    
+                    <h:outputLabel value="SubProceso:" style="font-size: 11px"  />
+                    <p:selectOneMenu id="idproyecto" value="#{reportes.idProyecto}" style="width: 115px; font-size: 11px;" >
+                        <!-- TODO: update below reference to list of available items-->
+                        <p:ajax listener="#{reportes.cambiaProyecto()}"  update="pnlrep" />
+                        <f:selectItem itemLabel="TODAS" itemValue="0"  />
+                        <f:selectItems value="#{reportes.comboProyByProc}"/>
+                    </p:selectOneMenu>
+                    
+                    <h:outputLabel value="Especie: " for="idespecie" style="font-size: 11px"  />
+                    <p:selectOneMenu id="idespecie" value="#{reportes.idEspecie}"  style="width: 115px; font-size: 11px;">
+                        <!-- TODO: update below reference to list of available items-->
+                        <p:ajax update="idespecie" />
+                        <f:selectItem itemLabel="TODAS" itemValue="0"  />
+                        <f:selectItems value="#{reportes.comboEspXProyecto}"/>
+                    </p:selectOneMenu>
+                    <h:outputText value="" style="display:block; width: 50px"/>
+                    <p:commandButton icon="ui-icon-search" value="Reporte" title="Ejecutar Reporte" action="#{reportes.cargarReporteVariedades}" 
+                                     oncomplete="initReport();" ajax="false" update="repIf" />
+                    <h:outputText value="" style="display:block; width: 150px"/>
+                </h:panelGrid>  
+            </ui:define>
+        </ui:composition>
+    </body>
+</html>

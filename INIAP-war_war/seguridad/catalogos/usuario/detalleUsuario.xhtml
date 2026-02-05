@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+    <body>
+
+        <ui:composition template="./../../../template.xhtml">
+
+            <ui:define name="content">
+                <f:view>                     
+                    <h1><h:outputText value="Usuario"/></h1><br/>
+                    <h:form>
+                        <p:panelGrid columns="2" style="font-size: 11px">
+                            <f:facet name="header">
+                                <h:outputText value="Crear/Editar"/>        
+                            </f:facet>     
+                            <h:outputLabel value="Nombre de Usuario: *" for="username" />
+                            <h:panelGrid columns="2" styleClass="noBordersTd" >
+                                <p:inputText id="username" value="#{seguridad.usuarioReset.username}" title="Username" size="41" maxlength="40"
+                                             onblur="this.value=this.value.toUpperCase();  " />
+                                <p:commandLink title="Cargar Nombre de Usuario Original" styleClass="ui-icon ui-icon-refresh"  
+                                               update="username" action="#{seguridad.cargarUsuarioOriginal()}" />
+                            </h:panelGrid>
+                            <h:outputLabel value="Estado:" for="estado" />
+                            <h:panelGrid columns="2" styleClass="noBordersTd" >
+                                <p:selectBooleanCheckbox value="#{seguridad.usuarioReset.estado}" id="estado" required="true" requiredMessage="Estado requerid." />
+                                <h:outputText value="" style="width: 50px; display: block" />        
+                            </h:panelGrid>
+                            <f:facet name="footer">
+                                <h:panelGroup style="display:block; text-align:center">
+                                    <p:commandButton value="Guardar" icon="ui-icon-disk" action="#{seguridad.guardarUsuarioR()}" ajax="false"
+                                                     update=":growl"/>
+                                    <p:commandButton value="Cancelar" icon="ui-icon-cancel" action="/seguridad/procesos/reseteoClaves.xhtml?faces-redirect=true" ajax="false" />
+                                </h:panelGroup>
+                            </f:facet>
+                        </p:panelGrid>
+                    </h:form>
+                </f:view>
+            </ui:define>
+
+        </ui:composition>
+
+    </body>
+</html>

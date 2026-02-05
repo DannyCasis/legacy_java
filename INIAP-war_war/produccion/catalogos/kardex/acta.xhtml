@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core" >
+    <body>
+        <ui:composition template="./../../../template4.xhtml">
+            <ui:define name="content">
+                <p:dialog modal="true" style="left: -6px" header="Ingreso de archivos  (Tamaño máximo: 512Kb)"   widgetVar="adjunto" resizable="false" closable="true" draggable="false"  >
+                    <h:form enctype="multipart/form-data">
+                        <p:fileUpload fileUploadListener="#{adminKardex.handleFileActaUpload}" style="width: 496px; display: block"
+                                      mode="advanced" label="Escoger" invalidFileMessage="Tipo de archivo no válido" invalidSizeMessage="Archivo muy grande. Tamaño máximo: 512Kb" cancelLabel="Cancelar" uploadLabel="Subir" previewWidth="80"  dragDropSupport="false" 
+                                      update=":growl :formDocs:btnFoto" sizeLimit="512000" allowTypes="/(\.|\/)(jpe?g|png|gif|jpg|pdf)$/" oncomplete="adjunto.hide()" />  
+                    </h:form>
+                </p:dialog>
+                <h:form style="position: relative; top:30px; left: -5px" id="formDocs">
+                    <h:panelGrid  style="width: 100%; " id="btnFoto">
+                        <p:commandButton value="Subir Acta" icon="ui-icon-newwin" oncomplete="adjunto.show()"  
+                            rendered="#{!adminKardex.tieneFoto}" style="font-size: 12px"  >
+                            <p:ajax listener="#{adminKardex.subirFoto()}"  />                                                                            
+                        </p:commandButton>                        
+                        <p:dataTable value="#{adminKardex.listadoActasMap()}" var="foto" id="tablaarchivos" rowIndexVar="rowIndex"
+                                    style="position: relative; top:30px;font-size: 10px; width: 495px; height: 200px" editable="true">
+                            <f:facet name="header">
+                               <h:outputText value="Listado de Actas"/>
+                            </f:facet>
+                            <p:column headerText="Nombre Archivo">
+                                <h:outputText value="#{foto.foto}" />
+                           </p:column>
+                            <p:column headerText="Descargar"  >
+                                <p:commandButton title="Descargar" ajax="false" 
+                                                onclick="PrimeFaces.monitorDownload(start, stop);" icon="ui-icon-arrowthick-1-s">
+                                   <p:fileDownload value="#{adminKardex.obtenerActa(rowIndex)}" />
+                                </p:commandButton>
+                           </p:column >
+                           <p:column  headerText="Eliminar"  >
+                               <p:commandLink styleClass="ui-icon ui-icon-trash" title="Eliminar" update=":formDocs:btnFoto"
+                                              rendered="#{foto.puedeBorrar}"   actionListener="#{adminKardex.eliminarFoto(foto.foto)}"  />
+                           </p:column>
+                       </p:dataTable>
+                    </h:panelGrid>
+                </h:form>
+            </ui:define>
+        </ui:composition>
+    </body>
+</html>

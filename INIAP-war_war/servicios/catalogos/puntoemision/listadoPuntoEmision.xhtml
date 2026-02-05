@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+    <body>
+
+        <ui:composition template="./../../../template.xhtml">
+
+            <ui:define name="content">
+                <f:view>
+                    <h1><h:outputText value="Listado Punto de Emisión "/></h1><br/>
+                    <p:confirmDialog   message="Esta Seguro??" header="Confirmacion" widgetVar="dialogoConfirma" >
+                        <h:form>
+                            <p:commandButton value="Si" actionListener="#{servicios.eliminarPunto()}" oncomplete="dialogoConfirma.hide()" update=":forma:tabla :growl" />
+                            <p:commandButton value="No" onclick="dialogoConfirma.hide();" type="button" />
+                        </h:form>
+                    </p:confirmDialog>
+                    <h:form id="forma" style="width: 112%" > 
+                        <p:selectOneRadio id="tipoLote" value="#{servicios.estadoPtoEmi}" style="font-size: 12px; width: 40px;  "  >
+                            <p:ajax update="tabla" />
+                            <f:selectItem itemLabel="Activos" itemValue="AC" />
+                            <f:selectItem itemLabel="Inactivos" itemValue="IN" />
+                        </p:selectOneRadio>
+                        <p:dataTable id="tabla" value="#{servicios.puntoemisions}" var="item"  style="font-size: 12px"
+                                     rowKey="#{item.idpuntoemision}" selectionMode="single" selection="#{servicios.puntoemisionActual}">
+                            <f:facet name="header">
+                                <p:commandButton icon="ui-icon-document" value="Nuevo" action="#{servicios.showNuevoPunto()}" ajax="false" />
+                            </f:facet>
+                            <p:column filterMatchMode="contains" filterBy="#{item.idestablecimiento.nombreEst}">
+                                <f:facet name="header">
+                                    <h:outputText value="Establecimiento"/>
+                                </f:facet>
+                                <h:outputText value="#{item.idestablecimiento.nombreEst}"/>
+                            </p:column>
+                            <p:column sortBy="#{item.idpuntoemision}" filterMatchMode="contains" filterBy="#{item.codigopuntoemision}">
+                                <f:facet name="header">
+                                    <h:outputText value="Código"/>
+                                </f:facet>
+                                <h:outputText value="#{item.codigopuntoemision}"/>
+                            </p:column>
+                            <p:column>
+                                <f:facet name="header">
+                                    <h:outputText value="Autorización"/>
+                                </f:facet>
+                                <h:outputText value="#{item.autorizacionpuntoemision}"/>
+                            </p:column>
+                            <p:column>
+                                <f:facet name="header">
+                                    <h:outputText value="Fecha Inicio"/>
+                                </f:facet>
+                                <h:outputText value="#{item.fechainiciopuntoemision}">
+                                    <f:convertDateTime pattern="yyyy-MM-dd" />
+                                </h:outputText>
+                            </p:column>
+                            <p:column>
+                                <f:facet name="header">
+                                    <h:outputText value="Fecha Fin"/>
+                                </f:facet>
+                                <h:outputText value="#{item.fechafinpuntoemision}">
+                                    <f:convertDateTime pattern="yyyy-MM-dd" />
+                                </h:outputText>
+                            </p:column>
+                            <p:column>
+                                <f:facet name="header">
+                                    <h:outputText value="Estado"/>
+                                </f:facet>
+                                <h:outputText value="#{item.estadoS}"/>
+                            </p:column>
+                            <p:column styleClass="centro" style="font-size: 10px; width: 5px" >
+                                <f:facet name="header">
+                                    <h:outputText value="Modificar/Eliminar"/>
+                                </f:facet>
+                                <p:commandButton title="Modificar" icon="ui-icon-pencil" action="#{servicios.showDetallesPunto()}" >
+                                    <f:setPropertyActionListener value="#{item}" target="#{servicios.puntoemisionActual}" />
+                                </p:commandButton>    
+                                <p:commandButton title="Eliminar" icon="ui-icon-trash" onclick="dialogoConfirma.show();" >
+                                    <f:setPropertyActionListener value="#{item}" target="#{servicios.puntoemisionActual}" />
+                                </p:commandButton>    
+                            </p:column>
+                        </p:dataTable>
+                        <p:contextMenu for="tabla">
+                            <p:menuitem icon="ui-icon-trash" onclick="dialogoConfirma.show();" value="Eliminar" />
+                            <p:menuitem icon="ui-icon-pencil" ajax="false" value="Modificar" action="#{servicios.showDetallesPunto()}" />
+                        </p:contextMenu>                        
+                    </h:form>
+
+                </f:view>
+
+            </ui:define>
+
+        </ui:composition>
+
+    </body>
+</html>

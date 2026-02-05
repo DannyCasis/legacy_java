@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+    <body>
+        <ui:composition template="./../../templateMapas.xhtml">
+            <ui:define name="tituloRep">
+                <h1><h:outputText value="Situación actual de Lotes de Producción" style="font-size: 16px"/></h1>
+            </ui:define>
+            <ui:define name="filtrosRep">
+                <h:form id="forma">
+                <h:panelGrid columns="8" style="margin-bottom:10px; font-size: 11px" cellpadding="5" id="pnlrep">
+                    <h:outputText value="" style="display:block; width: 80px"/>
+                    <h:outputLabel value="Latitud:"  />
+                    <h:outputText value="" style="display:block; width: 30px"/>
+                    <p:inputText value="#{mapas.latitud}" style="display:block; width: 130px"/>
+                    <h:outputLabel value="Longitud:"  />
+                    <h:outputText value="" style="display:block; width: 30px"/>
+                    <p:inputText value="#{mapas.longitud}" style="display:block; width: 130px"/>
+                    
+                    <p:commandButton icon="ui-icon-search" value="Mapa" title="Generar Mapa" action="#{mapas.testMapa}" 
+                                     oncomplete="initMapa();" ajax="false" update="repIf" />
+                    <h:outputText value="" style="display:block; width: 80px"/>
+                    
+                </h:panelGrid>  
+                </h:form>
+            </ui:define>
+        </ui:composition>
+    </body>
+</html>

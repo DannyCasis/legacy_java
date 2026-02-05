@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+    <body>
+
+        <ui:composition template="./../../../template.xhtml">
+
+            <ui:define name="content">
+                <f:view>
+                    <h1><h:outputText value="Parametro"/></h1><br/>
+                    <h:form>
+                        <p:panelGrid columns="2">
+                            <f:facet name="header">
+                                <h:outputText value="Crear/Editar"/>        
+                            </f:facet>     
+                            <p:outputLabel value="Estación:" for="idestacion" />
+                           <p:selectOneMenu id="idestacion" value ="#{produccion.estacion}" required="true" requiredMessage="Estación requerida" >
+                                <!-- TODO: update below reference to list of available items-->
+                                <f:selectItem itemLabel="--Seleccionar--" />
+                                <f:selectItems value="#{servicios.comboEstacion}"/>
+                            </p:selectOneMenu>
+
+
+                            <h:outputLabel value="Descripción:" for="descripcionparametro" />
+                            <p:inputText id="descripcionparametro" style="text-transform: uppercase" value="#{produccion.parametrosActual.descripcionparametro}" title="Descripcionparametro" />
+                            <h:outputLabel value="Valores:" for="valores" />
+                            <p:inputText id="valores" value="#{produccion.parametrosActual.valores}" title="Valores" />
+                            <h:outputLabel value="Fechas:" for="fechas" />
+                            <p:calendar locale="es" id="fechas" pattern="yyyy-MM-dd" value="#{produccion.parametrosActual.fechas}" 
+                                        showOn="button" />
+                            <h:outputLabel value="Constantes:" for="constantes" />
+                            <p:inputText id="constantes" value="#{produccion.parametrosActual.constantes}" title="Constantes" />
+                            <h:outputLabel value="Estado:" for="estadoparametro" />
+                            <p:selectOneMenu id="estadoparametro" value="#{produccion.parametrosActual.estadoparametro}" required="true" >
+                                <!-- TODO: update below reference to list of available items-->
+                                <f:selectItem itemLabel="Activo" itemValue="AC" />
+                                <f:selectItem itemLabel="Inactivo" itemValue="IN" />
+                            </p:selectOneMenu>                            
+                            <f:facet name="footer">
+                                <p:commandButton value="Guardar" icon="ui-icon-disk" action="#{produccion.guardarParametro()}" ajax="false" />
+                            </f:facet>
+                        </p:panelGrid>
+                    </h:form></f:view>
+
+            </ui:define>
+
+        </ui:composition>
+
+    </body>
+</html>
+
+
+
+
+
+

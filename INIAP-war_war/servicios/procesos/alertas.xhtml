@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+<body>
+<ui:composition template="./../../template.xhtml">
+    <ui:define name="content">
+        <f:view>
+            <h1><h:outputText value="Parametrización de Alertas"/></h1><br/>
+            <p:dialog modal="true"   widgetVar="dialogoM" resizable="false" closable="false" draggable="false">
+                <p:graphicImage url="#{seguridad.URLPrincipal}/resources/imagenes/load.gif" />                            
+            </p:dialog>
+            <p:ajaxStatus onstart="dialogoM.show()" oncomplete="dialogoM.hide()" />
+            <h:form id="forma">    
+                <p:panelGrid id="pp" columns="2" style="height: 100%; width: 100% ; text-align: center; position: relative;top: -20px"  >
+                    <f:facet name="header" >
+                        <h:outputText value="Alertas" style="font-size: 13px" />
+                    </f:facet>
+                    <p:panelGrid  columns="1" style="height: 100%; width: 500px ; text-align: center" id="pnlTabla"   >
+                        <f:facet name="header" >
+                            <h:outputLabel value="Listado de Alertas" />
+                        </f:facet>
+                        <p:dataTable id="tabla" var="alerta" value="#{servicios.listaAlertas}" 
+                                     style="height: 370px; overflow: auto; font-size: 11px" scrollable="true"
+                                     selectionMode="single" selection="#{servicios.alertaActual}" rowKey="#{alerta}">
+                            <p:ajax event="rowSelect" listener="#{servicios.onAlertaSelect}" update=":growl :forma:pnl"  />
+                            <p:ajax event="rowUnselect" listener="#{servicios.onAlertaUnselect}" update=":growl"  />
+                            <p:column headerText="Nombre"  width="30%" style="width: 40%;" >
+                                <h:outputText value="#{alerta.nombre}" />
+                            </p:column>
+                            <p:column headerText="Reporte"  width="35%" style="width: 40%;" >
+                                <h:outputText value="#{alerta.reporte}" />
+                            </p:column>
+                            <p:column headerText="Período"  width="35%" style="width: 40%;" >
+                                <h:outputText value="#{alerta.fechainicioS} / #{alerta.fechafinS}" />
+                            </p:column>
+                        </p:dataTable>
+                    </p:panelGrid>
+                    <h:panelGrid  id="pnl" style="height: 360px; width: 500px ;  text-align: left; overflow-y: scroll; position: relative;top: -1px"  
+                                  styleClass="noBordersTd noBordersTr" >
+                        <p:panelGrid columns="1" style="width: 100%; height: 100%;" id="datos" >
+                            <f:facet name="header" >
+                                <p:commandButton value="Cancelar" icon="ui-icon-arrowthick-1-w"   rendered="#{servicios.alertaActual ne null}"
+                                                 actionListener="#{servicios.cancelarAlerta()}" update="datos" />
+                                <p:commandButton value="Nuevo" icon="ui-icon-document"   
+                                                 actionListener="#{servicios.nuevaAlerta()}" update="datos" />
+                                <p:commandButton value="Guardar" icon="ui-icon-disk"   rendered="#{servicios.alertaActual ne null}"
+                                                 actionListener="#{servicios.guardarAlerta()}" update="forma:tabla :growl" />
+                            </f:facet>
+                            <p:focus context="datos"/>
+                            <h:panelGrid columns="2" style="height: 300px" rendered="#{servicios.alertaActual ne null}">
+                                <h:panelGrid columns="2" >
+                                    <h:outputLabel value="Nombre:" for="nombre" style="font-size: 12px" />                               
+                                    <p:inputText id="nombre" value="#{servicios.alertaActual.nombre}"  size="30"
+                                         onblur="this.value=this.value.toUpperCase();  "
+                                         title="Nombre" maxlength="200" />   
+                                    <h:outputLabel value="Descripción:*" for="descripcion" />
+                                    <p:inputText id="descripcion" value="#{servicios.alertaActual.descripcion}"  size="30"
+                                                 onblur="this.value=this.value.toUpperCase();  "
+                                                 title="Descripción" maxlength="200" />
+                                    <h:outputLabel value="Reporte:*"  />
+                                    <p:selectOneMenu id="reporte" value="#{servicios.alertaActual.reporte}" style="width: 250px"  >
+                                        <f:selectItem itemLabel="Reporte1" itemValue="reporte1" /> 
+                                        <f:selectItem itemLabel="Reporte2" itemValue="reporte2" /> 
+                                    </p:selectOneMenu >
+                                    <h:outputLabel value="Tipo:*"  />
+                                    <p:selectOneMenu id="tipo" value="#{servicios.alertaActual.tipo}" style="width: 250px"  >
+                                        <f:selectItem itemLabel="Anual" itemValue="an" /> 
+                                        <f:selectItem itemLabel="Diaria" itemValue="di" /> 
+                                        <f:selectItem itemLabel="Mensual" itemValue="me" /> 
+                                        <f:selectItem itemLabel="Quincenal" itemValue="qu" /> 
+                                        <f:selectItem itemLabel="Semanal" itemValue="se" /> 
+                                        <f:selectItem itemLabel="Semestral" itemValue="sm" /> 
+                                        <f:selectItem itemLabel="Trimestral" itemValue="tr" /> 
+                                    </p:selectOneMenu >
+                                    <h:outputLabel value="Fecha Inicio:" />
+                                    <p:calendar locale="es" id="fechainicio" pattern="yyyy/MM/dd" 
+                                                value="#{servicios.alertaActual.fechainicio}" showOn="button"  mindate="#{servicios.obtenerFechaHoy()}"
+                                                 readonlyInput="true" >
+                                        <p:ajax event="dateSelect" listener="#{servicios.cambioFechaAlerta}" update="fechafin" />
+                                    </p:calendar>
+                                    <h:outputLabel value="Fecha Fin:"  style="width: 105px; display: block"  />
+                                    <p:calendar locale="es" id="fechafin" pattern="yyyy/MM/dd" 
+                                        value="#{servicios.alertaActual.fechafin}" showOn="button"  mindate="#{servicios.alertaActual.fechainicio}"
+                                         readonlyInput="true" />
+                                    
+                                    <h:outputLabel value="Estado:*" for="estado" />
+                                    <p:selectOneMenu id="estado" value="#{servicios.alertaActual.estado}"   >
+                                        <f:selectItem itemLabel="Activo" itemValue="true" /> 
+                                        <f:selectItem itemLabel="Inactivo" itemValue="false" /> 
+                                    </p:selectOneMenu >
+                                </h:panelGrid>
+                            </h:panelGrid>
+                        </p:panelGrid>
+                    </h:panelGrid>
+                </p:panelGrid>
+            </h:form>
+        </f:view>
+    </ui:define>
+</ui:composition>
+</body>
+</html>

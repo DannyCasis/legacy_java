@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+    <body>
+
+        <ui:composition template="./../../../template.xhtml">
+
+            <ui:define name="content">
+                <f:view>
+                    <p:dialog modal="false" id="archivo"   widgetVar="cargaArchivo" resizable="false" header="Carga Manual de Empleados" 
+                        closable="false" draggable="true" width="650px" height="380px" style="overflow-y: hidden; display: block" >
+                      <h:form id="form" style="overflow-y: hidden; display: block" >
+                          <h:panelGrid id="ifr"  style="width: 100%; ">
+                              <iframe src="cargaManual.xhtml" scrolling="no" style="width: 100%; height: 330px;" ></iframe>   
+                              <f:facet name="footer">
+                                  <h:panelGroup style="display:block; text-align:center">
+                                      <p:commandButton icon="ui-icon-close" value="Cerrar" oncomplete="cargaArchivo.hide();"   />
+                                  </h:panelGroup>
+                              </f:facet>
+                          </h:panelGrid>
+                      </h:form>
+                    </p:dialog> 
+                    <h1><h:outputText value="Listado de Empleados"/></h1><br/>
+                    <p:confirmDialog   message="Esta Seguro??" header="Confirmacion" widgetVar="dialogoConfirma" >
+                        <h:form>
+                            <p:commandButton value="Si" actionListener="#{produccion.eliminarEmpleado()}" oncomplete="dialogoConfirma.hide()" update=":forma:tabla :growl" />
+                            <p:commandButton value="No" onclick="dialogoConfirma.hide();" type="button" />
+                        </h:form>
+                    </p:confirmDialog>
+                    <h:form id="forma" style="width: 112%" >        
+                        <p:dataTable id="tabla" value="#{produccion.empleados}" var="item" rowKey="#{item.idempleado}" style="font-size: 12px"
+                                     selectionMode="single" selection="#{produccion.empleadoActual}">
+                            <f:facet name="header">
+                                <p:commandButton icon="ui-icon-document" value="Nuevo" action="#{produccion.showNuevoEmpleado()}" ajax="false" />
+                                <p:commandButton value="Carga Manual" icon="ui ui-icon-calculator" actionListener="#{produccion.verCarga()}" style="font-size: 12px" 
+                                                 oncomplete="cargaArchivo.show()" update=":archivo" rendered="true"  />
+                            </f:facet>
+                            <p:column sortBy="#{item.idestacionDefecto.nombreestacion}" filterMatchMode="contains" filterBy="#{item.idestacionDefecto.nombreestacion}">
+                                <f:facet name="header">
+                                    <h:outputText value="Estación Principal"/>
+                                </f:facet>
+                                <h:outputText value="#{item.idestacionDefecto.nombreestacion}"/>
+                            </p:column>
+                            <p:column sortBy="#{item.idempleado}" filterMatchMode="contains" filterBy="#{item.cedulaempleado}">
+                                <f:facet name="header">
+                                    <h:outputText value="Cédula"/>
+                                </f:facet>
+                                <h:outputText value="#{item.cedulaempleado}"/>
+                            </p:column>
+                            <p:column sortBy="#{item.idempleado}" filterMatchMode="contains" filterBy="#{item.apellidoempleado}#{item.nombreempleado}">
+                                <f:facet name="header">
+                                    <h:outputText value="Nombres"/>
+                                </f:facet>
+                                <h:outputText value="#{item.apellidoempleado}, #{item.nombreempleado}"/>
+                            </p:column>
+                            <p:column>
+                                <f:facet name="header">
+                                    <h:outputText value="Fecha Ingreso"/>
+                                </f:facet>
+                                <h:outputText value="#{item.fechaingresoempleado}">
+                                    <f:convertDateTime pattern="yyyy-MM-dd" />
+                                </h:outputText>
+                            </p:column>
+                            <p:column>
+                                <f:facet name="header">
+                                    <h:outputText value="Estado"/>
+                                </f:facet>
+                                <h:outputText value="#{item.estadoS}"/>
+                            </p:column>
+                            <p:column styleClass="centro" style="font-size: 10px; width: 5px" >
+                                <f:facet name="header">
+                                    <h:outputText value="Modificar/Eliminar"/>
+                                </f:facet>
+                                <p:commandButton title="Modificar" icon="ui-icon-pencil" action="#{produccion.showDetallesEmpleado()}" >
+                                    <f:setPropertyActionListener value="#{item}" target="#{produccion.empleadoActual}" />
+                                </p:commandButton>    
+                                <p:commandButton title="Eliminar" icon="ui-icon-trash" onclick="dialogoConfirma.show();" >
+                                    <f:setPropertyActionListener value="#{item}" target="#{produccion.empleadoActual}" />
+                                </p:commandButton>    
+                            </p:column>
+                        </p:dataTable>
+                        <p:contextMenu for="tabla">
+                            <p:menuitem icon="ui-icon-trash" onclick="dialogoConfirma.show();" value="Eliminar" />
+                            <p:menuitem icon="ui-icon-pencil" ajax="false" value="Modificar" action="#{produccion.showDetallesEmpleado()}" />
+                        </p:contextMenu>                        
+                    </h:form>
+                </f:view>
+
+            </ui:define>
+
+        </ui:composition>
+
+    </body>
+</html>

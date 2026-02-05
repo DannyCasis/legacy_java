@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+    <body>
+
+        <ui:composition template="./../../../template.xhtml">
+
+            <ui:define name="content">
+                <f:view>
+                    <h1><h:outputText value="Punto de Emisión"/></h1><br/>
+                    <h:form>
+                        <p:panelGrid columns="4" style="font-size: 12px" styleClass="noBordersTd" >
+                            <f:facet name="header">
+                                <h:outputText value="Crear/Editar"/>        
+                            </f:facet>     
+                            <h:outputLabel value="Estación: *" for="idestacion" />
+                            <p:selectOneMenu id="idestacion" value="#{servicios.idEstacion}" 
+                                             disabled="#{servicios.puntoemisionActual.idpuntoemision ne 0}"  >
+                                <p:ajax listener="#{servicios.cambiaEstacionPtoEmi()}" update="idestablecimiento :growl" />
+                                <f:selectItem itemLabel="--Seleccionar--" itemValue="0" /> 
+                                <f:selectItems value="#{servicios.comboEstacion}"/>
+                            </p:selectOneMenu>
+                            <h:outputLabel value="Establecimiento: *" for="idestablecimiento" />
+                            <p:selectOneMenu id="idestablecimiento" value="#{servicios.puntoemisionActual.idestablecimiento.idestablecimiento}"
+                                             required="false" requiredMessage="Establecimiento requerido" disabled="#{servicios.puntoemisionActual.idpuntoemision ne 0}" >
+                                <f:selectItem itemLabel="--Seleccionar--" itemValue="0" /> 
+                                <f:selectItems  value="#{servicios.comboEstablecimientosEstSinNombre}" /> 
+                            </p:selectOneMenu>
+                            <h:outputLabel value="Código Punto de Emisión: *" for="codigopuntoemision" />
+                            <p:inputText id="codigopuntoemision" value="#{servicios.puntoemisionActual.codigopuntoemision}" readonly="#{servicios.puntoemisionActual.idpuntoemision ne 0}"
+                                         onkeypress="return isNumberKey(this);"
+                                         title="Codigopuntoemision" maxlength="3" required="false" requiredMessage="Código requerido" />
+                            <h:outputLabel value="Autorización: " for="autorizacionpuntoemision" />
+                            <p:inputText id="autorizacionpuntoemision" value="#{servicios.puntoemisionActual.autorizacionpuntoemision}" title="Autorizacionpuntoemision" required="false" requiredMessage="Autorización requerida"
+                                         onkeypress="return isNumberKey(this);" />
+                            <h:outputLabel value="Fecha Inicio: " for="fechainiciopuntoemision" />
+                            <p:calendar locale="es" id="fechainiciopuntoemision" pattern="yyyy/MM/dd" value="#{servicios.puntoemisionActual.fechainiciopuntoemision}" showOn="button" required="false" requiredMessage="Fecha Inicio requerida" />
+                            <h:outputLabel value="Fecha Fin: " for="fechafinpuntoemision" />
+                            <p:calendar locale="es" id="fechafinpuntoemision" pattern="yyyy/MM/dd" value="#{servicios.puntoemisionActual.fechafinpuntoemision}" showOn="button" required="false" requiredMessage="Fecha Fin requerida" />
+                            <h:outputLabel value="Autoimpresor:" for="autoimpresorpuntoemision" />
+                                        <p:selectOneMenu id="autoimpresorpuntoemision" value="#{servicios.puntoemisionActual.autoimpresorpuntoemision}" required="false" requiredMessage="Autoimpresor requerido" >
+                            <f:selectItem itemLabel="Si" itemValue="SI" /> 
+                                <f:selectItem itemLabel="No" itemValue="NO" /> 
+                            </p:selectOneMenu > 
+                            <h:outputLabel value="Estado: *" for="estadopuntoemision" />
+                            <p:selectOneMenu id="estadopuntoemision" value="#{servicios.puntoemisionActual.estadopuntoemision}" required="false" requiredMessage="Ingrese Estado" >
+                            <f:selectItem itemLabel="Activo" itemValue="AC" /> 
+                                <f:selectItem itemLabel="Inactivo" itemValue="IN" /> 
+                            </p:selectOneMenu > 
+                           
+                            <f:facet name="footer">
+                                <h:panelGroup style="display:block; text-align:center">
+                                    <p:commandButton value="Guardar" icon="ui-icon-disk" action="#{servicios.guardarPunto()}" ajax="false" />
+                                    <p:commandButton value="Cancelar" icon="ui-icon-cancel" action="listadoPuntoEmision.xhtml?faces-redirect=true" ajax="false" />
+                                </h:panelGroup>
+                            </f:facet>
+                        </p:panelGrid>
+                    </h:form>
+                </f:view>
+
+            </ui:define>
+
+        </ui:composition>
+
+    </body>
+</html>

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+<body>
+<ui:composition template="./../../templateReportes.xhtml">
+    <ui:define name="tituloRep">
+        <h1><h:outputText value="Reporte de Ventas Gerencial" style="font-size: 16px"/></h1>
+    </ui:define>
+    <ui:define name="filtrosRep">
+        <h:form id="forma">
+            <h:panelGrid columns="7" style="margin-bottom:10px; font-size: 11px" cellpadding="5" id="rec">
+                <h:outputText value="" style="display:block; width: 100px"/>
+                
+                <h:outputLabel value="Estación:" for="idestacion" />
+                <p:selectOneMenu id="idestacion" value="#{reportes.idEstacion}" style="width: 150px; font-size: 10px;"  >
+                    <p:ajax update="" listener="#{reportes.cargarPuntos}" /> 
+                    <f:selectItem itemLabel="TODAS" itemValue="0" rendered="#{!reportes.soloUnaEstacion}" />
+                    <f:selectItems value="#{reportes.comboEstacion}"/>
+                </p:selectOneMenu>
+                <h:outputLabel value="Estado: " for="estado" style="font-size: 11px" />
+                <p:selectOneMenu id="estado" value="#{reportes.estadoFac}"    
+                                 style="width: 90px; font-size: 10px;" >
+                    <!-- TODO: update below reference to list of available items-->
+                    <p:ajax update="estado" listener="#{reportes.selectEstadoFac}" />
+                    <f:selectItem itemLabel="TODAS" itemValue=""  />
+                    <f:selectItem itemLabel="Anuladas" itemValue="AN"  />
+                    <f:selectItem itemLabel="No pagadas" itemValue="N"  />
+                    <f:selectItem itemLabel="Pagadas" itemValue="PA"  />
+                </p:selectOneMenu>
+                <h:outputText value="" style="display:block; width: 50px"/>
+                <h:outputText value="" style="display:block; width: 50px"/>
+                <h:outputText value="" style="display:block; width: 100px"/>
+                
+                    <h:outputLabel value="Desde:" for="fechaFin" style="font-size: 11px"   />
+                    <p:calendar locale="es" id="fechaInicio"  immediate="true" size="10" 
+                                pattern="yyyy-MM-dd" value="#{reportes.fechaIni}" style="width:70px; font-size: 9px;display:block; text-align:center"  >
+                        <p:ajax event="dateSelect" listener="#{reportes.cambioFecha}" update="rec" />
+                    </p:calendar>
+                    <h:outputLabel value="hasta:" for="fechaFin" style="font-size: 11px; width: 35px;display:block; text-align:center "  />
+         
+                    <p:calendar locale="es" id="fechaFin"  immediate="true" mindate="#{reportes.fechaIni}" size="10"
+                                pattern="yyyy-MM-dd" value="#{reportes.fechaFin}" style="width:70px; font-size: 9px"  >
+                        <p:ajax event="dateSelect" listener="#{reportes.cambioFecha}" update="rec" />
+                    </p:calendar> 
+             
+                
+                
+                
+                <h:outputText value="" style="display:block; width: 5px"/>
+                
+                
+                
+                <p:commandButton icon="ui-icon-search" value="Reporte" title="Ejecutar Reporte" action="#{reportes.cargarReporteVentasDir}" 
+                                 oncomplete="initReport();" ajax="false" update="repIf" /> 
+            </h:panelGrid>  
+        </h:form>
+    </ui:define>
+</ui:composition>
+</body>
+</html>
